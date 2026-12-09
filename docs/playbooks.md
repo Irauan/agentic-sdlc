@@ -1,6 +1,6 @@
 # Playbooks
 
-Intake gives each work item one playbook label, which decides how the item is worked.
+Intake gives each work item one playbook label, which decides how the item is worked. Refinement uses it to pick the sections a refined issue needs, listed in [refinement.md](refinement.md#sections-by-playbook).
 
 | Label | Use for | Description | Color |
 |-------|---------|-------------|-------|

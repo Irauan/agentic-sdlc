@@ -19,7 +19,7 @@ Para instalar só em um projeto, rode a instalação dentro dele com `--scope pr
 claude plugin install agentic-sdlc@agentic-sdlc --scope project
 ```
 
-Para testar a partir de um clone local, use o caminho da pasta no lugar de `Irauan/agentic-sdlc`. As skills aparecem como `agentic-sdlc:setup` e `agentic-sdlc:intake`.
+Para testar a partir de um clone local, use o caminho da pasta no lugar de `Irauan/agentic-sdlc`. As skills aparecem como `agentic-sdlc:setup`, `agentic-sdlc:intake` e `agentic-sdlc:refine`.
 
 ## Configurar um repositório
 
@@ -45,8 +45,16 @@ A versão do plugin segue o versionamento semântico, conforme [docs/versioning.
 
 ## Capturar ideias
 
-Use [Intake](skills/intake/SKILL.md) com ideias escritas ou ditadas no chat, ou com uma issue crua já aberta em `lane:backlog` com `backlog:draft` (por exemplo, criada pela interface do GitHub). A skill separa as ideias por assunto, escreve um título e um texto para cada uma, atribui o playbook e as áreas (`area:`) e procura issues que já cubram cada assunto. Ela mostra uma única prévia e, só após sua aprovação, cria as issues já em `lane:backlog` com `backlog:intake`, conferindo cada escrita no GitHub. Os assuntos repetidos não são criados; a skill aponta a issue existente e, se o novo relato trouxer contexto que ela ainda não tem, acrescenta esse contexto: numa seção ao fim do texto, se a issue ainda estiver em `lane:backlog`, ou num comentário, se já estiver em outra lane. A prévia começa com um resumo do que a skill entendeu, um assunto por linha.
+Use [Intake](skills/intake/SKILL.md) com ideias escritas ou ditadas no chat, ou com uma issue crua já aberta em `lane:backlog` com `backlog:draft` (por exemplo, criada pela interface do GitHub). A skill separa as ideias por assunto, escreve um título e um texto para cada uma, atribui o playbook e as áreas (`area:`) e procura issues que já cubram cada assunto. Ela mostra uma única prévia e, só após sua aprovação, cria as issues já em `lane:backlog` com `backlog:intake`, conferindo cada escrita no GitHub. Os assuntos repetidos não são criados; a skill aponta a issue existente e, se o novo relato trouxer contexto que ela ainda não tem, acrescenta esse contexto: numa seção ao fim do texto, se a issue ainda estiver em `backlog:draft` ou `backlog:intake`, ou num comentário, se já tiver sido refinada ou estiver em outra lane. A prévia começa com um resumo do que a skill entendeu, um assunto por linha.
 
 Com uma issue crua, um dos assuntos fica na própria issue, que passa de `backlog:draft` para `backlog:intake`, e os demais viram issues novas, listadas num comentário na original. Se todos os assuntos forem repetidos, a issue recebe `duplicate` e é fechada como duplicada. Se faltar informação para separar os assuntos ou escolher playbook e áreas, a pergunta vai num comentário e a issue continua em `backlog:draft` com a label `question`, que deve ser removida por quem responder. Uma issue nunca volta para `backlog:draft`.
 
 A divisão por tamanho e as dúvidas sobre o conteúdo ficam para o refinamento, que puxa as issues em `backlog:intake`.
+
+## Refinar
+
+Use [Refine](skills/refine/SKILL.md) com uma issue aberta em `lane:backlog` com `backlog:intake`, indicando o número ou o link dela. O refinamento trata uma issue por vez; sem a indicação, a skill lista as issues prontas e pergunta qual refinar. O intake registra a ideia; o refinamento a transforma numa especificação funcional: o que precisa ser feito e como saber que está certo, sem decidir como construir. A skill lê a issue, a discussão e o código das áreas citadas, pergunta no chat o que falta e reescreve o corpo no [formato refinado](docs/refinement.md): a story (**As a** / **I want** / **so that**), contexto, escopo, o que fica fora, requisitos com cenários **WHEN**/**THEN** (os critérios de aceite) e, para bugs, a reprodução. O corpo passa a ser autossuficiente: as próximas etapas leem só ele, e o texto do intake fica no histórico de edições do GitHub. A prévia mostra o que do intake foi deixado de fora, para sua aprovação, e cada item do critério de pronto com o trecho do corpo que o cumpre.
+
+O plugin instala um hook `PreToolUse` que confere a estrutura do corpo com [check-refined.sh](scripts/check-refined.sh) antes de qualquer comando `gh issue edit` que adicione `backlog:refined`. Se faltar algo, como uma seção obrigatória ou um cenário sem **WHEN** e **THEN**, o hook bloqueia o comando e comenta os problemas na issue. Ele só cobre comandos `gh` rodados pelo Claude Code; a label colocada pela interface do GitHub não passa por ele. Para testar o script, rode `bash scripts/test-check-refined.sh`.
+
+Após a aprovação, a issue passa de `backlog:intake` para `backlog:refined`. Cada issue refinada é uma única story, a unidade de valor e de aceite ([definição](docs/refinement.md#story)). Se a issue tiver mais de uma story, a skill a divide em sub-issues que já nascem em `backlog:refined`, cada uma com a própria especificação, e fecha a original. Se uma pergunta ficar sem resposta, ela vai num comentário e a issue continua em `backlog:intake` com a label `question`, que deve ser removida por quem responder.
