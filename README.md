@@ -19,7 +19,7 @@ Para instalar só em um projeto, rode a instalação dentro dele com `--scope pr
 claude plugin install agentic-sdlc@agentic-sdlc --scope project
 ```
 
-Para testar a partir de um clone local, use o caminho da pasta no lugar de `Irauan/agentic-sdlc`. As skills aparecem como `agentic-sdlc:setup`, `agentic-sdlc:idea-intake` e `agentic-sdlc:intake-triage`.
+Para testar a partir de um clone local, use o caminho da pasta no lugar de `Irauan/agentic-sdlc`. As skills aparecem como `agentic-sdlc:setup` e `agentic-sdlc:intake`.
 
 ## Configurar um repositório
 
@@ -43,10 +43,10 @@ Todo repositório que usa o Agentic SDLC segue as convenções de commits e bran
 
 A versão do plugin segue o versionamento semântico, conforme [docs/versioning.md](docs/versioning.md).
 
-## Capturar uma ideia
+## Capturar ideias
 
-Use [Idea Intake](skills/idea-intake/SKILL.md) para transformar um relato em uma prévia de uma única issue, mesmo que ele reúna várias ideias. Após sua aprovação, a skill publica o texto com `lane:backlog` e `backlog:draft` e confere o resultado no GitHub. Na última pergunta, você decide se quer liberar a issue para triagem. A liberação troca `backlog:draft` por `backlog:intake`.
+Use [Intake](skills/intake/SKILL.md) com ideias escritas ou ditadas no chat, ou com uma issue crua já aberta em `lane:backlog` com `backlog:draft` (por exemplo, criada pela interface do GitHub). A skill separa as ideias por assunto, escreve um título e um texto para cada uma, atribui o playbook e as áreas (`area:`) e procura issues que já cubram cada assunto. Ela mostra uma única prévia e, só após sua aprovação, cria as issues já em `lane:backlog` com `backlog:intake`, conferindo cada escrita no GitHub. Os assuntos repetidos não são criados; a skill aponta a issue existente e, se o novo relato trouxer contexto que ela ainda não tem, acrescenta esse contexto: numa seção ao fim do texto, se a issue ainda estiver em `lane:backlog`, ou num comentário, se já estiver em outra lane. A prévia começa com um resumo do que a skill entendeu, um assunto por linha.
 
-## Triar um intake
+Com uma issue crua, um dos assuntos fica na própria issue, que passa de `backlog:draft` para `backlog:intake`, e os demais viram issues novas, listadas num comentário na original. Se todos os assuntos forem repetidos, a issue recebe `duplicate` e é fechada como duplicada. Se faltar informação para separar os assuntos ou escolher playbook e áreas, a pergunta vai num comentário e a issue continua em `backlog:draft` com a label `question`, que deve ser removida por quem responder. Uma issue nunca volta para `backlog:draft`.
 
-A triagem é uma atividade da lane de backlog, não uma lane nem um estado. Use [Intake Triage](skills/intake-triage/SKILL.md) com uma issue aberta em `lane:backlog` com `backlog:intake` como único estado. A skill identifica os itens, atribui os playbooks e as áreas (`area:`) e preserva o contexto de origem. Uma só ideia segue na própria issue, que passa a `backlog:triaged`. Se houver várias, a skill cria uma sub-issue por item, em `backlog:triaged`, e só fecha a mãe, também em `backlog:triaged`, depois de conferir as filhas e os vínculos. Se o intake repetir uma issue existente, ele recebe `duplicate` e é fechado como duplicado, também em `backlog:triaged`; se só alguns itens forem repetidos, eles não são criados e um comentário na mãe explica o motivo. Se a triagem exigir esclarecimento, a pergunta vai em um comentário e a issue continua em `backlog:intake` com a label `question`, que deve ser removida por quem responder. Uma issue nunca volta para `backlog:draft`.
+A divisão por tamanho e as dúvidas sobre o conteúdo ficam para o refinamento, que puxa as issues em `backlog:intake`.

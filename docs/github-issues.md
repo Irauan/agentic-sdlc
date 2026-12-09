@@ -19,7 +19,3 @@ Labels follow [labels.md](labels.md). Reuse existing labels and preserve labels 
 Change an issue's title only while it is in `backlog:draft`.
 
 After each write, re-read the result and verify it against what was approved. If a write returns a reference but the read fails, retry the read with that reference. If a write is uncertain and returns no reference, look for the expected result (matching title, body, and timing) before writing again. If you still cannot tell whether it happened, stop and report that the write is unconfirmed and that another write could create a duplicate.
-
-## Release an intake
-
-Releasing marks a draft intake ready for triage. Do it only when the user explicitly chooses to. Confirm the issue is open in `lane:backlog` with `backlog:draft` as its sole `backlog:` label. Replace `backlog:draft` with `backlog:intake`. Re-read the issue, verify that `backlog:intake` is its sole `backlog:` label, and report the resulting state and the issue link.
