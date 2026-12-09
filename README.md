@@ -25,7 +25,7 @@ To test from a local clone, use the folder's path instead of `Irauan/agentic-sdl
 
 When adopting the plugin in a repository, run [Setup](skills/setup/SKILL.md) in its folder. The skill applies the configuration the plugin needs, in steps that only add what is missing. Today the only step is labels: it shows the required labels that are missing and, with a single approval, creates them all, without deleting, renaming or changing existing ones. It can be run again after a plugin update.
 
-Auto-update is off for third-party marketplaces. To get new versions without reinstalling, turn it on once per machine: in a Claude Code session, run `/plugin`, open the **Marketplaces** tab, choose `agentic-sdlc` and enable auto-update. Every session, Claude Code fetches the new version, which takes effect the next time it starts, or right away with `/reload-plugins`. An update only happens when the plugin version changes (see [Version](#version)).
+The plugin keeps itself up to date. A `SessionStart` hook refreshes the `agentic-sdlc` marketplace from GitHub and runs `claude plugin update agentic-sdlc@agentic-sdlc` at the start of every new session. When a newer version is installed, the agent tells you to run `/reload-plugins` (or restart Claude Code), because the session that started still runs the old version. Offline or on error, the session simply keeps the installed version. The hook needs `bash`, `jq` and the `claude` CLI on the `PATH`. Installs older than 0.8.0 do not have the hook: update them once by hand with `claude plugin marketplace update agentic-sdlc` and `claude plugin update agentic-sdlc@agentic-sdlc`. An update only happens when the plugin version changes (see [Version](#version)).
 
 ## Worktrees
 
