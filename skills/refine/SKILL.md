@@ -1,6 +1,6 @@
 ---
 name: refine
-description: Refine one GitHub backlog issue in backlog:intake, named by the user or chosen from a list, into a functional specification with scope, requirements, and acceptance scenarios, asking what is missing and splitting it when it is too large. Show one preview and wait for approval before writing.
+description: Refine one GitHub backlog issue in backlog:intake, named by the user or chosen from a list, into a functional specification with scope, requirements, and acceptance scenarios, asking what is missing and splitting it when it holds more than one story. Show one preview and wait for approval before writing.
 ---
 
 # Refine
@@ -19,7 +19,7 @@ Draft the body in the format of [docs/refinement.md](../../docs/refinement.md) f
 
 Compare the draft with the intake text and discussion. List anything relevant that the draft leaves out, so the user approves dropping it.
 
-If the requirements form several outcomes that can each be delivered and accepted on its own, and together are too large for one change, plan a split: one child per outcome, each with its own body in the refined format, a title, the parent's playbook, and the areas it touches. Each child repeats the context it needs. Splitting by subject is intake's job; here, split only by size.
+A refined issue is one [story](../../docs/refinement.md#story). If the requirements hold more than one story, plan a split: one child per story, each with its own body in the refined format, a title, the parent's playbook, and the areas it touches. Each child repeats the context it needs. Do not split by code size or by technical layer: breaking a story into small changes belongs to the steps after refinement.
 
 ## Review with the user
 

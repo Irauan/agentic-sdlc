@@ -44,6 +44,17 @@ What the system must do, observable from outside, such as by a user or another s
 - <a question settled during refinement, its answer, and who gave it>
 ```
 
+## Story
+
+A refined issue is one story: the unit of value and of acceptance. A story:
+
+- **Delivers one outcome** that a user or another system can observe, such as a new behavior or, for a bug, the correct behavior restored. Every requirement in it serves that outcome.
+- **Has value on its own.** Delivered alone, it is worth shipping; a technical layer or step, such as a schema change or an endpoint without its use, is not a story.
+- **Can be accepted on its own,** by its scenarios, without another story being done. A story may depend on another, listed under **Dependencies**, but its acceptance does not.
+- **Says what, not how,** leaving the design to the steps after refinement.
+
+An issue holds more than one story when part of its requirements could be delivered and accepted alone and still be worth shipping; refinement then splits it, one child per story. Size in code is not a reason to split: the steps after refinement break a story into small changes.
+
 ## Sections by playbook
 
 | Section | `playbook:feature` | `playbook:bug` |
