@@ -7,15 +7,19 @@ The harness tracks work with labels instead of project fields, so a repository n
 - `lane:<lane>` names the item's lane. An issue has one lane label.
 - States belong to a lane and use the lane name as prefix: `<lane>:<state>`. An issue has at most one state label of its lane.
 - A state names the last step the issue completed. Each step pulls issues in its input state and, when done, replaces it with its own output state, which is the next step's input.
-- `playbook:feature` or `playbook:bug` records the playbook chosen in triage.
+- `playbook:<playbook>` records the playbook chosen in triage. Playbooks are listed in [playbooks.md](playbooks.md).
+- `area:<area>` names a part of the repository the item touches, such as a module or domain. An item can have several. The repository's `area:` labels are the list of areas, and each label's description says what it covers.
+- `question` (GitHub's default label) marks an intake waiting for the answer to a triage question. Triage skips it until whoever answers removes the label.
+- An issue never returns to `backlog:draft`.
+- `duplicate` (GitHub's default label) marks an intake that triage closed as a duplicate of an existing issue.
 - Create a missing label only with the user's approval. Preserve labels these rules do not cover.
 
 ## Backlog lane
 
 | State | Meaning | Set by | Pulled by |
 |-------|---------|--------|-----------|
-| `backlog:draft` | Intake being edited; the one in-progress state | idea-intake on publish; intake-triage when it needs clarification | The user, to release it |
+| `backlog:draft` | Intake being edited; the one in-progress state | idea-intake on publish | The user, to release it |
 | `backlog:intake` | Intake completed | idea-intake on release | intake-triage |
 | `backlog:triaged` | Triage completed | intake-triage | The next step |
 
-Every triage outcome ends in `backlog:triaged`: the single item, each child of a split, and the closed source of a split.
+Every triage outcome except a pending question ends in `backlog:triaged`: the single item, each child of a split, the closed source of a split, and a closed duplicate.

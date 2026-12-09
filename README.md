@@ -4,7 +4,7 @@ Nesta primeira versão, o fluxo é executado sob demanda pelas skills, usando as
 
 ## Labels
 
-O esquema de labels (lanes, estados por lane e playbooks) está em [docs/labels.md](docs/labels.md).
+O esquema de labels (lanes, estados por lane e playbooks) está em [docs/labels.md](docs/labels.md), e os playbooks em [docs/playbooks.md](docs/playbooks.md). As regras comuns às skills para trabalhar com issues estão em [docs/github-issues.md](docs/github-issues.md).
 
 ## Capturar uma ideia
 
@@ -12,4 +12,4 @@ Use [Idea Intake](.agents/skills/idea-intake/SKILL.md) para transformar um relat
 
 ## Triar um intake
 
-A triagem é uma atividade da lane de backlog, não uma lane nem um estado. Use [Intake Triage](.agents/skills/intake-triage/SKILL.md) com uma issue aberta em `lane:backlog` com `backlog:intake` como único estado. A skill identifica os itens, atribui os playbooks e preserva o contexto de origem. Uma só ideia segue na própria issue, que passa a `backlog:triaged`. Se houver várias, a skill cria uma issue vinculada por item, em `backlog:triaged`, e só fecha a mãe, também em `backlog:triaged`, depois de conferir as filhas e os vínculos. Se a divisão exigir esclarecimento, a mãe volta a `backlog:draft` para nova liberação.
+A triagem é uma atividade da lane de backlog, não uma lane nem um estado. Use [Intake Triage](.agents/skills/intake-triage/SKILL.md) com uma issue aberta em `lane:backlog` com `backlog:intake` como único estado. A skill identifica os itens, atribui os playbooks e as áreas (`area:`) e preserva o contexto de origem. Uma só ideia segue na própria issue, que passa a `backlog:triaged`. Se houver várias, a skill cria uma sub-issue por item, em `backlog:triaged`, e só fecha a mãe, também em `backlog:triaged`, depois de conferir as filhas e os vínculos. Se o intake repetir uma issue existente, ele recebe `duplicate` e é fechado como duplicado, também em `backlog:triaged`; se só alguns itens forem repetidos, eles não são criados e um comentário na mãe explica o motivo. Se a triagem exigir esclarecimento, a pergunta vai em um comentário e a issue continua em `backlog:intake` com a label `question`, que deve ser removida por quem responder. Uma issue nunca volta para `backlog:draft`.
