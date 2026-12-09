@@ -1,0 +1,42 @@
+---
+name: refine
+description: Refine a GitHub backlog issue in backlog:intake into a functional specification with scope, requirements, and acceptance scenarios, asking what is missing and splitting it when it is too large. Show one preview and wait for approval before writing.
+---
+
+# Refine
+
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes. The refined body follows [docs/refinement.md](../../docs/refinement.md).
+
+## Input
+
+An issue is ready for refinement when it is open in `lane:backlog` with `backlog:intake` as its sole `backlog:` label and has no `question` label. Refine the issue the user names, or, to process a repository's queue, select the issues that meet those conditions. A closed issue that still has `backlog:intake` and has sub-issues is an interrupted split: confirm each sub-issue is open in `backlog:refined` and that the parent has the comment listing them, then replace its `backlog:intake` with `backlog:refined` and verify.
+
+## Plan the specification
+
+Read the issue's title, body, playbook, areas, and discussion, and the issues it links to. Read the repository's code and docs for its areas as far as needed to ground the scope and requirements in how the system behaves today. Do not design the solution: requirements say what must happen, not how.
+
+Draft the body in the format of [docs/refinement.md](../../docs/refinement.md) for the issue's playbook. Write the content in the language of the issue. List what the draft still lacks to meet [Ready](../../docs/refinement.md#ready), such as an unclear outcome, a missing scenario, or, for a bug, steps to reproduce, and ask the user about it in the chat, a few focused questions at a time. Record each settled question under **Decisions**. If an answer is not available now, plan a clarification question for the issue instead.
+
+Compare the draft with the intake text and discussion. List anything relevant that the draft leaves out, so the user approves dropping it.
+
+If the requirements form several outcomes that can each be delivered and accepted on its own, and together are too large for one change, plan a split: one child per outcome, each with its own body in the refined format, a title, the parent's playbook, and the areas it touches. Each child repeats the context it needs. Splitting by subject is intake's job; here, split only by size.
+
+## Review with the user
+
+Show one preview: the target repository, the issue link, and either the full new body, or, for a split, each child's title, full body, playbook, areas, and labels, and the comment that will go on the parent. For a clarification question, show the exact comment instead. Show what from the intake is dropped. Say which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
+
+Wait for explicit approval of that preview before changing anything, even if the initial request asked you to refine. If the user requests edits, show the updated preview and obtain approval for that version.
+
+## Apply and verify
+
+After approval, create only the approved missing labels. Reread the issue and confirm its body, labels, and eligibility still match what you planned from; if they changed, plan again. Verify each write as [github-issues.md](../../docs/github-issues.md#writes) describes, allowing only line-ending normalization for bodies.
+
+- **Clarification needed.** Post the question as a comment, leaving the body unchanged. Keep `backlog:intake` and add `question`. Verify the comment and labels. Refinement skips the issue until someone answers and removes `question`.
+- **Refined.** Replace the body with the approved one, keeping the title. Then replace `backlog:intake` with `backlog:refined`. Verify the body, labels, and open status.
+- **Split.** Before creating a child, list the issue's sub-issues and reuse one with the planned title and body. Create each remaining child open in `lane:backlog` with `backlog:refined`, its playbook, and its areas, and add it as a sub-issue of the parent. Leave the parent's title and body unchanged. Verify each child's body, labels, and sub-issue link. Once all children are verified, comment on the parent listing them, close the parent as completed, then replace its `backlog:intake` with `backlog:refined`, so an open issue in `backlog:refined` is always ready for the next step. Verify the comment, labels, and closed status.
+
+If a child's creation is uncertain, list the sub-issues again and look for a matching issue created without the sub-issue link before trying another write. If a match is ambiguous, stop and report the uncertainty.
+
+## Report
+
+Return the link of every issue refined, created, or asked about, and whether verification passed.

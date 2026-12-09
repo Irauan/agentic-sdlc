@@ -16,6 +16,6 @@ Labels follow [labels.md](labels.md). Reuse existing labels and preserve labels 
 
 ## Writes
 
-Change an issue's title only while it is in `backlog:draft`.
+Change an issue's title only while it is in `backlog:draft`. Rewrite an issue's body only in intake, while it is in `backlog:draft`, or in refinement, which replaces it with the [refined format](refinement.md) when moving it out of `backlog:intake`. Other changes add to the body or comment without rewriting it.
 
 After each write, re-read the result and verify it against what was approved. If a write returns a reference but the read fails, retry the read with that reference. If a write is uncertain and returns no reference, look for the expected result (matching title, body, and timing) before writing again. If you still cannot tell whether it happened, stop and report that the write is unconfirmed and that another write could create a duplicate.

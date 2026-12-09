@@ -9,7 +9,7 @@ The harness tracks work with labels instead of project fields, so a repository n
 - A state names the last step the issue completed. Each step pulls issues in its input state and, when done, replaces it with its own output state, which is the next step's input.
 - `playbook:<playbook>` records the playbook chosen in intake. Playbooks are listed in [playbooks.md](playbooks.md).
 - `area:<area>` names a part of the repository the item touches, such as a module or domain. An item can have several. The repository's `area:` labels are the list of areas, and each label's description says what it covers.
-- `question` (GitHub's default label) marks a `backlog:draft` issue waiting for the answer to an intake question. Intake skips it until whoever answers removes the label.
+- `question` (GitHub's default label) marks an issue waiting for the answer to a question from the step that pulls it: intake for `backlog:draft`, refinement for `backlog:intake`. That step skips the issue until whoever answers removes the label.
 - An issue never returns to `backlog:draft`.
 - `duplicate` (GitHub's default label) marks an issue that intake closed as a duplicate of an existing issue.
 - Create a missing label only with the user's approval. Preserve labels these rules do not cover.
@@ -20,9 +20,10 @@ The harness tracks work with labels instead of project fields, so a repository n
 | State | Meaning | Set by | Pulled by |
 |-------|---------|--------|-----------|
 | `backlog:draft` | Raw issue that has not been through intake | Whoever opens it, such as on GitHub | [intake](../skills/intake/SKILL.md) |
-| `backlog:intake` | Intake completed: split by subject, with playbook and areas | intake | Refinement |
+| `backlog:intake` | Intake completed: split by subject, with playbook and areas | intake | [refine](../skills/refine/SKILL.md) |
+| `backlog:refined` | Refinement completed: body is a functional specification in the [refined format](refinement.md) | refine | The next step |
 
-Every intake outcome except a pending question ends in `backlog:intake`: each item created or kept in the source, and a closed duplicate.
+Every intake outcome except a pending question ends in `backlog:intake`: each item created or kept in the source, and a closed duplicate. Every refinement outcome except a pending question ends in `backlog:refined`: the refined issue, or each child of a split and its closed parent.
 
 ## Required labels
 
@@ -33,5 +34,6 @@ Every repository needs these labels and the `playbook:` labels in [playbooks.md]
 | `lane:backlog` | Issue in the backlog lane | `F9D0C4` |
 | `backlog:draft` | Not yet through intake | `BFD4F2` |
 | `backlog:intake` | Intake completed; awaiting refinement | `0E8A16` |
+| `backlog:refined` | Refinement completed; awaiting next step | `5319E7` |
 | `question` | Further information is requested | `D876E3` |
 | `duplicate` | This issue or pull request already exists | `CFD3D7` |
