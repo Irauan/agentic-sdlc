@@ -1,0 +1,11 @@
+# Git conventions
+
+Every repository that uses the Agentic SDLC follows these rules, for people and agents alike.
+
+## Commits
+
+Write commit messages in English, following [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `<type>(<optional scope>): <description>`, such as `feat(triage): use sub-issues for split intakes`. Use `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `ci`, `style`, or `chore`. Mark a breaking change with `!` after the type or scope, or with a `BREAKING CHANGE:` footer.
+
+## Branches
+
+Name branches `<type>/<short-kebab-case-description>` with the same types, such as `feat/triage-rules` or `fix/resume-closed-split`.
