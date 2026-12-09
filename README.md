@@ -1,60 +1,64 @@
 # Agentic SDLC
 
-Nesta primeira versão, o fluxo é executado sob demanda pelas skills, usando as ferramentas do GitHub ou a interface web. O controle é feito por labels, não por campos de projeto, para exigir o mínimo de configuração em cada repositório.
+In this first version, the skills run the flow on demand, using GitHub's tools or web interface. Labels drive the flow instead of project fields, so each repository needs as little setup as possible.
 
-## Instalação
+## Installation
 
-O harness é um plugin do Claude Code. As skills sempre trabalham no repositório GitHub da pasta onde o Claude Code está aberto.
+The harness is a Claude Code plugin. The skills always work in the GitHub repository of the folder where Claude Code is open.
 
-Para instalar na máquina (escopo `user`, vale em todos os projetos):
+To install it on the machine (`user` scope, for every project):
 
 ```
 claude plugin marketplace add Irauan/agentic-sdlc
 claude plugin install agentic-sdlc@agentic-sdlc
 ```
 
-Para instalar só em um projeto, rode a instalação dentro dele com `--scope project`; o plugin fica registrado no `.claude/settings.json` do projeto:
+To install it in a single project, run the install inside it with `--scope project`; the plugin is registered in the project's `.claude/settings.json`:
 
 ```
 claude plugin install agentic-sdlc@agentic-sdlc --scope project
 ```
 
-Para testar a partir de um clone local, use o caminho da pasta no lugar de `Irauan/agentic-sdlc`. As skills aparecem como `agentic-sdlc:setup`, `agentic-sdlc:intake` e `agentic-sdlc:refine`.
+To test from a local clone, use the folder's path instead of `Irauan/agentic-sdlc`. The skills appear as `agentic-sdlc:setup`, `agentic-sdlc:intake` and `agentic-sdlc:refine`.
 
-## Configurar um repositório
+## Set up a repository
 
-Ao adotar o plugin em um repositório, rode [Setup](skills/setup/SKILL.md) na pasta dele. A skill executa as configurações que o plugin precisa, em passos que só acrescentam o que falta. Hoje o único passo é o de labels: ela mostra as labels obrigatórias que faltam e, com uma única aprovação, cria todas, sem apagar, renomear nem alterar as existentes. Pode ser rodada de novo após uma atualização do plugin.
+When adopting the plugin in a repository, run [Setup](skills/setup/SKILL.md) in its folder. The skill applies the configuration the plugin needs, in steps that only add what is missing. Today the only step is labels: it shows the required labels that are missing and, with a single approval, creates them all, without deleting, renaming or changing existing ones. It can be run again after a plugin update.
 
-O auto-update vem desligado em marketplaces de terceiros. Para receber novas versões sem reinstalar, ligue-o uma vez por máquina: numa sessão do Claude Code, rode `/plugin`, abra a aba **Marketplaces**, escolha `agentic-sdlc` e ative o auto-update. A cada sessão o Claude Code busca a versão nova, que passa a valer na próxima abertura ou na hora com `/reload-plugins`. Só há atualização quando a versão do plugin muda (veja [Versão](#versão)).
+Auto-update is off for third-party marketplaces. To get new versions without reinstalling, turn it on once per machine: in a Claude Code session, run `/plugin`, open the **Marketplaces** tab, choose `agentic-sdlc` and enable auto-update. Every session, Claude Code fetches the new version, which takes effect the next time it starts, or right away with `/reload-plugins`. An update only happens when the plugin version changes (see [Version](#version)).
 
 ## Worktrees
 
-O plugin instala um hook `WorktreeCreate` que cria os worktrees das sessões em `<repo>/.worktrees/<nome>`, numa branch `<nome>` sem prefixo, a partir da branch padrão do remoto. Ele também acrescenta `.worktrees/` ao `.git/info/exclude` do repositório, sem precisar de commit. O hook precisa de `bash`, `git` e `jq`. Ele não roda com `claude --worktree --tmux`, nem para worktrees criados por comandos no terminal, e não apaga a branch quando o worktree é removido.
+The plugin installs a `WorktreeCreate` hook that creates session worktrees in `<repo>/.worktrees/<name>`, on a branch `<name>` with no prefix, from the remote's default branch. It also adds `.worktrees/` to the repository's `.git/info/exclude`, with no commit needed. The hook needs `bash`, `git` and `jq`. It does not run with `claude --worktree --tmux`, nor for worktrees created by terminal commands, and it does not delete the branch when the worktree is removed.
 
 ## Labels
 
-O esquema de labels (lanes, estados por lane e playbooks) está em [docs/labels.md](docs/labels.md), e os playbooks em [docs/playbooks.md](docs/playbooks.md). As regras comuns às skills para trabalhar com issues estão em [docs/github-issues.md](docs/github-issues.md).
+The label scheme (lanes, states per lane and playbooks) is in [docs/labels.md](docs/labels.md), and the playbooks in [docs/playbooks.md](docs/playbooks.md). The rules the skills share for working with issues are in [docs/github-issues.md](docs/github-issues.md).
+
+## Language
+
+Every artifact (issues, comments, pull requests, commits, code, skills and docs) is written in English, even when the chat is in another language, as [docs/language.md](docs/language.md) describes. Chat replies follow the user's language.
 
 ## Git
 
-Todo repositório que usa o Agentic SDLC segue as convenções de commits e branches em [docs/git.md](docs/git.md).
+Every repository that uses the Agentic SDLC follows the commit and branch conventions in [docs/git.md](docs/git.md).
 
-## Versão
+## Version
 
-A versão do plugin segue o versionamento semântico, conforme [docs/versioning.md](docs/versioning.md).
+The plugin version follows semantic versioning, as described in [docs/versioning.md](docs/versioning.md).
 
-## Capturar ideias
+## Capture ideas
 
-Use [Intake](skills/intake/SKILL.md) com ideias escritas ou ditadas no chat, ou com uma issue crua já aberta em `lane:backlog` com `backlog:draft` (por exemplo, criada pela interface do GitHub). A skill separa as ideias por assunto, escreve um título e um texto para cada uma, atribui o playbook e as áreas (`area:`) e procura issues que já cubram cada assunto. Ela mostra uma única prévia e, só após sua aprovação, cria as issues já em `lane:backlog` com `backlog:intake`, conferindo cada escrita no GitHub. Os assuntos repetidos não são criados; a skill aponta a issue existente e, se o novo relato trouxer contexto que ela ainda não tem, acrescenta esse contexto: numa seção ao fim do texto, se a issue ainda estiver em `backlog:draft` ou `backlog:intake`, ou num comentário, se já tiver sido refinada ou estiver em outra lane. A prévia começa com um resumo do que a skill entendeu, um assunto por linha.
+Use [Intake](skills/intake/SKILL.md) with ideas written or dictated in the chat, or with a raw issue already open in `lane:backlog` with `backlog:draft` (for example, created in GitHub's web interface). The skill splits the ideas by subject, writes a title and body for each, assigns the playbook and areas (`area:`) and looks for issues that already cover each subject. It shows a single preview and, only after your approval, creates the issues in `lane:backlog` with `backlog:intake`, verifying each write on GitHub. Duplicate subjects are not created; the skill points to the existing issue and, if the new report brings context it does not have yet, adds that context: in a section at the end of the body if the issue is still in `backlog:draft` or `backlog:intake`, or in a comment if it has already been refined or is in another lane. The preview starts with a summary of what the skill understood, one subject per line.
 
-Com uma issue crua, um dos assuntos fica na própria issue, que passa de `backlog:draft` para `backlog:intake`, e os demais viram issues novas, listadas num comentário na original. Se todos os assuntos forem repetidos, a issue recebe `duplicate` e é fechada como duplicada. Se faltar informação para separar os assuntos ou escolher playbook e áreas, a pergunta vai num comentário e a issue continua em `backlog:draft` com a label `question`, que deve ser removida por quem responder. Uma issue nunca volta para `backlog:draft`.
+With a raw issue, one subject stays in the issue itself, which moves from `backlog:draft` to `backlog:intake`, and the others become new issues, listed in a comment on the original. If every subject is a duplicate, the issue gets `duplicate` and is closed as a duplicate. If information is missing to split the subjects or choose the playbook and areas, the question goes in a comment and the issue stays in `backlog:draft` with the `question` label, which whoever answers should remove. An issue never returns to `backlog:draft`.
 
-A divisão por tamanho e as dúvidas sobre o conteúdo ficam para o refinamento, que puxa as issues em `backlog:intake`.
+Splitting by size and questions about the content are left to refinement, which pulls issues in `backlog:intake`.
 
-## Refinar
+## Refine
 
-Use [Refine](skills/refine/SKILL.md) com uma issue aberta em `lane:backlog` com `backlog:intake`, indicando o número ou o link dela. O refinamento trata uma issue por vez; sem a indicação, a skill lista as issues prontas e pergunta qual refinar. O intake registra a ideia; o refinamento a transforma numa especificação funcional: o que precisa ser feito e como saber que está certo, sem decidir como construir. A skill lê a issue, a discussão e o código das áreas citadas, pergunta no chat o que falta e reescreve o corpo no [formato refinado](docs/refinement.md): a story (**As a** / **I want** / **so that**), contexto, escopo, o que fica fora, requisitos com cenários **WHEN**/**THEN** (os critérios de aceite) e, para bugs, a reprodução. O corpo passa a ser autossuficiente: as próximas etapas leem só ele, e o texto do intake fica no histórico de edições do GitHub. A prévia mostra o que do intake foi deixado de fora, para sua aprovação, e cada item do critério de pronto com o trecho do corpo que o cumpre.
+Use [Refine](skills/refine/SKILL.md) with an open issue in `lane:backlog` with `backlog:intake`, giving its number or link. Refinement handles one issue at a time; without one, the skill lists the issues that are ready and asks which to refine. Intake records the idea; refinement turns it into a functional specification: what needs to be done and how to know it is right, without deciding how to build it. The skill reads the issue, its discussion and the code of the areas it names, asks in the chat about what is missing and rewrites the body in the [refined format](docs/refinement.md): the story (**As a** / **I want** / **so that**), context, scope, what is out of scope, requirements with **WHEN**/**THEN** scenarios (the acceptance criteria) and, for bugs, the reproduction. The body becomes self-contained: the next steps read only the body, and the intake text stays in GitHub's edit history. The preview shows what from the intake was left out, for your approval, and each item of the definition of ready with the part of the body that meets it.
 
-O plugin instala um hook `PreToolUse` que confere a estrutura do corpo com [check-refined.sh](scripts/check-refined.sh) antes de qualquer comando `gh issue edit` que adicione `backlog:refined`. Se faltar algo, como uma seção obrigatória ou um cenário sem **WHEN** e **THEN**, o hook bloqueia o comando e comenta os problemas na issue. Ele só cobre comandos `gh` rodados pelo Claude Code; a label colocada pela interface do GitHub não passa por ele. Para testar o script, rode `bash scripts/test-check-refined.sh`.
+The plugin installs a `PreToolUse` hook that checks the body's structure with [check-refined.sh](scripts/check-refined.sh) before any `gh issue edit` command that adds `backlog:refined`. If something is missing, such as a required section or a scenario without **WHEN** and **THEN**, the hook blocks the command and comments the problems on the issue. It only covers `gh` commands run by Claude Code; a label added in GitHub's web interface does not go through it. To test the script, run `bash scripts/test-check-refined.sh`.
 
-Após a aprovação, a issue passa de `backlog:intake` para `backlog:refined`. Cada issue refinada é uma única story, a unidade de valor e de aceite ([definição](docs/refinement.md#story)). Se a issue tiver mais de uma story, a skill a divide em sub-issues que já nascem em `backlog:refined`, cada uma com a própria especificação, e fecha a original. Se uma pergunta ficar sem resposta, ela vai num comentário e a issue continua em `backlog:intake` com a label `question`, que deve ser removida por quem responder.
+After approval, the issue moves from `backlog:intake` to `backlog:refined`. Each refined issue is a single story, the unit of value and acceptance ([definition](docs/refinement.md#story)). If the issue holds more than one story, the skill splits it into sub-issues that start in `backlog:refined`, each with its own specification, and closes the original. If a question stays unanswered, it goes in a comment and the issue stays in `backlog:intake` with the `question` label, which whoever answers should remove.

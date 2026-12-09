@@ -2,7 +2,7 @@
 
 Refinement rewrites an issue's body into a functional specification: what the work must do and how to tell it is done, not how to build it. The body is the contract for the steps that follow, which read only the body. It must stand on its own: whatever mattered in the intake text and the discussion is carried into it. The intake text remains in the issue's edit history.
 
-Write the content in the language of the issue. Keep the headings and the bold keywords below exactly as written, in English, so the next steps and the check can find them.
+Write the content in English, as [language.md](language.md) requires. Keep the headings and the bold keywords below exactly as written, so the next steps and the check can find them.
 
 ```markdown
 ## Story
