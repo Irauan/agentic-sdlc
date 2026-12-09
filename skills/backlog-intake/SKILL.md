@@ -1,9 +1,9 @@
 ---
-name: intake
+name: backlog-intake
 description: Turn raw software development ideas, including dictated notes and mixed topics, into GitHub backlog issues split by subject, each with a playbook and areas, after checking for duplicates. The ideas come from the chat or from an existing raw issue in backlog:draft. Show one preview and wait for approval before writing.
 ---
 
-# Intake
+# Backlog intake
 
 Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes, [docs/language.md](../../docs/language.md) for the language of everything you write, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Playbooks are listed in [docs/playbooks.md](../../docs/playbooks.md).
 

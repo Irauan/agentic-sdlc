@@ -1,9 +1,9 @@
 ---
-name: refine
+name: backlog-refine
 description: Refine one GitHub backlog issue in backlog:intake, named by the user or chosen from a list, into a functional specification with scope, requirements, and acceptance scenarios, recommending what is missing and splitting it when it holds more than one story. Show one preview and wait for approval before writing.
 ---
 
-# Refine
+# Backlog refine
 
 Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Read [docs/refinement.md](../../docs/refinement.md) before drafting: the refined body follows its format, its story definition, and its Ready list.
 

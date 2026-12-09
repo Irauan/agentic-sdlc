@@ -6,6 +6,7 @@ The harness tracks work with labels instead of project fields, so a repository n
 
 - `lane:<lane>` names the item's lane. An issue has one lane label.
 - States belong to a lane and use the lane name as prefix: `<lane>:<state>`. An issue has at most one state label of its lane.
+- A skill that works in a lane uses the lane name as a prefix, followed by its action: `<lane>-<action>`, such as `backlog-refine`. A skill that belongs to no lane, such as `setup`, has no prefix.
 - A state names the last step the issue completed. Each step pulls issues in its input state and, when done, replaces it with its own output state, which is the next step's input.
 - `playbook:<playbook>` records the playbook chosen in intake. Playbooks are listed in [playbooks.md](playbooks.md).
 - `area:<area>` names a part of the repository the item touches, such as a module or domain. An item can have several. The repository's `area:` labels are the list of areas, and each label's description says what it covers.
@@ -19,9 +20,9 @@ The harness tracks work with labels instead of project fields, so a repository n
 
 | State | Meaning | Set by | Pulled by |
 |-------|---------|--------|-----------|
-| `backlog:draft` | Raw issue that has not been through intake | Whoever opens it, such as on GitHub | [intake](../skills/intake/SKILL.md) |
-| `backlog:intake` | Intake completed: split by subject, with playbook and areas | intake | [refine](../skills/refine/SKILL.md) |
-| `backlog:refined` | Refinement completed: body is a functional specification in the [refined format](refinement.md) | refine | The next step |
+| `backlog:draft` | Raw issue that has not been through intake | Whoever opens it, such as on GitHub | [backlog-intake](../skills/backlog-intake/SKILL.md) |
+| `backlog:intake` | Intake completed: split by subject, with playbook and areas | backlog-intake | [backlog-refine](../skills/backlog-refine/SKILL.md) |
+| `backlog:refined` | Refinement completed: body is a functional specification in the [refined format](refinement.md) | backlog-refine | The next step |
 
 Every intake outcome except a pending question ends in `backlog:intake`: each item created or kept in the source, and a closed duplicate. Every refinement outcome except a pending question ends in `backlog:refined`: the refined issue, or each child of a split and its closed parent.
 
