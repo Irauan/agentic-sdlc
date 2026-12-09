@@ -8,6 +8,6 @@ claude plugin marketplace update agentic-sdlc >/dev/null 2>&1 || exit 0
 claude plugin update "$id" >/dev/null 2>&1 || exit 0
 after=$(claude plugin list --json 2>/dev/null | jq -r --arg id "$id" 'first(.[] | select(.id == $id) | .version) // empty')
 if [ -n "$after" ] && [ "$after" != "$before" ]; then
-  echo "The agentic-sdlc plugin was updated from $before to $after. This session still runs $before: tell the user to run /reload-plugins (or restart Claude Code) before using its skills."
+  echo "The agentic-sdlc plugin was updated from $before to $after. This session still runs $before. Only the user can reload it: tell them, and show the command alone in its own fenced code block so they can copy it: /reload-plugins (or restart Claude Code)."
 fi
 exit 0
