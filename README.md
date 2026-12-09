@@ -2,6 +2,25 @@
 
 Nesta primeira versão, o fluxo é executado sob demanda pelas skills, usando as ferramentas do GitHub ou a interface web. O controle é feito por labels, não por campos de projeto, para exigir o mínimo de configuração em cada repositório.
 
+## Instalação
+
+O harness é um plugin do Claude Code. As skills sempre trabalham no repositório GitHub da pasta onde o Claude Code está aberto.
+
+Para instalar na máquina (escopo `user`, vale em todos os projetos):
+
+```
+claude plugin marketplace add Irauan/agentic-sdlc
+claude plugin install agentic-sdlc@agentic-sdlc
+```
+
+Para instalar só em um projeto, rode a instalação dentro dele com `--scope project`; o plugin fica registrado no `.claude/settings.json` do projeto:
+
+```
+claude plugin install agentic-sdlc@agentic-sdlc --scope project
+```
+
+Para testar a partir de um clone local, use o caminho da pasta no lugar de `Irauan/agentic-sdlc`. As skills aparecem como `agentic-sdlc:idea-intake` e `agentic-sdlc:intake-triage`.
+
 ## Labels
 
 O esquema de labels (lanes, estados por lane e playbooks) está em [docs/labels.md](docs/labels.md), e os playbooks em [docs/playbooks.md](docs/playbooks.md). As regras comuns às skills para trabalhar com issues estão em [docs/github-issues.md](docs/github-issues.md).
@@ -10,10 +29,14 @@ O esquema de labels (lanes, estados por lane e playbooks) está em [docs/labels.
 
 Todo repositório que usa o Agentic SDLC segue as convenções de commits e branches em [docs/git.md](docs/git.md).
 
+## Versão
+
+A versão do plugin segue o versionamento semântico, conforme [docs/versioning.md](docs/versioning.md).
+
 ## Capturar uma ideia
 
-Use [Idea Intake](.agents/skills/idea-intake/SKILL.md) para transformar um relato em uma prévia de uma única issue, mesmo que ele reúna várias ideias. Após sua aprovação, a skill publica o texto com `lane:backlog` e `backlog:draft` e confere o resultado no GitHub. Na última pergunta, você decide se quer liberar a issue para triagem. A liberação troca `backlog:draft` por `backlog:intake`.
+Use [Idea Intake](skills/idea-intake/SKILL.md) para transformar um relato em uma prévia de uma única issue, mesmo que ele reúna várias ideias. Após sua aprovação, a skill publica o texto com `lane:backlog` e `backlog:draft` e confere o resultado no GitHub. Na última pergunta, você decide se quer liberar a issue para triagem. A liberação troca `backlog:draft` por `backlog:intake`.
 
 ## Triar um intake
 
-A triagem é uma atividade da lane de backlog, não uma lane nem um estado. Use [Intake Triage](.agents/skills/intake-triage/SKILL.md) com uma issue aberta em `lane:backlog` com `backlog:intake` como único estado. A skill identifica os itens, atribui os playbooks e as áreas (`area:`) e preserva o contexto de origem. Uma só ideia segue na própria issue, que passa a `backlog:triaged`. Se houver várias, a skill cria uma sub-issue por item, em `backlog:triaged`, e só fecha a mãe, também em `backlog:triaged`, depois de conferir as filhas e os vínculos. Se o intake repetir uma issue existente, ele recebe `duplicate` e é fechado como duplicado, também em `backlog:triaged`; se só alguns itens forem repetidos, eles não são criados e um comentário na mãe explica o motivo. Se a triagem exigir esclarecimento, a pergunta vai em um comentário e a issue continua em `backlog:intake` com a label `question`, que deve ser removida por quem responder. Uma issue nunca volta para `backlog:draft`.
+A triagem é uma atividade da lane de backlog, não uma lane nem um estado. Use [Intake Triage](skills/intake-triage/SKILL.md) com uma issue aberta em `lane:backlog` com `backlog:intake` como único estado. A skill identifica os itens, atribui os playbooks e as áreas (`area:`) e preserva o contexto de origem. Uma só ideia segue na própria issue, que passa a `backlog:triaged`. Se houver várias, a skill cria uma sub-issue por item, em `backlog:triaged`, e só fecha a mãe, também em `backlog:triaged`, depois de conferir as filhas e os vínculos. Se o intake repetir uma issue existente, ele recebe `duplicate` e é fechado como duplicado, também em `backlog:triaged`; se só alguns itens forem repetidos, eles não são criados e um comentário na mãe explica o motivo. Se a triagem exigir esclarecimento, a pergunta vai em um comentário e a issue continua em `backlog:intake` com a label `question`, que deve ser removida por quem responder. Uma issue nunca volta para `backlog:draft`.
