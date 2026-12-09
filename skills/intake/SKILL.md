@@ -20,19 +20,21 @@ Identify the independent subjects in the ideas; each becomes one item. Keep chan
 
 For each item, write a concise title and body in the language of the source unless the user requests another language. Summarize the ideas in your own words. Remove speech fillers, false starts, accidental repetition, and remarks about the conversation or about running the intake itself. Preserve concrete details, links, code, constraints, rationale, and open questions, and repeat shared context in each item it applies to. Keep uncertainty visible: open questions about the content go into the item, for refinement to settle.
 
-Search the repository's issues, other than a raw source issue itself, for ones that already cover each item; such an item is a duplicate and is not created. Choose a playbook for each remaining item, and one or more areas from the repository's `area:` labels; if no existing area fits, propose a new `area:` label with a description of what it covers.
+Search the repository's issues, other than a raw source issue itself, for ones that already cover each item; such an item is a duplicate and is not created. Compare each duplicate with the existing issue, including its discussion, and note any context the item adds, such as new details, constraints, or rationale. If it adds something, plan an addition with only the new context, saying where it came from (the chat or a link to the source issue): a new **Additional context** section at the end of the existing issue's body if that issue is open in `lane:backlog`, or a comment on it otherwise, so work already under way does not have its body rewritten. Choose a playbook for each remaining item, and one or more areas from the repository's `area:` labels; if no existing area fits, propose a new `area:` label with a description of what it covers.
 
 If ambiguity keeps you from separating the subjects or choosing a playbook or areas, ask a focused question: in the chat for chat input, or as described in **Apply and verify** for a raw issue.
 
 ## Review with the user
 
-Show one preview: the target repository and, for each item, its title, full body, playbook, areas, and labels; for a duplicate item, the existing issue instead. For a raw issue, also show what happens to it: which item stays in it and which become new issues, or the exact comment for a clarification question or a duplicate, and whether it will be closed. Say which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
+Show one preview. Start with your understanding in a few lines: how many subjects you found and one line per item saying what it is and whether it becomes a new issue, stays in the source, or duplicates an existing issue. Then show the target repository and, for each item, its title, full body, playbook, areas, and labels; for a duplicate item, the existing issue instead, and the exact addition and where it goes if it adds context. For a raw issue, also show what happens to it: which item stays in it and which become new issues, or the exact comment for a clarification question or a duplicate, and whether it will be closed. Say which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
 
 Wait for explicit approval of that preview before changing anything, even if the initial request asked you to record the ideas. If the user requests edits or changes the destination, show the updated preview and obtain approval for that version.
 
 ## Apply and verify
 
 After approval, create only the approved missing labels. Every item ends open in `lane:backlog` with `backlog:intake` as its sole `backlog:` label, its playbook, and its areas. Verify each write as [github-issues.md](../../docs/github-issues.md#writes) describes, checking repository, title, body, labels, and status against the preview, allowing only line-ending normalization for the body.
+
+Make the approved additions to existing issues before the other writes. Before each one, reread the existing issue and skip the addition if its body or comments already contain it, so a rerun does not add it twice.
 
 For chat input, create one issue per item. If some items were duplicates, report each with the existing issue it duplicates.
 
@@ -44,4 +46,4 @@ For a raw issue, first reread it and confirm its title, body, and eligibility st
 
 ## Report
 
-Return the link of every issue created or updated, any duplicates found, and whether verification passed.
+Return the link of every issue created or updated, including existing issues that received added context, any duplicates found, and whether verification passed.
