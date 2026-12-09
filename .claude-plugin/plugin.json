@@ -1,7 +1,7 @@
 {
   "name": "agentic-sdlc",
-  "version": "0.3.0",
-  "description": "Manual agentic SDLC harness: skills that capture and triage ideas as GitHub issues driven by labels.",
+  "version": "0.4.0",
+  "description": "Manual agentic SDLC harness: skills that capture ideas as GitHub issues driven by labels.",
   "author": { "name": "Irauan Lage" },
   "repository": "https://github.com/Irauan/agentic-sdlc",
   "license": "MIT"

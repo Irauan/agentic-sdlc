@@ -1,0 +1,47 @@
+---
+name: intake
+description: Turn raw software development ideas, including dictated notes and mixed topics, into GitHub backlog issues split by subject, each with a playbook and areas, after checking for duplicates. The ideas come from the chat or from an existing raw issue in backlog:draft. Show one preview and wait for approval before writing.
+---
+
+# Intake
+
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes. Playbooks are listed in [docs/playbooks.md](../../docs/playbooks.md).
+
+## Input
+
+The ideas come from one of two sources:
+
+- **Chat.** Notes the user writes or dictates in the conversation.
+- **Raw issue.** An open issue in `lane:backlog` with `backlog:draft` as its sole `backlog:` label and no `question` label, such as one opened on GitHub. Read its title, body, and relevant clarifications from its discussion. To process a repository's queue, select the issues that meet those conditions.
+
+## Plan the items
+
+Identify the independent subjects in the ideas; each becomes one item. Keep changes together when they have one outcome, and leave splitting by size to refinement.
+
+For each item, write a concise title and body in the language of the source unless the user requests another language. Summarize the ideas in your own words. Remove speech fillers, false starts, accidental repetition, and remarks about the conversation or about running the intake itself. Preserve concrete details, links, code, constraints, rationale, and open questions, and repeat shared context in each item it applies to. Keep uncertainty visible: open questions about the content go into the item, for refinement to settle.
+
+Search the repository's issues, other than a raw source issue itself, for ones that already cover each item; such an item is a duplicate and is not created. Choose a playbook for each remaining item, and one or more areas from the repository's `area:` labels; if no existing area fits, propose a new `area:` label with a description of what it covers.
+
+If ambiguity keeps you from separating the subjects or choosing a playbook or areas, ask a focused question: in the chat for chat input, or as described in **Apply and verify** for a raw issue.
+
+## Review with the user
+
+Show one preview: the target repository and, for each item, its title, full body, playbook, areas, and labels; for a duplicate item, the existing issue instead. For a raw issue, also show what happens to it: which item stays in it and which become new issues, or the exact comment for a clarification question or a duplicate, and whether it will be closed. Say which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
+
+Wait for explicit approval of that preview before changing anything, even if the initial request asked you to record the ideas. If the user requests edits or changes the destination, show the updated preview and obtain approval for that version.
+
+## Apply and verify
+
+After approval, create only the approved missing labels. Every item ends open in `lane:backlog` with `backlog:intake` as its sole `backlog:` label, its playbook, and its areas. Verify each write as [github-issues.md](../../docs/github-issues.md#writes) describes, checking repository, title, body, labels, and status against the preview, allowing only line-ending normalization for the body.
+
+For chat input, create one issue per item. If some items were duplicates, report each with the existing issue it duplicates.
+
+For a raw issue, first reread it and confirm its title, body, and eligibility still match the preview. Then:
+
+- **Clarification needed.** Post the question as a comment on the issue, leaving its body unchanged. Keep `backlog:draft` and add `question`. Verify the comment and labels. Intake skips the issue until someone answers and removes `question`.
+- **Duplicate.** When every item is a duplicate, comment on the issue with a link to each existing issue. Add `duplicate`, replace `backlog:draft` with `backlog:intake`, and close the issue as a duplicate. Verify the comment, labels, and closed status.
+- **Items.** Create the new issues first, one per item beyond the one that stays in the source. Then update the source's title and body while it is still in `backlog:draft`, and after that replace `backlog:draft` with `backlog:intake` and add its playbook and areas. Last, comment on the source listing the issues created from it and any duplicate items with the existing issue each duplicates. Updating the source after the new issues means an interrupted run leaves it in `backlog:draft`, and running intake again finds the issues already created as duplicates.
+
+## Report
+
+Return the link of every issue created or updated, any duplicates found, and whether verification passed.
