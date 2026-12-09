@@ -1,0 +1,12 @@
+{
+  "name": "agentic-sdlc",
+  "description": "Agentic SDLC harness for Claude Code.",
+  "owner": { "name": "Irauan Lage" },
+  "plugins": [
+    {
+      "name": "agentic-sdlc",
+      "source": "./",
+      "description": "Manual agentic SDLC harness: skills that capture and triage ideas as GitHub issues driven by labels."
+    }
+  ]
+}

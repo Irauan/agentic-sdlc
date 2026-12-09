@@ -5,7 +5,7 @@ description: Classify and split released Agentic SDLC intake issues into feature
 
 # Intake Triage
 
-Follow [docs/github-issues.md](../../../docs/github-issues.md) for the repository, tools, labels, and writes. Playbooks are listed in [docs/playbooks.md](../../../docs/playbooks.md).
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes. Playbooks are listed in [docs/playbooks.md](../../docs/playbooks.md).
 
 An issue is ready for triage when it is open in `lane:backlog` with `backlog:intake` as its sole `backlog:` label and has no `question` label. To triage a repository, select issues that meet those conditions. A closed issue that still has `backlog:intake` and has sub-issues is an interrupted split: verify its sub-issues against the source, then finish the last step of **Several items**.
 

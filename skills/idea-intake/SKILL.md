@@ -5,7 +5,7 @@ description: Turn raw software development ideas, including dictated notes and m
 
 # Idea Intake
 
-Follow [docs/github-issues.md](../../../docs/github-issues.md) for the repository, tools, labels, and writes. If the user only asks to release an existing draft intake, follow Release an intake there.
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes. If the user only asks to release an existing draft intake, follow Release an intake there.
 
 ## Draft the issue
 
