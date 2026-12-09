@@ -1,11 +1,11 @@
 ---
 name: refine
-description: Refine one GitHub backlog issue in backlog:intake, named by the user or chosen from a list, into a functional specification with scope, requirements, and acceptance scenarios, asking what is missing and splitting it when it holds more than one story. Show one preview and wait for approval before writing.
+description: Refine one GitHub backlog issue in backlog:intake, named by the user or chosen from a list, into a functional specification with scope, requirements, and acceptance scenarios, recommending what is missing and splitting it when it holds more than one story. Show one preview and wait for approval before writing.
 ---
 
 # Refine
 
-Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes. Read [docs/refinement.md](../../docs/refinement.md) before drafting: the refined body follows its format, its story definition, and its Ready list.
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Read [docs/refinement.md](../../docs/refinement.md) before drafting: the refined body follows its format, its story definition, and its Ready list.
 
 ## Input
 
@@ -15,7 +15,7 @@ An issue is ready for refinement when it is open in `lane:backlog` with `backlog
 
 Read the issue's title, body, playbook, areas, and discussion, and the issues it links to. Read the repository's code and docs for its areas as far as needed to ground the scope and requirements in how the system behaves today. Do not design the solution: requirements say what must happen, not how.
 
-Draft the body in the format of [docs/refinement.md](../../docs/refinement.md) for the issue's playbook. Write the content in English, as [docs/language.md](../../docs/language.md) requires, translating the issue if it is in another language. List what the draft still lacks to meet [Ready](../../docs/refinement.md#ready), such as an unclear outcome, a missing scenario, or, for a bug, steps to reproduce, and ask the user about it in the chat, a few focused questions at a time. Record each settled question under **Decisions**. If an answer is not available now, plan a clarification question for the issue instead.
+Draft the body in the format of [docs/refinement.md](../../docs/refinement.md) for the issue's playbook. Write the content in English, as [docs/language.md](../../docs/language.md) requires, translating the issue if it is in another language. List what the draft still lacks to meet [Ready](../../docs/refinement.md#ready), such as an unclear outcome, a missing scenario, or, for a bug, steps to reproduce. Fill each gap the repository settles. For each remaining one, recommend an answer with its trade-offs and raise them all in one message, as [partnership.md](../../docs/partnership.md) describes; recommendations say what the story must do, not how to build it. Record each settled question under **Decisions**. If an answer is not available now, plan a clarification question for the issue instead.
 
 Compare the draft with the intake text and discussion. List anything relevant that the draft leaves out, so the user approves dropping it.
 
@@ -23,7 +23,7 @@ A refined issue is one [story](../../docs/refinement.md#story): the smallest end
 
 ## Review with the user
 
-Show one preview: the target repository, the issue link, and either the full new body, or, for a split, each child's title, full body, playbook, areas, and labels, and the comment that will go on the parent. For a clarification question, show the exact comment instead. Show what from the intake is dropped. For each body, show each [Ready](../../docs/refinement.md#ready) item and where the body meets it, such as the section or requirement that does; mark an item you cannot point to as not met, and do not call the body ready while any is. Say which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
+Show one preview. Start with your understanding of what is being built in a few lines. Then show the target repository, the issue link, and either the full new body, or, for a split, each child's title, full body, playbook, areas, and labels, and the comment that will go on the parent. For a clarification question, show the exact comment instead. Show what from the intake is dropped. For each body, show each [Ready](../../docs/refinement.md#ready) item and where the body meets it, such as the section or requirement that does; mark an item you cannot point to as not met, and do not call the body ready while any is. Say which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
 
 Wait for explicit approval of that preview before changing anything, even if the initial request asked you to refine. If the user requests edits, show the updated preview and obtain approval for that version.
 
