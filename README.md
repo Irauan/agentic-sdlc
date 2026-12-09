@@ -23,6 +23,10 @@ Para testar a partir de um clone local, use o caminho da pasta no lugar de `Irau
 
 O auto-update vem desligado em marketplaces de terceiros. Para receber novas versões sem reinstalar, ligue-o uma vez por máquina: numa sessão do Claude Code, rode `/plugin`, abra a aba **Marketplaces**, escolha `agentic-sdlc` e ative o auto-update. A cada sessão o Claude Code busca a versão nova, que passa a valer na próxima abertura ou na hora com `/reload-plugins`. Só há atualização quando a versão do plugin muda (veja [Versão](#versão)).
 
+## Worktrees
+
+O plugin instala um hook `WorktreeCreate` que cria os worktrees das sessões em `<repo>/.worktrees/<nome>`, numa branch `<nome>` sem prefixo, a partir da branch padrão do remoto. Ele também acrescenta `.worktrees/` ao `.git/info/exclude` do repositório, sem precisar de commit. O hook precisa de `bash`, `git` e `jq`. Ele não roda com `claude --worktree --tmux`, nem para worktrees criados por comandos no terminal, e não apaga a branch quando o worktree é removido.
+
 ## Labels
 
 O esquema de labels (lanes, estados por lane e playbooks) está em [docs/labels.md](docs/labels.md), e os playbooks em [docs/playbooks.md](docs/playbooks.md). As regras comuns às skills para trabalhar com issues estão em [docs/github-issues.md](docs/github-issues.md).
