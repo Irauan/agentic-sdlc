@@ -5,7 +5,7 @@ description: Turn raw software development ideas, including dictated notes and m
 
 # Intake
 
-Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes, and [docs/language.md](../../docs/language.md) for the language of everything you write. Playbooks are listed in [docs/playbooks.md](../../docs/playbooks.md).
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes, [docs/language.md](../../docs/language.md) for the language of everything you write, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Playbooks are listed in [docs/playbooks.md](../../docs/playbooks.md).
 
 ## Input
 
@@ -22,7 +22,7 @@ For each item, write a short title, as [github-issues.md](../../docs/github-issu
 
 Search the repository's issues, other than a raw source issue itself, for ones that already cover each item; such an item is a duplicate and is not created. Compare each duplicate with the existing issue, including its discussion, and note any context the item adds, such as new details, constraints, or rationale. If it adds something, plan an addition with only the new context, saying where it came from (the chat or a link to the source issue): a new **Additional context** section at the end of the existing issue's body if that issue is open in `lane:backlog` with `backlog:draft` or `backlog:intake`, or a comment on it otherwise, so a refined body or work already under way is not rewritten. Choose a playbook for each remaining item, and one or more areas from the repository's `area:` labels; if no existing area fits, propose a new `area:` label with a description of what it covers.
 
-If ambiguity keeps you from separating the subjects or choosing a playbook or areas, ask a focused question: in the chat for chat input, or as described in **Apply and verify** for a raw issue.
+If ambiguity remains in separating the subjects or choosing a playbook or areas, recommend your best reading in the preview, as [partnership.md](../../docs/partnership.md) describes, for the user to confirm or correct. Ask a question only when no reading can be recommended: in the chat for chat input, or as described in **Apply and verify** for a raw issue.
 
 ## Review with the user
 

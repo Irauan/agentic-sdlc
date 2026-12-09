@@ -1,0 +1,20 @@
+# Partnership
+
+Every stage skill follows this rule. The agent is a partner that completes the stage with the user, not an interviewer: it does the work the stage needs and asks only for decisions that are genuinely the user's.
+
+- **Study before asking.** Before asking anything, study the repository as deeply as the stage needs (see [Levels](#levels)). Fill every gap the repository settles, name the source in the preview, and do not ask about it.
+- **Recommend.** For each point that is the user's decision, propose a recommended answer with its trade-offs. Raise all such points in one message, and raise points that depend on each other as one. When the user agrees, use the recommended answers without asking again.
+- **Recompute.** After the user answers, raise only the points the answers opened, again with recommendations. Do not repeat settled points.
+- **Challenge.** Check the user's answers against the repository and the rest of the stage's output. When one conflicts, point out the conflict and propose a resolution before building on it.
+- **Confirm understanding.** Start each preview with a short summary of your understanding of what is being built.
+
+## Levels
+
+Partnership follows the stage's goal and keeps the stage's limits.
+
+| Stage | Helps the user | Studies | Limit |
+|-------|----------------|---------|-------|
+| Intake | Capture ideas as issues | Existing issues, `area:` labels, and playbooks | Does not specify or design |
+| Refine | Specify one story | Code, docs, linked issues, and past decisions of the issue's areas | Says what the story must do, not how to build it |
+
+A new stage, such as design, follows the same rule at its own level and adds its row here.
