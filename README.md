@@ -19,7 +19,11 @@ Para instalar só em um projeto, rode a instalação dentro dele com `--scope pr
 claude plugin install agentic-sdlc@agentic-sdlc --scope project
 ```
 
-Para testar a partir de um clone local, use o caminho da pasta no lugar de `Irauan/agentic-sdlc`. As skills aparecem como `agentic-sdlc:idea-intake` e `agentic-sdlc:intake-triage`.
+Para testar a partir de um clone local, use o caminho da pasta no lugar de `Irauan/agentic-sdlc`. As skills aparecem como `agentic-sdlc:setup`, `agentic-sdlc:idea-intake` e `agentic-sdlc:intake-triage`.
+
+## Configurar um repositório
+
+Ao adotar o plugin em um repositório, rode [Setup](skills/setup/SKILL.md) na pasta dele. A skill executa as configurações que o plugin precisa, em passos que só acrescentam o que falta. Hoje o único passo é o de labels: ela mostra as labels obrigatórias que faltam e, com uma única aprovação, cria todas, sem apagar, renomear nem alterar as existentes. Pode ser rodada de novo após uma atualização do plugin.
 
 O auto-update vem desligado em marketplaces de terceiros. Para receber novas versões sem reinstalar, ligue-o uma vez por máquina: numa sessão do Claude Code, rode `/plugin`, abra a aba **Marketplaces**, escolha `agentic-sdlc` e ative o auto-update. A cada sessão o Claude Code busca a versão nova, que passa a valer na próxima abertura ou na hora com `/reload-plugins`. Só há atualização quando a versão do plugin muda (veja [Versão](#versão)).
 

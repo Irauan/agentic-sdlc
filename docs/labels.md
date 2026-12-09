@@ -13,6 +13,7 @@ The harness tracks work with labels instead of project fields, so a repository n
 - An issue never returns to `backlog:draft`.
 - `duplicate` (GitHub's default label) marks an intake that triage closed as a duplicate of an existing issue.
 - Create a missing label only with the user's approval. Preserve labels these rules do not cover.
+- The [setup](../skills/setup/SKILL.md) skill creates the required labels in a repository at once.
 
 ## Backlog lane
 
@@ -23,3 +24,16 @@ The harness tracks work with labels instead of project fields, so a repository n
 | `backlog:triaged` | Triage completed | intake-triage | The next step |
 
 Every triage outcome except a pending question ends in `backlog:triaged`: the single item, each child of a split, the closed source of a split, and a closed duplicate.
+
+## Required labels
+
+Every repository needs these labels and the `playbook:` labels in [playbooks.md](playbooks.md). `area:` labels are specific to each repository.
+
+| Label | Description | Color |
+|-------|-------------|-------|
+| `lane:backlog` | Issue in the backlog lane | `F9D0C4` |
+| `backlog:draft` | Intake being edited | `BFD4F2` |
+| `backlog:intake` | Intake completed; awaiting triage | `0E8A16` |
+| `backlog:triaged` | Triage completed; awaiting next step | `5319E7` |
+| `question` | Further information is requested | `D876E3` |
+| `duplicate` | This issue or pull request already exists | `CFD3D7` |
