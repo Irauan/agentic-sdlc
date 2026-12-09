@@ -11,3 +11,5 @@ Write commit messages in English, following [Conventional Commits](https://www.c
 Name branches `<type>/<short-kebab-case-description>` with the same types, such as `feat/triage-rules` or `fix/resume-closed-split`.
 
 After a branch is merged into `main`, delete it both locally and on the remote.
+
+Push a branch to the remote as soon as it has a commit, and push `main` right after merging into it. Work should not exist only locally once the task or session ends.
