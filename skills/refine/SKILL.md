@@ -1,6 +1,6 @@
 ---
 name: refine
-description: Refine a GitHub backlog issue in backlog:intake into a functional specification with scope, requirements, and acceptance scenarios, asking what is missing and splitting it when it is too large. Show one preview and wait for approval before writing.
+description: Refine one GitHub backlog issue in backlog:intake, named by the user or chosen from a list, into a functional specification with scope, requirements, and acceptance scenarios, asking what is missing and splitting it when it is too large. Show one preview and wait for approval before writing.
 ---
 
 # Refine
@@ -9,7 +9,7 @@ Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, 
 
 ## Input
 
-An issue is ready for refinement when it is open in `lane:backlog` with `backlog:intake` as its sole `backlog:` label and has no `question` label. Refine the issue the user names, or, to process a repository's queue, select the issues that meet those conditions. A closed issue that still has `backlog:intake` and has sub-issues is an interrupted split: confirm each sub-issue is open in `backlog:refined` and that the parent has the comment listing them, then replace its `backlog:intake` with `backlog:refined` and verify.
+An issue is ready for refinement when it is open in `lane:backlog` with `backlog:intake` as its sole `backlog:` label and has no `question` label. Refine one issue at a time: the one the user names by number or link. If the user names none, list the issues that meet those conditions, each with its number, title, and playbook, and ask which one to refine; do not pick one yourself. If the named issue is not ready, say why. A closed issue that still has `backlog:intake` and has sub-issues is an interrupted split: confirm each sub-issue is open in `backlog:refined` and that the parent has the comment listing them, then replace its `backlog:intake` with `backlog:refined` and verify.
 
 ## Plan the specification
 
