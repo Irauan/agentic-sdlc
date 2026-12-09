@@ -1,6 +1,6 @@
 {
   "name": "agentic-sdlc",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Manual agentic SDLC harness: skills that capture and refine ideas as GitHub issues driven by labels.",
   "author": { "name": "Irauan Lage" },
   "repository": "https://github.com/Irauan/agentic-sdlc",
