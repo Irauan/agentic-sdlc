@@ -14,6 +14,10 @@ Use GitHub's issue tools or web interface to read and update issues directly.
 
 Labels follow [labels.md](labels.md). Reuse existing labels and preserve labels the change does not touch. When asking for approval, say which needed labels are missing from the repository, and create only the ones the user approves.
 
+## Titles
+
+Keep an issue's title to a short summary of what will be done, at most 60 characters, such as `Keep intake issue titles short`. Leave details, scope, and rationale to the body.
+
 ## Writes
 
 Write titles, bodies, and comments in English, as [language.md](language.md) requires.
