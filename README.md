@@ -29,6 +29,10 @@ O esquema de labels (lanes, estados por lane e playbooks) está em [docs/labels.
 
 Todo repositório que usa o Agentic SDLC segue as convenções de commits e branches em [docs/git.md](docs/git.md).
 
+## Versão
+
+A versão do plugin segue o versionamento semântico, conforme [docs/versioning.md](docs/versioning.md).
+
 ## Capturar uma ideia
 
 Use [Idea Intake](skills/idea-intake/SKILL.md) para transformar um relato em uma prévia de uma única issue, mesmo que ele reúna várias ideias. Após sua aprovação, a skill publica o texto com `lane:backlog` e `backlog:draft` e confere o resultado no GitHub. Na última pergunta, você decide se quer liberar a issue para triagem. A liberação troca `backlog:draft` por `backlog:intake`.
