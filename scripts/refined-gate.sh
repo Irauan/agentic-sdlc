@@ -6,6 +6,11 @@
 set -euo pipefail
 cmd=$(jq -r '.tool_input.command // empty')
 [[ $cmd == *"backlog:refined"* && $cmd == *"gh issue"* ]] || exit 0
+# Only a label flag's value counts, not text that mentions the label; a variable in the value counts, as it may hold it.
+flag='(^|[[:space:]])(--(add-)?label|-l)[[:space:]=\`]*'
+quoted_or_bare="(\"[^\"]*\"|'[^']*'|[^[:space:]\"'])*"
+holds_label="(\"[^\"]*(backlog:refined|[$])|'[^']*backlog:refined|backlog:refined|[$])"
+[[ $cmd =~ $flag$quoted_or_bare$holds_label ]] || exit 0
 here=$(dirname "$0")
 
 if [[ $cmd =~ gh[[:space:]]+issue[[:space:]]+create ]]; then
