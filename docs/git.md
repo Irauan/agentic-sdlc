@@ -1,6 +1,6 @@
 # Git conventions
 
-Every repository that uses the Agentic SDLC follows these rules, for people and agents alike.
+Every repository that uses the Agentic SDLC follows these rules, for people and agents alike. They apply the language rule in [language.md](language.md).
 
 ## Commits
 
