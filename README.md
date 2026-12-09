@@ -21,6 +21,8 @@ claude plugin install agentic-sdlc@agentic-sdlc --scope project
 
 Para testar a partir de um clone local, use o caminho da pasta no lugar de `Irauan/agentic-sdlc`. As skills aparecem como `agentic-sdlc:idea-intake` e `agentic-sdlc:intake-triage`.
 
+O auto-update vem desligado em marketplaces de terceiros. Para receber novas versões sem reinstalar, ligue-o uma vez por máquina: numa sessão do Claude Code, rode `/plugin`, abra a aba **Marketplaces**, escolha `agentic-sdlc` e ative o auto-update. A cada sessão o Claude Code busca a versão nova, que passa a valer na próxima abertura ou na hora com `/reload-plugins`. Só há atualização quando a versão do plugin muda (veja [Versão](#versão)).
+
 ## Labels
 
 O esquema de labels (lanes, estados por lane e playbooks) está em [docs/labels.md](docs/labels.md), e os playbooks em [docs/playbooks.md](docs/playbooks.md). As regras comuns às skills para trabalhar com issues estão em [docs/github-issues.md](docs/github-issues.md).
