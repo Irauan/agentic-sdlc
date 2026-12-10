@@ -1,6 +1,6 @@
 # Labels
 
-The harness tracks work with labels instead of project fields, and records each issue's [playbook](playbooks.md) in its GitHub issue type, so a repository needs no setup beyond the labels themselves.
+The harness tracks work with labels instead of project fields, and records each issue's [playbook](playbooks.md) in its GitHub issue type, so a repository needs no setup beyond the labels and the types `Feature` and `Bug`.
 
 ## Rules
 
