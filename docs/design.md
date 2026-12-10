@@ -1,6 +1,6 @@
 # Design format
 
-Design adds two sections to the end of a refined issue's body: how to build the story, and the ordered tasks that build it. The [specification](refinement.md) above them stays unchanged, and the design cites its requirements by number instead of repeating them.
+Design attaches a second document to a refined issue, [`design.md`](github-issues.md#documents), with two sections: how to build the story, and the ordered tasks that build it. The [specification](refinement.md) in `spec.md` stays unchanged, and the design cites its requirements by number instead of repeating them.
 
 Write the content in English, as [language.md](language.md) requires. Keep the headings and the bold keywords below exactly as written, so the next steps can find them, and add no other headings.
 
@@ -61,4 +61,4 @@ An issue is designed when it meets every item below. No script checks this: the 
 - Every task can be verified when finished, leaves the repository working, and needs only earlier tasks.
 - The tasks describe the work in words, not code.
 - No design decision remains open.
-- The body has one `## Design` and one `## Tasks`, after an unchanged specification.
+- `design.md` has one `## Design` and one `## Tasks`, and `spec.md` is unchanged.
