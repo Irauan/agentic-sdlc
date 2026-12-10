@@ -1,6 +1,8 @@
 # Refined issue format
 
-Refinement rewrites an issue's body into a functional specification: what the work must do and how to tell it is done, not how to build it. The body is the contract for the steps that follow, which read only the body. It must stand on its own: whatever mattered in the intake text and the discussion is carried into it. The intake text remains in the issue's edit history.
+Refinement rewrites an issue's body into a functional specification: what the work must do and how to tell it is done, not how to build it. The body is the contract for the steps that follow, which treat only the body as the specification. It must stand on its own: whatever mattered in the intake text and the discussion is carried into it. The intake text remains in the issue's edit history.
+
+Design later adds `## Design` and `## Tasks` after these sections, in the [design format](design.md). They are not part of the refined format: refining an issue that design returned leaves them out.
 
 Write the content in English, as [language.md](language.md) requires. Keep the headings and the bold keywords below exactly as written, so the next steps and the check can find them.
 
@@ -80,7 +82,7 @@ Omit a section that does not apply instead of leaving it empty.
 
 ## Ready
 
-An issue is refined when it meets every item below. The plugin's hook runs [check-refined.sh](../scripts/check-refined.sh) before `backlog:refined` is added: it blocks the label and comments on the issue when the structure is wrong, such as a missing section, a story without **As a**, **I want**, and **so that**, requirements that are not a numbered list, a scenario without **WHEN**, **THEN**, or the number of an existing requirement, or a bug without a scenario. It checks structure only; the rest is judgment, shown with its evidence in the refinement preview.
+An issue is refined when it meets every item below. The plugin's hook runs [check-refined.sh](../scripts/check-refined.sh) before `backlog:refined` is added: it blocks the label and comments on the issue when the structure is wrong, such as a missing section, a story without **As a**, **I want**, and **so that**, requirements that are not a numbered list, a scenario without **WHEN**, **THEN**, or the number of an existing requirement, or a bug without a scenario. It skips closed issues, since the closed parent of a split keeps its intake text. It checks structure only; the rest is judgment, shown with its evidence in the refinement preview.
 
 
 - Every required section of its playbook is present.

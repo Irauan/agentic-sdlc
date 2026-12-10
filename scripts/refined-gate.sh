@@ -26,7 +26,10 @@ if [[ $cmd =~ (--body|--body-file|-b|-F)[[:space:]=] ]]; then
   exit 2
 fi
 
-info=$(gh issue view "$issue" "${repo[@]}" --json body,labels) || { echo "Could not read issue $issue to check its body; backlog:refined was not added." >&2; exit 2; }
+info=$(gh issue view "$issue" "${repo[@]}" --json body,labels,state) || { echo "Could not read issue $issue to check its body; backlog:refined was not added." >&2; exit 2; }
+# A closed issue is the parent of a split: it keeps its intake body, and no step pulls it.
+# shortcut: one reopened later keeps the label unchecked; check for sub-issues if that happens.
+if jq -e '.state == "CLOSED"' <<<"$info" >/dev/null; then exit 0; fi
 playbook=$(jq -r '[.labels[].name | select(startswith("playbook:"))][0] // "" | sub("^playbook:"; "")' <<<"$info")
 if problems=$(jq -r .body <<<"$info" | bash "$here/check-refined.sh" "$playbook"); then exit 0; fi
 

@@ -15,6 +15,8 @@ An issue is ready for refinement when it is open in `lane:backlog` with `backlog
 
 Read the issue's title, body, playbook, areas, and discussion, and the issues it links to. Read the repository's code and docs for its areas as far as needed to ground the scope and requirements in how the system behaves today. Do not design the solution: requirements say what must happen, not how.
 
+An issue that [design](../backlog-design/SKILL.md) returned already has a specification, and a comment says what is wrong with it. Treat that specification and comment as the intake text below: settle the problem, keep what still holds, and leave out any `## Design` and `## Tasks`.
+
 Draft the body in the format of [docs/refinement.md](../../docs/refinement.md) for the issue's playbook. Write the content in English, as [docs/language.md](../../docs/language.md) requires, translating the issue if it is in another language. List what the draft still lacks to meet [Ready](../../docs/refinement.md#ready), such as an unclear outcome, a requirement that cannot be checked from its text or a scenario, or, for a bug, steps to reproduce. Fill each gap the repository settles. For each remaining one, recommend an answer with its trade-offs and raise them all in one message, as [partnership.md](../../docs/partnership.md) describes; recommendations say what the story must do, not how to build it. Record each settled question under **Decisions**. If an answer is not available now, plan a clarification question for the issue instead.
 
 Compare the draft with the intake text and discussion. List anything relevant that the draft leaves out, so the user approves dropping it.
@@ -35,7 +37,7 @@ After approval, create only the approved missing labels. Reread the issue and co
 - **Refined.** Replace the body with the approved one, keeping the title. Then, in a separate command, replace `backlog:intake` with `backlog:refined`. Verify the body, labels, and open status.
 - **Split.** Before creating a child, list the issue's sub-issues and reuse one with the planned title and body. Create each remaining child open in `lane:backlog` with its playbook and areas, add it as a sub-issue of the parent, and then add `backlog:refined` in a separate command. Leave the parent's title and body unchanged. Verify each child's body, labels, and sub-issue link. Once all children are verified, comment on the parent listing them, close the parent as completed, then replace its `backlog:intake` with `backlog:refined`, so an open issue in `backlog:refined` is always ready for the next step. Verify the comment, labels, and closed status.
 
-The plugin's hook checks the body on GitHub before `backlog:refined` is added, and blocks the command and comments on the issue if its structure is wrong. If it blocks, fix the body, show the fix to the user, and add the label again.
+The plugin's hook checks the body on GitHub before `backlog:refined` is added, and blocks the command and comments on the issue if its structure is wrong. If it blocks, fix the body, show the fix to the user, and add the label again. It skips a closed issue, so close the parent of a split before adding the label to it.
 
 If a child's creation is uncertain, list the sub-issues again and look for a matching issue created without the sub-issue link before trying another write. If a match is ambiguous, stop and report the uncertainty.
 
