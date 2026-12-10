@@ -27,6 +27,15 @@ Writing a document does not change the issue's update time or its timeline, so r
 
 Labels follow [labels.md](labels.md). Reuse existing labels and preserve labels the change does not touch. When asking for approval, say which needed labels are missing from the repository, and create only the ones the user approves.
 
+## Issue types
+
+An issue's type is its [playbook](playbooks.md): `Feature` or `Bug`. Take the playbook only from the type, never from a `playbook:` label, which earlier versions of the plugin used and [setup](../skills/setup/SKILL.md) migrates.
+
+- **Available.** List the repository's types with `gh api graphql -f owner=<owner> -f name=<name> -f query='query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { issueTypes(first: 100) { nodes { name isEnabled } } } }'`. A type that is not listed or not enabled is missing, and both are when the repository lists none. The plugin does not create or enable types.
+- **Read.** Ask for `issueType` in the `--json` fields of `gh issue view` or `gh issue list`.
+- **Set.** Use `--type <type>` with `gh issue create` or `gh issue edit`.
+- **Verify.** Read the issue again and compare its type with the one approved.
+
 ## Titles
 
 Keep an issue's title to a short summary of what will be done, at most 60 characters, such as `Keep intake issue titles short`. Leave details, scope, and rationale to the body.

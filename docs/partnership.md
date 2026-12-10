@@ -14,7 +14,7 @@ Partnership follows the stage's goal and keeps the stage's limits.
 
 | Stage | Helps the user | Studies | Limit |
 |-------|----------------|---------|-------|
-| Intake | Capture ideas as issues | Existing issues, `area:` labels, and playbooks | Does not specify or design |
+| Intake | Capture ideas as issues | Existing issues, issue types, `area:` labels, and playbooks | Does not specify or design |
 | Refine | Specify one story | Code, docs, linked issues, and past decisions of the issue's areas | Says what the story must do, not how to build it |
 | Design | Settle how to build one story | The code the story touches, as deeply as its complexity needs | Says how to build the story in words, without code, and does not change what it must do |
 
