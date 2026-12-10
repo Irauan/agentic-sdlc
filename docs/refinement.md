@@ -82,7 +82,7 @@ Omit a section that does not apply instead of leaving it empty.
 
 ## Ready
 
-An issue is refined when it meets every item below. The plugin's hook runs [check-refined.sh](../scripts/check-refined.sh) before `backlog:refined` is added: it blocks the label and comments on the issue when the structure is wrong, such as a missing section, a story without **As a**, **I want**, and **so that**, requirements that are not a numbered list, a scenario without **WHEN**, **THEN**, or the number of an existing requirement, or a bug without a scenario. It checks structure only; the rest is judgment, shown with its evidence in the refinement preview.
+An issue is refined when it meets every item below. The plugin's hook runs [check-refined.sh](../scripts/check-refined.sh) before `backlog:refined` is added: it blocks the label and comments on the issue when the structure is wrong, such as a missing section, a story without **As a**, **I want**, and **so that**, requirements that are not a numbered list, a scenario without **WHEN**, **THEN**, or the number of an existing requirement, or a bug without a scenario. It skips closed issues, since the closed parent of a split keeps its intake text. It checks structure only; the rest is judgment, shown with its evidence in the refinement preview.
 
 
 - Every required section of its playbook is present.

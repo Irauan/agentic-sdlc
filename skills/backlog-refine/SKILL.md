@@ -37,7 +37,7 @@ After approval, create only the approved missing labels. Reread the issue and co
 - **Refined.** Replace the body with the approved one, keeping the title. Then, in a separate command, replace `backlog:intake` with `backlog:refined`. Verify the body, labels, and open status.
 - **Split.** Before creating a child, list the issue's sub-issues and reuse one with the planned title and body. Create each remaining child open in `lane:backlog` with its playbook and areas, add it as a sub-issue of the parent, and then add `backlog:refined` in a separate command. Leave the parent's title and body unchanged. Verify each child's body, labels, and sub-issue link. Once all children are verified, comment on the parent listing them, close the parent as completed, then replace its `backlog:intake` with `backlog:refined`, so an open issue in `backlog:refined` is always ready for the next step. Verify the comment, labels, and closed status.
 
-The plugin's hook checks the body on GitHub before `backlog:refined` is added, and blocks the command and comments on the issue if its structure is wrong. If it blocks, fix the body, show the fix to the user, and add the label again.
+The plugin's hook checks the body on GitHub before `backlog:refined` is added, and blocks the command and comments on the issue if its structure is wrong. If it blocks, fix the body, show the fix to the user, and add the label again. It skips a closed issue, so close the parent of a split before adding the label to it.
 
 If a child's creation is uncertain, list the sub-issues again and look for a matching issue created without the sub-issue link before trying another write. If a match is ambiguous, stop and report the uncertainty.
 
