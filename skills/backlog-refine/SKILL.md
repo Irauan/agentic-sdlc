@@ -15,6 +15,8 @@ An issue is ready for refinement when it is open in `lane:backlog` with `backlog
 
 Read the issue's title, body, playbook, areas, and discussion, and the issues it links to. Read the repository's code and docs for its areas as far as needed to ground the scope and requirements in how the system behaves today. Do not design the solution: requirements say what must happen, not how.
 
+An issue that [design](../backlog-design/SKILL.md) returned already has a specification, and a comment says what is wrong with it. Treat that specification and comment as the intake text below: settle the problem, keep what still holds, and leave out any `## Design` and `## Tasks`.
+
 Draft the body in the format of [docs/refinement.md](../../docs/refinement.md) for the issue's playbook. Write the content in English, as [docs/language.md](../../docs/language.md) requires, translating the issue if it is in another language. List what the draft still lacks to meet [Ready](../../docs/refinement.md#ready), such as an unclear outcome, a requirement that cannot be checked from its text or a scenario, or, for a bug, steps to reproduce. Fill each gap the repository settles. For each remaining one, recommend an answer with its trade-offs and raise them all in one message, as [partnership.md](../../docs/partnership.md) describes; recommendations say what the story must do, not how to build it. Record each settled question under **Decisions**. If an answer is not available now, plan a clarification question for the issue instead.
 
 Compare the draft with the intake text and discussion. List anything relevant that the draft leaves out, so the user approves dropping it.

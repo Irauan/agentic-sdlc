@@ -22,6 +22,6 @@ Keep an issue's title to a short summary of what will be done, at most 60 charac
 
 Write titles, bodies, and comments in English, as [language.md](language.md) requires.
 
-Change an issue's title only while it is in `backlog:draft`. Rewrite an issue's body only in intake, while it is in `backlog:draft`, or in refinement, which replaces it with the [refined format](refinement.md) when moving it out of `backlog:intake`. Other changes add to the body or comment without rewriting it.
+Change an issue's title only while it is in `backlog:draft`. Rewrite an issue's body only in intake, while it is in `backlog:draft`, or in refinement, which replaces it with the [refined format](refinement.md) when moving it out of `backlog:intake`. Design only adds its [two sections](design.md) to the end of a body in `backlog:refined`, replacing them if an interrupted run left them there. Other changes add to the body or comment without rewriting it.
 
 After each write, re-read the result and verify it against what was approved. If a write returns a reference but the read fails, retry the read with that reference. If a write is uncertain and returns no reference, look for the expected result (matching title, body, and timing) before writing again. If you still cannot tell whether it happened, stop and report that the write is unconfirmed and that another write could create a duplicate.

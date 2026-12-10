@@ -1,6 +1,8 @@
 # Refined issue format
 
-Refinement rewrites an issue's body into a functional specification: what the work must do and how to tell it is done, not how to build it. The body is the contract for the steps that follow, which read only the body. It must stand on its own: whatever mattered in the intake text and the discussion is carried into it. The intake text remains in the issue's edit history.
+Refinement rewrites an issue's body into a functional specification: what the work must do and how to tell it is done, not how to build it. The body is the contract for the steps that follow, which treat only the body as the specification. It must stand on its own: whatever mattered in the intake text and the discussion is carried into it. The intake text remains in the issue's edit history.
+
+Design later adds `## Design` and `## Tasks` after these sections, in the [design format](design.md). They are not part of the refined format: refining an issue that design returned leaves them out.
 
 Write the content in English, as [language.md](language.md) requires. Keep the headings and the bold keywords below exactly as written, so the next steps and the check can find them.
 
