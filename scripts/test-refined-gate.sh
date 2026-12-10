@@ -43,7 +43,10 @@ expect block "edit with a line continuation" 'gh issue edit 5 --add-label \
 expect block "edit with the label in a variable" 'l=backlog:refined; gh issue edit 5 --add-label "$l"'
 export GH_ISSUE GH_DOCS
 add='gh issue edit 5 --remove-label backlog:intake --add-label backlog:refined'
-issue() { jq -n --arg s "$1" '{state:$s,labels:[{name:"playbook:feature"}]}'; } # issue <state>
+issue() { # issue <state> [<type>] [<label>]: type Feature by default, none if empty
+  jq -n --arg s "$1" --arg t "${2-Feature}" --arg l "${3:-}" \
+    '{state:$s,issueType:(if $t == "" then null else {name:$t} end),labels:[{name:"backlog:intake"},({name:$l} | select(.name != ""))]}'
+}
 docs() { jq -n '$ARGS.positional as $a | [range(0; $a | length; 2) as $i | {name:$a[$i],body:$a[$i+1]}]' --args "$@"; } # docs [<name> <body>]...
 said() { # said <name> <text>: the last comment has the text
   if grep -qF -- "$2" "$GH_LOG"; then echo "ok   $1"; else echo "FAIL $1"; fails=$((fails+1)); fi
@@ -74,6 +77,11 @@ expect allow "followed by a read on the next line" "gh issue edit 4 $label
 gh issue view 4"
 expect allow "PowerShell line continuation" "gh issue edit 4 \`
   $label"
+# Closing the feature's spec.md with a reproduction and a scenario makes it a bug's.
+bug=$spec$'\n\n## Acceptance scenarios\n\n- **A (1)**\n  - **WHEN** a\n  - **THEN** b\n\n## Reproduction\n\n- **Steps:** a\n- **Expected:** b\n- **Actual:** c\n- **Environment:** d'
+expect block "type set in the same command" "gh issue edit 4 --type Bug $label"
+expect block "type set in the same command, with =" "gh issue edit 4 $label --type=Bug"
+expect block "type removed in the same command" "gh issue edit 4 $label --remove-type"
 GH_DOCS=$(docs design.md "$design" spec.md "$spec")
 expect allow "valid spec.md after another document" "$add"
 GH_DOCS=
@@ -94,7 +102,36 @@ expect block "malformed spec.md" "$add"
 said "comment lists the problems" 'Missing section "Story"'
 GH_DOCS=$(docs spec.md "$spec"$'\n\n'"$design")
 expect block "spec.md that also holds the design" "$add"
-GH_ISSUE=$(issue CLOSED)
+GH_DOCS=$(docs spec.md "$spec")
+GH_ISSUE=$(issue OPEN Bug)
+expect block "bug without a reproduction" "$add"
+said "comment says the reproduction is missing" 'Missing section "Reproduction"'
+: >"$GH_LOG"
+GH_ISSUE=$(issue OPEN Bug playbook:feature)
+expect block "bug without a reproduction, with a leftover feature label" "$add"
+said "the leftover label does not change the playbook" 'Missing section "Reproduction"'
+GH_DOCS=$(docs spec.md "$bug")
+expect allow "bug with a reproduction, with a leftover feature label" "$add"
+GH_ISSUE=$(issue OPEN Feature playbook:bug)
+expect block "feature with a reproduction, with a leftover bug label" "$add"
+GH_DOCS=$(docs spec.md "$spec")
+: >"$GH_LOG"
+GH_ISSUE=$(issue OPEN Task)
+expect block "type Task" "$add"
+said "comment names the type" 'the type `Task`; it needs `Feature` or `Bug`.'
+GH_ISSUE=$(issue OPEN "")
+expect block "no type" "$add"
+said "comment says there is no type" 'no type; it needs `Feature` or `Bug`.'
+if grep -qF setup "$GH_LOG"; then echo "FAIL setup is only for leftover labels"; fails=$((fails+1)); fi
+GH_ISSUE=$(issue OPEN "" playbook:feature)
+expect block "no type, with a leftover label" "$add"
+said "comment says to run setup" '/agentic-sdlc:setup'
+GH_DOCS=$(docs)
+: >"$GH_LOG"
+expect block "no type and no documents" "$add"
+said "comment has the document problem" "no document named spec.md"
+said "comment has the type problem" "no type; it needs"
+GH_ISSUE=$(issue CLOSED "")
 GH_DOCS=$(docs)
 expect allow "closed parent of a split without spec.md" "$add"
 exit $fails

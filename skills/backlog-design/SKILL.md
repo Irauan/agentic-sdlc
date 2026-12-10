@@ -5,15 +5,15 @@ description: Design one GitHub backlog issue in backlog:refined, named by the us
 
 # Backlog design
 
-Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, documents, labels, and writes, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Read [docs/design.md](../../docs/design.md) before drafting: the design follows its format and its Ready list.
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, documents, labels, issue types, and writes, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Read [docs/design.md](../../docs/design.md) before drafting: the design follows its format and its Ready list.
 
 ## Input
 
-An issue is ready for design when it is open in `lane:backlog` with `backlog:refined` as its sole `backlog:` label, has no `question` label, and has a `spec.md`. Design one issue at a time: the one the user names by number or link. If the user names none, list the issues that meet those conditions, each with its number, title, and playbook, and ask which one to design; do not pick one yourself. If the named issue is not ready, say why and change nothing.
+An issue is ready for design when it is open in `lane:backlog` with `backlog:refined` as its sole `backlog:` label, has no `question` label, has the type `Feature` or `Bug`, and has a `spec.md`. Design one issue at a time: the one the user names by number or link. If the user names none, list the issues that meet those conditions, each with its number, title, and playbook, and ask which one to design; do not pick one yourself. If the named issue is not ready, say why and change nothing. If what it lacks is the type, say to run [setup](../setup/SKILL.md) when it has a `playbook:` label, or to set the type otherwise.
 
 ## Plan the design
 
-Read the issue's title, body, documents, playbook, areas, and discussion, and the issues it links to. `spec.md` is the specification, and the body is only the original idea; the discussion supplies answers to questions design asked before. Study the code the story touches as deeply as its complexity needs. For a bug, find the root cause and its evidence.
+Read the issue's title, body, documents, type, areas, and discussion, and the issues it links to. The type is its [playbook](../../docs/playbooks.md), `spec.md` is the specification, and the body is only the original idea; the discussion supplies answers to questions design asked before. Study the code the story touches as deeply as its complexity needs. For a bug, find the root cause and its evidence.
 
 If the issue already has a `design.md`, an earlier run was interrupted or the issue was returned: start from it, and correct what no longer matches the specification, the code, or the format.
 
@@ -29,7 +29,7 @@ Wait for explicit approval of that preview before changing anything, even if the
 
 ## Apply and verify
 
-After approval, create only the approved missing labels. Reread the issue and its documents, and confirm its body, `spec.md`, `design.md`, labels, and eligibility still match what you planned from; if they changed, write nothing and plan again. Verify each write as [github-issues.md](../../docs/github-issues.md#writes) describes, allowing only line-ending normalization for bodies and documents.
+After approval, create only the approved missing labels. Reread the issue and its documents, and confirm its body, `spec.md`, `design.md`, type, labels, and eligibility still match what you planned from; if they changed, write nothing and plan again. Verify each write as [github-issues.md](../../docs/github-issues.md#writes) describes, allowing only line-ending normalization for bodies and documents.
 
 - **Question.** Post the question as a comment, leaving the body and documents unchanged. Keep `backlog:refined` and add `question`. Verify the comment, body, documents, and labels. Design skips the issue until someone answers and removes `question`.
 - **Designed.** Write the approved sections to `design.md`, leaving the title, body, and `spec.md` unchanged. Then, in a separate command, replace `backlog:refined` with `backlog:designed`. Verify both documents, the title, body, labels, and open status. If `design.md` already has the approved sections, only the label changes.

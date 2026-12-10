@@ -5,7 +5,9 @@ description: Turn raw software development ideas, including dictated notes and m
 
 # Backlog intake
 
-Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, documents, labels, and writes, [docs/language.md](../../docs/language.md) for the language of everything you write, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Playbooks are listed in [docs/playbooks.md](../../docs/playbooks.md).
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, documents, labels, issue types, and writes, [docs/language.md](../../docs/language.md) for the language of everything you write, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Playbooks are listed in [docs/playbooks.md](../../docs/playbooks.md), each with its issue type.
+
+Before planning, check that the repository has the types `Feature` and `Bug`, as [github-issues.md](../../docs/github-issues.md#issue-types) describes. If one is missing, say which, write nothing to GitHub, and stop.
 
 ## Input
 
@@ -26,13 +28,13 @@ If ambiguity remains in separating the subjects or choosing a playbook or areas,
 
 ## Review with the user
 
-Show one preview. Start with your understanding in a few lines: how many subjects you found and one line per item saying what it is and whether it becomes a new issue, stays in the source, or duplicates an existing issue. Then show the target repository and, for each item, its title, full body, playbook, areas, and labels; for a duplicate item, the existing issue instead, and the exact addition and where it goes if it adds context. For a raw issue, also show what happens to it: which item stays in it and which become new issues, or the exact comment for a clarification question or a duplicate, and whether it will be closed. Say which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
+Show one preview. Start with your understanding in a few lines: how many subjects you found and one line per item saying what it is and whether it becomes a new issue, stays in the source, or duplicates an existing issue. Then show the target repository and, for each item, its title, full body, type, areas, and labels; for a duplicate item, the existing issue instead, and the exact addition and where it goes if it adds context. For a raw issue, also show what happens to it: which item stays in it and which become new issues, or the exact comment for a clarification question or a duplicate, whether it will be closed, and, if it already has another type, the change of type. Say which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
 
 Wait for explicit approval of that preview before changing anything, even if the initial request asked you to record the ideas. If the user requests edits or changes the destination, show the updated preview and obtain approval for that version.
 
 ## Apply and verify
 
-After approval, create only the approved missing labels. Every item ends open in `lane:backlog` with `backlog:intake` as its sole `backlog:` label, its playbook, and its areas. Verify each write as [github-issues.md](../../docs/github-issues.md#writes) describes, checking repository, title, body, labels, and status against the preview, allowing only line-ending normalization for the body.
+After approval, create only the approved missing labels. Every item ends open in `lane:backlog` with `backlog:intake` as its sole `backlog:` label, its playbook's type, its areas, and no `playbook:` label. Verify each write as [github-issues.md](../../docs/github-issues.md#writes) describes, checking repository, title, body, type, labels, and status against the preview, allowing only line-ending normalization for the body.
 
 Make the approved additions to existing issues before the other writes. Before each one, reread the existing issue and skip the addition if its body or comments already contain it, so a rerun does not add it twice.
 
@@ -42,7 +44,7 @@ For a raw issue, first reread it and confirm its title, body, and eligibility st
 
 - **Clarification needed.** Post the question as a comment on the issue, leaving its body unchanged. Keep `backlog:draft` and add `question`. Verify the comment and labels. Intake skips the issue until someone answers and removes `question`.
 - **Duplicate.** When every item is a duplicate, comment on the issue with a link to each existing issue. Add `duplicate`, replace `backlog:draft` with `backlog:intake`, and close the issue as a duplicate. Verify the comment, labels, and closed status.
-- **Items.** Create the new issues first, one per item beyond the one that stays in the source. Then update the source's title and body while it is still in `backlog:draft`, and after that replace `backlog:draft` with `backlog:intake` and add its playbook and areas. Last, comment on the source listing the issues created from it and any duplicate items with the existing issue each duplicates. Updating the source after the new issues means an interrupted run leaves it in `backlog:draft`, and running intake again finds the issues already created as duplicates.
+- **Items.** Create the new issues first, one per item beyond the one that stays in the source. Then update the source's title and body while it is still in `backlog:draft`, and after that replace `backlog:draft` with `backlog:intake`, set its type, add its areas, and remove a `playbook:` label if it has one. Last, comment on the source listing the issues created from it and any duplicate items with the existing issue each duplicates. Updating the source after the new issues means an interrupted run leaves it in `backlog:draft`, and running intake again finds the issues already created as duplicates.
 
 ## Report
 
