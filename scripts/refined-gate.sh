@@ -38,7 +38,7 @@ specs=$(jq '[.[] | select(.name == "spec.md")]' <<<"$docs")
 problems=$(jq -r 'if length == 0 then "- The issue has no document named spec.md." elif length > 1 then "- The issue has \(length) documents named spec.md; keep only one." else empty end' <<<"$specs")
 if [[ -z $problems ]] && problems=$(jq -r '.[0].body' <<<"$specs" | bash "$here/check-refined.sh" "$playbook"); then exit 0; fi
 
-comment="The issue's \`spec.md\` does not follow the refined format ([docs/refinement.md](https://github.com/Irauan/agentic-sdlc/blob/main/docs/refinement.md)), so \`backlog:refined\` was not added:
+comment="The issue needs one \`spec.md\` in the refined format ([docs/refinement.md](https://github.com/Irauan/agentic-sdlc/blob/main/docs/refinement.md)), so \`backlog:refined\` was not added:
 
 $problems"
 last=$(gh issue view "$issue" "${repo[@]}" --json comments -q '.comments[-1].body // ""') || last=
