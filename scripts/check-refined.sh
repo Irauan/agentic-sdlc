@@ -6,20 +6,16 @@ playbook=${1:-}
 tr -d '\r' | awk -v playbook="$playbook" '
 function fail(msg) { print "- " msg; bad = 1 }
 function close_scenario() {
-  if (scenario != "" && (!when || !then)) fail("Scenario \"" scenario "\" needs a \"- **WHEN**\" line and a \"- **THEN**\" line.")
+  if (scenario != "" && (!when || !then)) fail("Scenario \"" scenario "\" needs an indented \"- **WHEN**\" line and an indented \"- **THEN**\" line.")
   scenario = ""; when = 0; then = 0
 }
-function close_requirement() {
-  close_scenario()
-  if (requirement != "" && !scenarios) fail("Requirement \"" requirement "\" has no \"#### Scenario:\".")
-  requirement = ""; scenarios = 0
-}
 function close_section() {
-  close_requirement()
+  close_scenario()
   if (section != "" && !content[section]) fail("Section \"" section "\" is empty; omit a section that does not apply.")
 }
 BEGIN {
   allowed["Story"]; allowed["Context"]; allowed["Scope"]; allowed["Out of scope"]; allowed["Requirements"]
+  allowed["Acceptance scenarios"]
   allowed["Reproduction"]; allowed["Dependencies"]; allowed["Decisions"]
 }
 /^## / {
@@ -30,25 +26,38 @@ BEGIN {
   seen[section] = 1
   next
 }
-/^### / {
-  close_requirement()
+/^####? / {
   content[section] = 1
-  if (section != "Requirements" || $0 !~ /^### Requirement: [^ ]/) fail("Unexpected heading \"" $0 "\"; only \"### Requirement: <name>\" under Requirements.")
-  else { requirement = substr($0, 18); requirements++ }
-  next
-}
-/^#### / {
-  close_scenario()
-  if (requirement == "" || $0 !~ /^#### Scenario: [^ ]/) fail("Unexpected heading \"" $0 "\"; only \"#### Scenario: <name>\" under a requirement.")
-  else { scenario = substr($0, 16); scenarios++ }
+  if (!/^### Requirement:/ && !/^#### Scenario:/) fail("Unexpected heading \"" $0 "\"; only \"## \" sections.")
+  else if (!old) {
+    old = 1
+    fail("Old format: list the requirements as \"1. **Name.** Text\" and move the scenarios to \"## Acceptance scenarios\" as \"- **Name (1)**\", with the requirement number.")
+  }
   next
 }
 /[^ \t]/ {
   if (section == "") { fail("Text before the first section: \"" $0 "\"."); next }
   content[section] = 1
   if (section == "Story" && /\*\*As a\*\*/ && /\*\*I want\*\*/ && /\*\*so that\*\*/) story = 1
-  if (scenario != "" && /^- \*\*WHEN\*\* [^ ]/) when = 1
-  if (scenario != "" && /^- \*\*THEN\*\* [^ ]/) then = 1
+  if (section == "Requirements" && !old && /^[^ \t]/) {
+    if (!/^[0-9]+\. \*\*[^* ][^*]*\*\* +[^ ]/) fail("Requirement \"" $0 "\" must be a numbered item with a bold name and text, as in \"1. **Name.** Text\".")
+    else if ($0 + 0 != requirements + 1) fail("Requirement \"" $0 "\" should be number " requirements + 1 "; number the list from 1, in order.")
+    requirements++
+  }
+  if (section == "Acceptance scenarios") {
+    if (/^[^ \t]/) {
+      close_scenario()
+      scenario = $0; scenarios++
+      if (/^- \*\*[^* ].* \([0-9]+\)\*\*[ \t]*$/) {
+        match($0, /\([0-9]+\)\*\*[ \t]*$/)
+        cited[scenarios] = substr($0, RSTART + 1) + 0
+        scenario = substr($0, 5, RSTART - 6)
+        name[scenarios] = scenario
+      } else fail("Scenario \"" $0 "\" must be a bold name with the number of its requirement, as in \"- **Name (1)**\".")
+    }
+    else if (/^[ \t]+- \*\*WHEN\*\* +[^ ]/) when = 1
+    else if (/^[ \t]+- \*\*THEN\*\* +[^ ]/) then = 1
+  }
   if (section == "Reproduction") for (k in repro) if (index($0, "- **" k ":**") == 1) repro[k] = 1
   if (/(^|[^A-Za-z])(TBD|TODO)([^A-Za-z]|$)/) fail("Open marker left: \"" $0 "\".")
 }
@@ -59,8 +68,11 @@ END {
   n = split("Story|Context|Scope|Requirements", req, "|")
   for (i = 1; i <= n; i++) if (!(req[i] in seen)) fail("Missing section \"" req[i] "\".")
   if ("Story" in seen && !story) fail("Story needs one line with **As a** <role>, **I want** <behavior>, **so that** <benefit>.")
-  if ("Requirements" in seen && !requirements) fail("Requirements has no \"### Requirement: <name>\".")
+  if (content["Requirements"] && !requirements && !old) fail("Requirements has no \"1. **Name.** Text\" item.")
+  if (content["Acceptance scenarios"] && !scenarios && !old) fail("Acceptance scenarios has no \"- **Name (1)**\" item.")
+  if (!old) for (i = 1; i <= scenarios; i++) if (i in cited && (cited[i] < 1 || cited[i] > requirements)) fail("Scenario \"" name[i] "\" cites requirement " cited[i] ", which is not in the list.")
   if (playbook == "bug") {
+    if (!scenarios && !old) fail("A bug needs a scenario under \"## Acceptance scenarios\" that fails today and passes once it is fixed.")
     if (!("Reproduction" in seen)) fail("Missing section \"Reproduction\" for a bug.")
     else for (k in repro) if (!repro[k]) fail("Reproduction needs a \"- **" k ":**\" line.")
   } else if ("Reproduction" in seen) fail("Section \"Reproduction\" is only for bugs.")

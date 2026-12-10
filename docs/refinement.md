@@ -23,14 +23,14 @@ Why this work exists and the outcome it should produce, for someone who never sa
 
 ## Requirements
 
-### Requirement: <name>
+1. **<Name>.** What the system must do, observable from outside, such as by a user or another system, in one or two sentences.
+2. **<Name>.** <the next requirement>
 
-What the system must do, observable from outside, such as by a user or another system.
+## Acceptance scenarios
 
-#### Scenario: <name>
-
-- **WHEN** <a condition or action>
-- **THEN** <an observable result>
+- **<Name> (<number of its requirement>)**
+  - **WHEN** <a condition or action>
+  - **THEN** <an observable result>
 
 ## Reproduction
 
@@ -56,6 +56,12 @@ The user is whoever uses the behavior, such as a repository maintainer for a cha
 
 An issue that holds more than one behavior the user could use separately is split, one story per behavior. Size in code is not a reason to split: the steps after refinement break a story into tasks.
 
+## Requirements and scenarios
+
+The requirements are one short list, so a reader sees everything the work must do at a glance. Number them from 1, in order.
+
+Write a scenario only when it adds something its requirement does not say, such as an edge case or a failure. Do not write one that repeats its requirement: a requirement without a scenario must be clear enough to check from its own text. Each scenario ends its name with the number of the one requirement it belongs to, such as `- **Interrupted write (1)**`.
+
 ## Sections by playbook
 
 | Section | `playbook:feature` | `playbook:bug` |
@@ -65,6 +71,7 @@ An issue that holds more than one behavior the user could use separately is spli
 | Scope | Required | Required |
 | Out of scope | When something could be expected | When something could be expected |
 | Requirements | Required | Required: the correct behavior |
+| Acceptance scenarios | When one adds something | Required: at least one |
 | Reproduction | Omit | Required |
 | Dependencies | When there are any | When there are any |
 | Decisions | When questions were settled | When questions were settled |
@@ -73,12 +80,13 @@ Omit a section that does not apply instead of leaving it empty.
 
 ## Ready
 
-An issue is refined when it meets every item below. The plugin's hook runs [check-refined.sh](../scripts/check-refined.sh) before `backlog:refined` is added: it blocks the label and comments on the issue when the structure is wrong, such as a missing section, a story without **As a**, **I want**, and **so that**, a requirement without a scenario, or a scenario without **WHEN** and **THEN**. It checks structure only; the rest is judgment, shown with its evidence in the refinement preview.
+An issue is refined when it meets every item below. The plugin's hook runs [check-refined.sh](../scripts/check-refined.sh) before `backlog:refined` is added: it blocks the label and comments on the issue when the structure is wrong, such as a missing section, a story without **As a**, **I want**, and **so that**, requirements that are not a numbered list, a scenario without **WHEN**, **THEN**, or the number of an existing requirement, or a bug without a scenario. It checks structure only; the rest is judgment, shown with its evidence in the refinement preview.
 
 
 - Every required section of its playbook is present.
 - It is one story.
-- Every requirement has at least one scenario, and every scenario can be checked by observing the system, without relying on how it is built.
+- Every requirement and scenario can be checked by observing the system, without relying on how it is built. A requirement without a scenario is clear enough to check from its own text.
+- Every scenario adds something its requirement does not say.
 - A bug has a scenario that fails on the current behavior and passes once it is fixed.
 - No open question remains.
 - Every relevant detail of the intake text and discussion, such as constraints, links, and examples, is in the body or was dropped with the user's approval.

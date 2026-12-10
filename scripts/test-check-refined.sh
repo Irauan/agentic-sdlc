@@ -21,32 +21,65 @@ Why.
 
 ## Requirements
 
-### Requirement: Pick an issue
+1. **Pick an issue.** The skill asks which issue to refine.
+2. **One at a time.** The skill refines a single issue.'
+scenarios='## Acceptance scenarios
 
-The skill asks which issue to refine.
-
-#### Scenario: No issue named
-
-- **WHEN** the user names no issue
-- **THEN** the skill lists the ready issues'
-expect pass feature "valid feature" "$feature"
-expect pass bug "valid bug" "$feature
-
-## Reproduction
+- **No issue named (1)**
+  - **WHEN** the user names no issue
+  - **THEN** the skill lists the ready issues
+- **Two issues named (2)**
+  - **WHEN** the user names two issues
+  - **THEN** the skill asks which one comes first'
+reproduction='## Reproduction
 
 - **Steps:** run it
 - **Expected:** a list
 - **Actual:** nothing
-- **Environment:** 0.5.0"
-expect fail bug "bug without reproduction" "$feature"
+- **Environment:** 0.5.0'
+full="$feature
+
+$scenarios"
+expect pass feature "valid feature" "$full"
+expect pass feature "feature without scenarios" "$feature"
+expect pass bug "valid bug" "$full
+
+$reproduction"
+expect fail bug "bug without scenarios" "$feature
+
+$reproduction"
+expect fail bug "bug without reproduction" "$full"
 expect fail feature "feature with reproduction" "$feature
 
 ## Reproduction
 
 - **Steps:** x"
 expect fail feature "missing story statement" "${feature/\*\*so that\*\*/so that}"
-expect fail feature "scenario without THEN" "${feature/- \*\*THEN\*\*/- then}"
-expect fail feature "requirement without scenario" "${feature%%#### Scenario*}"
+expect fail feature "scenario without THEN" "${full/- \*\*THEN\*\*/- then}"
+expect fail feature "last scenario without WHEN" "${full/- \*\*WHEN\*\* the user names two/- the user names two}"
+expect fail feature "scenario without a requirement number" "${full/ (1)/}"
+expect fail feature "scenario citing a missing requirement" "${full/(2)/(3)}"
+expect fail feature "scenario citing requirement 0" "${full/(2)/(0)}"
+expect fail feature "requirement without a bold name" "${full/\*\*Pick an issue.\*\*/Pick an issue.}"
+expect fail feature "requirement without text" "${full/ The skill asks which issue to refine./}"
+expect fail feature "repeated requirement number" "${full/2. \*\*One/1. **One}"
+expect fail feature "requirements as bullets" "${full/1. \*\*Pick/- **Pick}"
+expect fail feature "requirements without an item" "${feature%%1. *}  Indented text."
+expect fail feature "scenarios without an item" "$feature
+
+## Acceptance scenarios
+
+  - **WHEN** x
+  - **THEN** y"
+expect fail feature "old format" "${feature%%1. *}### Requirement: Pick an issue
+
+The skill asks which issue to refine.
+
+#### Scenario: No issue named
+
+- **WHEN** the user names no issue
+- **THEN** the skill lists the ready issues"
+[[ $out == "- Old format: "* && $out != *$'\n'* ]] || { echo "FAIL old format should give one problem that says what to change"; echo "$out"; fails=$((fails+1)); }
 expect fail feature "unknown section" "$feature
 
 ## Additional context
