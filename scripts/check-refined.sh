@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check that an issue body (stdin) follows the refined format in docs/refinement.md for a playbook ($1: feature or bug).
+# Check that a specification (stdin) follows the refined format in docs/refinement.md for a playbook ($1: feature or bug).
 # Prints one line per problem and exits 1 if there is any. Checks structure only, not content.
 set -euo pipefail
 playbook=${1:-}

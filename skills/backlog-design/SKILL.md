@@ -1,21 +1,21 @@
 ---
 name: backlog-design
-description: Design one GitHub backlog issue in backlog:refined, named by the user or chosen from a list, by recommending a technical approach and breaking the story into ordered, verifiable tasks recorded in the issue's body, or return it to refinement when its specification is wrong. Show one preview and wait for approval before writing.
+description: Design one GitHub backlog issue in backlog:refined, named by the user or chosen from a list, by recommending a technical approach and breaking the story into ordered, verifiable tasks, attached to the issue as design.md, or return it to refinement when its specification is wrong. Show one preview and wait for approval before writing.
 ---
 
 # Backlog design
 
-Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, labels, and writes, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Read [docs/design.md](../../docs/design.md) before drafting: the design follows its format and its Ready list.
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, documents, labels, and writes, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Read [docs/design.md](../../docs/design.md) before drafting: the design follows its format and its Ready list.
 
 ## Input
 
-An issue is ready for design when it is open in `lane:backlog` with `backlog:refined` as its sole `backlog:` label and has no `question` label. Design one issue at a time: the one the user names by number or link. If the user names none, list the issues that meet those conditions, each with its number, title, and playbook, and ask which one to design; do not pick one yourself. If the named issue is not ready, say why and change nothing.
+An issue is ready for design when it is open in `lane:backlog` with `backlog:refined` as its sole `backlog:` label, has no `question` label, and has a `spec.md`. Design one issue at a time: the one the user names by number or link. If the user names none, list the issues that meet those conditions, each with its number, title, and playbook, and ask which one to design; do not pick one yourself. If the named issue is not ready, say why and change nothing.
 
 ## Plan the design
 
-Read the issue's title, body, playbook, areas, and discussion, and the issues it links to. The body is the specification; the discussion supplies answers to questions design asked before. Study the code the story touches as deeply as its complexity needs. For a bug, find the root cause and its evidence.
+Read the issue's title, body, documents, playbook, areas, and discussion, and the issues it links to. `spec.md` is the specification, and the body is only the original idea; the discussion supplies answers to questions design asked before. Study the code the story touches as deeply as its complexity needs. For a bug, find the root cause and its evidence.
 
-If the body already has `## Design` and `## Tasks`, an earlier run was interrupted: start from them, and correct what no longer matches the specification, the code, or the format.
+If the issue already has a `design.md`, an earlier run was interrupted or the issue was returned: start from it, and correct what no longer matches the specification, the code, or the format.
 
 Draft the two sections in the format of [docs/design.md](../../docs/design.md), in English, as [docs/language.md](../../docs/language.md) requires. Recommend one approach. For each decision that is the user's, recommend an answer with its trade-offs and raise them all in one message, as [partnership.md](../../docs/partnership.md) describes. If an answer is not available now, plan a question for the issue instead.
 
@@ -23,17 +23,17 @@ Design never changes the specification. If the specification is wrong, contradic
 
 ## Review with the user
 
-Show one preview. Start with your understanding of what is being built and how in a few lines. Then show the target repository, the issue link, and the two sections exactly as they will be written, saying whether they are added to the body or replace the ones already there. For a question or a return, show the exact comment instead. Show any [Ready](../../docs/design.md#ready) item the design does not meet, and do not call it ready while there is one. Say how the labels change and which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
+Show one preview. Start with your understanding of what is being built and how in a few lines. Then show the target repository, the issue link, and the two sections exactly as they will be written, saying whether they create `design.md` or update it. For a question or a return, show the exact comment instead. Show any [Ready](../../docs/design.md#ready) item the design does not meet, and do not call it ready while there is one. Say how the labels change and which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
 
 Wait for explicit approval of that preview before changing anything, even if the initial request asked you to design. If the user requests edits, show the updated preview and obtain approval for that version.
 
 ## Apply and verify
 
-After approval, create only the approved missing labels. Reread the issue and confirm its body, labels, and eligibility still match what you planned from; if they changed, write nothing and plan again. Verify each write as [github-issues.md](../../docs/github-issues.md#writes) describes, allowing only line-ending normalization for bodies.
+After approval, create only the approved missing labels. Reread the issue and its documents, and confirm its body, `spec.md`, `design.md`, labels, and eligibility still match what you planned from; if they changed, write nothing and plan again. Verify each write as [github-issues.md](../../docs/github-issues.md#writes) describes, allowing only line-ending normalization for bodies and documents.
 
-- **Question.** Post the question as a comment, leaving the body unchanged. Keep `backlog:refined` and add `question`. Verify the comment, body, and labels. Design skips the issue until someone answers and removes `question`.
-- **Designed.** Write the body as it was just read, with the approved sections at its end, in place of any `## Design` and `## Tasks` it already had. Verify that the specification is unchanged and that each section appears once. Then, in a separate command, replace `backlog:refined` with `backlog:designed`. Verify the body, labels, and open status. If the approved sections are already in the body, only the label changes.
-- **Returned.** Post the comment, unless an interrupted run already did, leaving the body unchanged. Then replace `backlog:refined` with `backlog:intake`. Verify the comment, body, labels, and open status. [Backlog refine](../backlog-refine/SKILL.md) can then pull the issue again.
+- **Question.** Post the question as a comment, leaving the body and documents unchanged. Keep `backlog:refined` and add `question`. Verify the comment, body, documents, and labels. Design skips the issue until someone answers and removes `question`.
+- **Designed.** Write the approved sections to `design.md`, leaving the title, body, and `spec.md` unchanged. Then, in a separate command, replace `backlog:refined` with `backlog:designed`. Verify both documents, the title, body, labels, and open status. If `design.md` already has the approved sections, only the label changes.
+- **Returned.** Post the comment, unless an interrupted run already did, leaving the body and documents unchanged. Then replace `backlog:refined` with `backlog:intake`. Verify the comment, body, documents, labels, and open status. [Backlog refine](../backlog-refine/SKILL.md) can then pull the issue again.
 
 ## Report
 

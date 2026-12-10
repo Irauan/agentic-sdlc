@@ -11,7 +11,7 @@ The harness tracks work with labels instead of project fields, so a repository n
 - `playbook:<playbook>` records the playbook chosen in intake. Playbooks are listed in [playbooks.md](playbooks.md).
 - `area:<area>` names a part of the repository the item touches, such as a module or domain. An item can have several. The repository's `area:` labels are the list of areas, and each label's description says what it covers.
 - `question` (GitHub's default label) marks an issue waiting for the answer to a question from the step that pulls it: intake for `backlog:draft`, refinement for `backlog:intake`, design for `backlog:refined`. That step skips the issue until whoever answers removes the label.
-- An issue moves back only when design finds its specification wrong: it returns from `backlog:refined` to `backlog:intake`, for refinement to rewrite the body. An issue never returns to `backlog:draft`.
+- An issue moves back only when design finds its specification wrong: it returns from `backlog:refined` to `backlog:intake`, for refinement to correct its `spec.md`. An issue never returns to `backlog:draft`.
 - `duplicate` (GitHub's default label) marks an issue that intake closed as a duplicate of an existing issue.
 - Create a missing label only with the user's approval. Preserve labels these rules do not cover.
 - The [setup](../skills/setup/SKILL.md) skill creates the required labels in a repository at once.
@@ -22,8 +22,8 @@ The harness tracks work with labels instead of project fields, so a repository n
 |-------|---------|--------|-----------|
 | `backlog:draft` | Raw issue that has not been through intake | Whoever opens it, such as on GitHub | [backlog-intake](../skills/backlog-intake/SKILL.md) |
 | `backlog:intake` | Intake completed: split by subject, with playbook and areas | backlog-intake | [backlog-refine](../skills/backlog-refine/SKILL.md) |
-| `backlog:refined` | Refinement completed: body is a functional specification in the [refined format](refinement.md) | backlog-refine | [backlog-design](../skills/backlog-design/SKILL.md) |
-| `backlog:designed` | Design completed: body also has the approach and tasks in the [design format](design.md) | backlog-design | The future implementation stage |
+| `backlog:refined` | Refinement completed: `spec.md` is a functional specification in the [refined format](refinement.md) | backlog-refine | [backlog-design](../skills/backlog-design/SKILL.md) |
+| `backlog:designed` | Design completed: `design.md` has the approach and tasks in the [design format](design.md) | backlog-design | The future implementation stage |
 
 Every intake outcome except a pending question ends in `backlog:intake`: each item created or kept in the source, and a closed duplicate. Every refinement outcome except a pending question ends in `backlog:refined`: the refined issue, or each child of a split and its closed parent. Every design outcome except a pending question ends in `backlog:designed`, or in `backlog:intake` when the specification is wrong.
 

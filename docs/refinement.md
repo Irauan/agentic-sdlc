@@ -1,8 +1,6 @@
 # Refined issue format
 
-Refinement rewrites an issue's body into a functional specification: what the work must do and how to tell it is done, not how to build it. The body is the contract for the steps that follow, which treat only the body as the specification. It must stand on its own: whatever mattered in the intake text and the discussion is carried into it. The intake text remains in the issue's edit history.
-
-Design later adds `## Design` and `## Tasks` after these sections, in the [design format](design.md). They are not part of the refined format: refining an issue that design returned leaves them out.
+Refinement turns an issue into a functional specification: what the work must do and how to tell it is done, not how to build it. The specification is attached to the issue as [`spec.md`](github-issues.md#documents), and the issue's body keeps the original idea. `spec.md` is the contract for the steps that follow, which treat only it as the specification. It must stand on its own: whatever mattered in the intake text and the discussion is carried into it.
 
 Write the content in English, as [language.md](language.md) requires. Keep the headings and the bold keywords below exactly as written, so the next steps and the check can find them.
 
@@ -82,7 +80,7 @@ Omit a section that does not apply instead of leaving it empty.
 
 ## Ready
 
-An issue is refined when it meets every item below. The plugin's hook runs [check-refined.sh](../scripts/check-refined.sh) before `backlog:refined` is added: it blocks the label and comments on the issue when the structure is wrong, such as a missing section, a story without **As a**, **I want**, and **so that**, requirements that are not a numbered list, a scenario without **WHEN**, **THEN**, or the number of an existing requirement, or a bug without a scenario. It skips closed issues, since the closed parent of a split keeps its intake text. It checks structure only; the rest is judgment, shown with its evidence in the refinement preview.
+An issue is refined when it meets every item below. The plugin's hook runs [check-refined.sh](../scripts/check-refined.sh) before `backlog:refined` is added: it blocks the label and comments on the issue when the structure is wrong, such as a missing section, a story without **As a**, **I want**, and **so that**, requirements that are not a numbered list, a scenario without **WHEN**, **THEN**, or the number of an existing requirement, or a bug without a scenario. It skips closed issues, since the closed parent of a split gets no `spec.md`. It reads `spec.md`, and also blocks the label when the document is missing or repeated. It checks structure only; the rest is judgment, shown with its evidence in the refinement preview.
 
 
 - Every required section of its playbook is present.
@@ -91,5 +89,5 @@ An issue is refined when it meets every item below. The plugin's hook runs [chec
 - Every scenario adds something its requirement does not say.
 - A bug has a scenario that fails on the current behavior and passes once it is fixed.
 - No open question remains.
-- Every relevant detail of the intake text and discussion, such as constraints, links, and examples, is in the body or was dropped with the user's approval.
+- Every relevant detail of the intake text and discussion, such as constraints, links, and examples, is in the specification or was dropped with the user's approval.
 - No technical design is prescribed beyond constraints the user stated.
