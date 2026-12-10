@@ -56,6 +56,24 @@ expect allow "valid spec.md" "$add"
 expect allow "valid spec.md, with the body set in the same command" 'gh issue edit 5 --body x --add-label backlog:refined'
 expect allow "documents listed in the same command" "gh issue artifact list 5 && $add"
 expect block "document written in the same command" "gh issue artifact edit 5 1 --body-file s.md && $add"
+# The issue read here is valid, so these block only because the hook cannot tell which single issue to check.
+label='--add-label backlog:refined'
+expect block "two edits in one command" "gh issue edit 6 $label; gh issue edit 4 $label"
+expect block "two edits on separate lines" "gh issue edit 6 $label
+gh issue edit 4 $label"
+expect block "several issues in one edit" "gh issue edit 6 4 $label"
+expect block "another issue after the flags" "gh issue edit 6 $label 4"
+expect block "another issue after a quoted value" "gh issue edit 6 $label --body \"a \\\"b\\\" c\" 4"
+expect block "flag before the number" "gh issue edit -R owner/repo 4 $label"
+expect block "repository before edit" "gh issue -R owner/repo edit 4 $label"
+expect block "numbers from xargs" "echo 6 4 | xargs gh issue edit $label"
+expect allow "repository after the number" "gh issue edit 4 -R owner/repo $label"
+expect allow "quoted values and an issue link" "gh issue edit 'https://github.com/o/r/issues/4' --title \"a \\\"b\\\" 4\" --add-label='backlog:refined'"
+expect allow "redirected and chained" "cd x && gh issue edit 4 $label 2>&1 | tail -n 4; echo 4"
+expect allow "followed by a read on the next line" "gh issue edit 4 $label
+gh issue view 4"
+expect allow "PowerShell line continuation" "gh issue edit 4 \`
+  $label"
 GH_DOCS=$(docs design.md "$design" spec.md "$spec")
 expect allow "valid spec.md after another document" "$add"
 GH_DOCS=

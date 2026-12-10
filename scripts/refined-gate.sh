@@ -17,10 +17,21 @@ if [[ $cmd =~ gh[[:space:]]+issue[[:space:]]+create ]]; then
   echo "Create the issue and its spec.md first, then add backlog:refined with gh issue edit, so the hook can check the document." >&2
   exit 2
 fi
-[[ $cmd =~ gh[[:space:]]+issue[[:space:]]+edit[[:space:]]+([^[:space:]-][^[:space:]]*) ]] || exit 0
-issue=${BASH_REMATCH[1]}; issue=${issue//[\"\']/}
+any_edit='gh[[:space:]]+issue([[:space:]]+(-R|--repo)[[:space:]=]*[^[:space:]]+)?[[:space:]]+edit([[:space:]]|$)'
+line=${cmd//$'\r'/}; line=${line//$'\\\n'/ }; line=${line//$'`\n'/ } # join lines continued in Bash or PowerShell
+[[ $line =~ $any_edit ]] || exit 0
+# One edit, one issue right after `edit`, then only flags, each with at most one value, up to the end of the command.
+# shortcut: a number after a flag that takes no value, such as --remove-milestone, passes as its value; list those
+# flags here if that happens.
+value="([^][:space:]\"';&|<>()]|\"([^\"\\\\]|\\\\.)*\"|'[^']*')+"
+one_edit="gh[[:space:]]+issue[[:space:]]+edit[[:blank:]]+($value)(([[:blank:]]+-[^][:space:]\"'=;&|<>()]+([[:blank:]=]+$value)?)*)[[:blank:]]*([0-9]*[<>]|[;&|)]|"$'\n'"|$)"
+if [[ $line =~ $any_edit.*$any_edit || ! $line =~ $one_edit || ${BASH_REMATCH[1]} == -* ]]; then
+  echo "Add backlog:refined to one issue per command, with its number right after \`gh issue edit\` and flags such as -R after the number, so the hook can check the issue's spec.md." >&2
+  exit 2
+fi
+issue=${BASH_REMATCH[1]//[\"\']/}; flags=${BASH_REMATCH[4]}
 repo=()
-[[ $cmd =~ (-R|--repo)[[:space:]=]+([^[:space:]]+) ]] && repo=(--repo "${BASH_REMATCH[2]//[\"\']/}")
+[[ $flags =~ [[:space:]](-R|--repo)[[:space:]=]*([^[:space:]]+) ]] && repo=(--repo "${BASH_REMATCH[2]//[\"\']/}")
 # The hook runs before the command, so it would check the document as it was before the write.
 if [[ $cmd =~ gh[[:space:]]+issue[[:space:]]+artifact[[:space:]]+(create|new|edit|delete)[[:space:]] ]]; then
   echo "Write spec.md and add backlog:refined in separate commands, so the hook checks the document on GitHub." >&2
