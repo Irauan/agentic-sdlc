@@ -41,7 +41,7 @@ ask() { # ask <kind> <reason> <evidence> <recommendation>
 start() { # start <reason or empty> <node and its findings, as [{node, findings}]>
   set_to --argjson nodes "$2" --arg reason "$1" --arg head "$head" --arg now "$(date -u +%FT%TZ)" '
     .issue as $issue | .work[$task] |= (.round as $round | .state = "running"
-      | .active += [$nodes[] | {node, round: $round, agent: "Issue \($issue), task \($task), \(.node), round \($round)", findings, from: $head, started_at: $now, lost: 0, reason: (if $reason == "" then null else $reason end)}])'
+      | .active += [$nodes[] | {node, round: $round, agent: "Issue \($issue), task \($task), \(.node), round \($round)", findings, from: $head, started_at: $now, tokens: null, lost: 0, reason: (if $reason == "" then null else $reason end)}])'
   answer_start "$1" "$(jq -c 'map(.node)' <<<"$2")"
 }
 answer_start() { # answer_start <reason or empty> <names of the nodes>

@@ -44,7 +44,7 @@ result=$(printf '%s\n' "$record" "$items" "$report" "$unknown" "$left" | jq -s -
   | $run.work[$task] as $work
   | ([$work.active[] | select(.node == $node)] | first) as $active
   | (if $node == "run-tests" then {received: [$run.findings[] | select(.status == "") | .number], from: $head, round: $work.round, started_at: $report.started_at}
-     else {received: $active.findings, from: $active.from, round: $active.round, started_at: $active.started_at} end) as $start
+     else {received: $active.findings, from: $active.from, round: $active.round, started_at: $active.started_at, tokens: $active.tokens} end) as $start
   | def text: type == "string" and test("[^ \t\n]");
     def needs($what; $keys): . as $o | $keys[] | select($o[.]? | text | not) | "\($what) has no \"\(.)\".";
     def list($key): $report[$key] // [] | if type == "array" then .[] else empty end;
@@ -99,7 +99,7 @@ result=$(printf '%s\n' "$record" "$items" "$report" "$unknown" "$left" | jq -s -
     | ([$run.runs[].number] | max // 0) + 1 | . as $number
     | $run
     | .runs += [{number: $number, task: $of, round: $start.round, node: $node, result: $report.result, from: $start.from, commit: $report.commit,
-        started_at: $start.started_at, ended_at: $now, tokens: $report.tokens, received: $start.received,
+        started_at: $start.started_at, ended_at: $now, tokens: ($report.tokens // $start.tokens), received: $start.received,
         checklist: [list("checklist") | unrecorded], departures: [list("departures")], extra_files: [list("extra_files")], missing: [list("missing")],
         closed: [list("closed")], has_lock: ($report.lock != null), failures: [list("failures") | unrecorded]}]
     | .work[$task].active |= map(select(.node != $node))

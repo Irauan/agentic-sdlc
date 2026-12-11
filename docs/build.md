@@ -86,6 +86,7 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
           "findings": [1],
           "from": "3f1c9a52b7d8e6f4a1b2c3d4e5f60718293a4b5c",
           "started_at": "2026-12-10T23:09:00Z",
+          "tokens": null,
           "lost": 0,
           "reason": null
         }
@@ -206,7 +207,7 @@ The run:
 - `state` is `waiting` before it starts, `running`, `asking` while it waits for the user, `passed`, or `joined` when its work is in the feature branch. `all` never joins.
 - `step` is `test`, `build`, `run-tests`, `check` for verification and review together, `join`, or `conflict` when the task could not join. A conflict goes back to `build` in a new round. It keeps its value while the state is `asking`, so that the work can go on from there.
 - `counted_from` is the first round that counts for the conditions that stop the loop. It moves when the user lets a stopped loop go on.
-- `active` has each node that started and has no report yet: the `agent`, which is the description that the agent is started with and the name that the hook finds in its list of running agents; the numbers of the `findings` it received; the commit it started `from`; how many times it was `lost`; and the `reason` that it was given, such as a conflict to solve.
+- `active` has each node that started and has no report yet: the `agent`, which is the description that the agent is started with and the name that the hook finds in its list of running agents; the numbers of the `findings` it received; the commit it started `from`; its `tokens`, when Claude Code says them before the report is taken in; how many times it was `lost`; and the `reason` that it was given, such as a conflict to solve.
 - `passed` is the commit that got the PASS, and `joined` the merge commit.
 
 **`locks`** grows with each lock. The newest lock that has a file is the one that counts for it. A hash is SHA-256 of the text without carriage returns, and `checks_hash` is the one of the manual checks, one per line. `checks` has every manual check of the task that is still valid, and `command` runs every locked test of the task, so the newest lock is enough for both. `command` is `null` only when the task has no locked file. A second lock of the same task, or one of a file that another task locked, needs `reason` and `supported_by`, the requirement that supports it, and lists in `corrections` each changed expectation.
@@ -259,7 +260,7 @@ An agent ends with one JSON object, in its file in `nodes/`. `receive.sh` takes 
 }
 ```
 
-- `tokens` is the only field that the agent does not know. Claude Code says it after the agent ends, and `tokens.sh` records it in the run.
+- `tokens` is the only field that the agent does not know. Claude Code says it after the agent ends, and `tokens.sh` records it, before or after the report is taken in.
 - `result` is `done` or `decision` for `test` and `build`, and `pass`, `fail`, or `decision` for the others. `pass` and `done` have no fail in the checklist. `commit` is the last one of the branch: the one that the node made, or the one that it checked.
 - `checklist` answers each item once, in any order, and no other. With a `decision`, items can be missing, since the work stopped. `result` is `pass`, `fail`, or `not applicable`, always with `evidence`. A `fail` also says the `problem` in one sentence, what it `breaks`, as an item or as a rule in words, the `place`, the `harm`, the commit `since` when the problem exists or `null`, the node to `send_to`, and the number of the finding when it is `known`, which means that the agent received it.
 - `closed` is only for `verify` and `review`: the `finding`, its `status`, and its `evidence`, for each finding received that is no longer a problem. Each finding received is either closed or the `known` one of a fail.

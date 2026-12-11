@@ -56,12 +56,14 @@ next 2 >/dev/null; tree=$folder/task-2
 ( cd "$tree" && echo '[[ $(bash greet.sh Ana) == *Ana ]]' > test-name.sh && git add . && git commit -qm "test: name" ); fill 2 1 test '.lock = {commit, command: "bash test-name.sh", files: ["test-name.sh"]}'; receive 2 test >/dev/null
 ( cd "$tree" && echo 'echo "Hello $1"' > greet.sh && git commit -qam "feat: name" ); fill 2 1 build; receive 2 build >/dev/null; bash "$scripts/build/run-tests.sh" 7 2; out=$(next 2)
 says "both at once" '[.nodes[].node] == ["verify", "review"]' "$out"
+bash "$scripts/build/tokens.sh" "Issue 7, task 2, verify, round 1" 900 "Issue 7, task 2, review, round 1" 800
 copy=$folder/verify-2-1; [[ $(git -C "$copy" rev-parse HEAD) == $(git rev-parse feat/7-greeting-task-2) ]] && ok "a clean copy" || bad "a clean copy"
 [[ $(cd "$folder/tools" && npm prefix | tr -d '\r' | tr '\\' /) == */build-7/tools ]] && ok "npm installs tools in their folder" || bad "npm installs tools in their folder"
 fill 2 1 verify '.result = "fail" | (.checklist[] | select(.item == "scenario-2.1")) += '"$fail"' + {breaks: "scenario-2.1", place: "the command"}'
 says "waits for the review" '.do == "wait"' "$(receive 2 verify)"
 fill 2 1 review '.result = "fail" | (.checklist[] | select(.item | IN("scenario-2.1", "requirement-2"))) += '"$fail"' | (.checklist[] | select(.item == "scenario-2.1")).breaks = "scenario-2.1"'
 out=$(receive 2 review); has "asks whether it is the same problem" "$out" "Finding 2, in the command: It is rude."
+check "keeps tokens that came before the report" record_has '[.runs[-2:][].tokens] == [900, 800]'
 number=$(read_record 7 | jq '.runs[-1].number' | tr -d '\r')
 bash "$scripts/build/record-fail.sh" 7 "$number" scenario-2.1 2 >/dev/null; check "records each fail that is the same" record_has '(.findings | length) == 2 and ([.runs[-1].checklist[] | select(.finding == 2)] | length) == 2' says "and goes on with one" '.nodes[0].node == "test" and .nodes[0].findings == [2]' "$(next 2)"
 finish
