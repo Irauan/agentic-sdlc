@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Take in the report that an agent left, and say what starts next: receive.sh <issue> <task or all> <node> [tokens used].
+# Take in the report that an agent left, and say what starts next: receive.sh <issue> <task or all> <node>.
 # Records the report, locks its tests, closes the findings that it says are gone, and records its fails as findings. Then it prints
 # the answer of next.sh. When a fail can be a problem that another node already found, it prints both instead, for the session to decide.
 # Exits 1 when the report is refused, with its problems, for the same agent to correct.
 set -euo pipefail
 here=$(dirname "${BASH_SOURCE[0]}")
 source "$here/record.sh"
-[[ $# == 3 || ( $# == 4 && $4 =~ ^[0-9]+$ ) ]] || stop "Usage: receive.sh <issue> <task or all> <node> [tokens]"
+[[ $# == 3 ]] || stop "Usage: receive.sh <issue> <task or all> <node>"
 issue=$1 task=$2 node=$3
 record=$(read_record "$issue")
 dir=$(record_dir "$issue")
@@ -14,7 +14,6 @@ round=$(jq -r --arg task "$task" --arg node "$node" '.work[$task].active[]? | se
 [[ -n $round ]] || stop "The node $node of task $task is not running."
 file=$dir/nodes/$task-$round-$node.json
 [[ -f $file ]] || stop "The agent left no report in $file."
-if [[ -n ${4:-} ]] && jq --argjson tokens "$4" '.tokens = $tokens' "$file" > "$file.new" 2>/dev/null; then mv -f "$file.new" "$file"; fi
 bash "$here/report.sh" "$issue" "$task" "$node" "$file" check >/dev/null || exit 1
 run=$(bash "$here/report.sh" "$issue" "$task" "$node" "$file")
 

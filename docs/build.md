@@ -259,7 +259,7 @@ An agent ends with one JSON object, in its file in `nodes/`. `receive.sh` takes 
 }
 ```
 
-- `tokens` is the only field that the agent does not know. `receive.sh` writes it before it records the report, when Claude Code says how many the agent used.
+- `tokens` is the only field that the agent does not know. Claude Code says it after the agent ends, and `tokens.sh` records it in the run.
 - `result` is `done` or `decision` for `test` and `build`, and `pass`, `fail`, or `decision` for the others. `pass` and `done` have no fail in the checklist. `commit` is the last one of the branch: the one that the node made, or the one that it checked.
 - `checklist` answers each item once, in any order, and no other. With a `decision`, items can be missing, since the work stopped. `result` is `pass`, `fail`, or `not applicable`, always with `evidence`. A `fail` also says the `problem` in one sentence, what it `breaks`, as an item or as a rule in words, the `place`, the `harm`, the commit `since` when the problem exists or `null`, the node to `send_to`, and the number of the finding when it is `known`, which means that the agent received it.
 - `closed` is only for `verify` and `review`: the `finding`, its `status`, and its `evidence`, for each finding received that is no longer a problem. Each finding received is either closed or the `known` one of a fail.

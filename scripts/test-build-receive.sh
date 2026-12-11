@@ -28,7 +28,7 @@ echo '[[ $(bash greet.sh) == Hello ]]' > "$tree/test-greet.sh"; fill 1 1 test '.
 out=$(receive 1 test); has "refuses tests without a commit" "$out" 'not committed: ?? test-greet.sh'; has "and their lock" "$out" 'does not have the file test-greet.sh'
 check "and records nothing" record_has '.runs == [] and .locks == []'
 ( cd "$tree" && git add . && git commit -qm "test: greet" ); fill 1 1 test '.lock = {commit, command: "bash test-greet.sh", files: ["test-greet.sh"]}'
-out=$(receive 1 test 4100); says "then says what starts next" '.do == "start" and .nodes[0].node == "build"' "$out"
+out=$(receive 1 test); bash "$scripts/build/tokens.sh" "Issue 7, task 1, test, round 1" 4100 "Issue 7, task 2, test, round 1" 5; says "then says what starts next" '.do == "start" and .nodes[0].node == "build"' "$out"
 check "records the report, its tokens, and the lock" record_has '.runs[0].tokens == 4100 and .locks[0].command == "bash test-greet.sh"'
 has "the next agent knows the locked tests" "$(cat "$folder/nodes/1-1-build.md")" '`bash test-greet.sh`'
 

@@ -54,16 +54,18 @@ Then go to the loop. From here on, the run belongs to this session, and a hook k
 
 Do what the `do` of the answer says:
 
-- **`start`:** start one new agent for each of the `nodes`, all in the same message, in the background. Its description is the `agent`, exactly as it is, since the hook finds it by that name. Its prompt is the `prompt`, exactly as it is and with nothing added, so that no agent knows how another one reasoned. Use a general-purpose agent, never a fork of this session, and no worktree of its own.
+- **`start`:** start one new agent for each of the `nodes`, all in the same message, in the background. Its description is the `agent`, exactly as it is, since the hook finds it by that name. Its prompt is the `prompt`, exactly as it is and with nothing added, so that no agent knows how another one reasoned. Its type is `agentic-sdlc:build-node`, which loads only the tools that a node needs, never a fork of this session, and it gets no worktree of its own. Only when a `verify` needs a screen behind the user's own sign-in, use a general-purpose agent, which can reach their Chrome, and one at a time.
 - **`run-tests`:** run `run-tests.sh <issue> <task>`, in the background, and then `next.sh <issue> <task>`, whether the tests passed or not.
 - **`wait`:** do nothing for this task. End the turn if there is nothing else to do; you are called when an agent ends.
-- **`passed`:** run `join.sh <issue> <task>`. If it fails because of a conflict, call `next.sh <issue> <task>`, which sends the task back to build. When the task is `all`, the work is done: go to [Pull request](#pull-request).
+- **`passed`:** run `join.sh <issue> <task>`. If it fails because of a conflict, call `next.sh <issue> <task>`, which sends the task back to build. When the task is `all`, the work is done: go to [Pull request](#pull-request), and do not join it.
 - **`ask`:** go to [Questions](#questions).
 
-When an agent ends, run `receive.sh <issue> <task> <node> <tokens>`, with the number of tokens that Claude Code says the agent used, or without it. It records everything that the report says and prints the next answer. Two things can happen instead:
+When an agent ends, run `receive.sh <issue> <task> <node>`. It records everything that the report says and prints the next answer. Two things can happen instead:
 
 - It refuses the report and says why. Send that to the same agent with SendMessage, for it to correct the report, and run the script again when it ends.
 - It shows a fail next to a finding that another node recorded in the same round. Read both. They are the same problem when one fix would solve both. Record the fail as the script says.
+
+Claude Code says how many tokens an agent used in a notification that comes after the agent's message. Record the numbers that you received, in the same command as the next script that you run, with `tokens.sh "<agent>" <tokens>`, which takes as many pairs as you have. Do it before the pull request too.
 
 If an agent ended without a report, run `next.sh <issue> <task> lost <node>`, which starts another.
 
