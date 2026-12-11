@@ -45,6 +45,14 @@ gives "a locked test that changed stops it" 1 "test-greet.sh: the locked test ch
 The tests did not run, since a locked test changed." 1
 git checkout -q test-greet.sh
 
+# A test locked after the last run, to prove a problem that was already there.
+commit_file test-more.sh 'echo "FAIL greets twice"; false' "test: more"
+jq -n --arg commit "$(git rev-parse HEAD)" '{commit: $commit, command: "bash test-greet.sh && bash test-more.sh", files: ["test-more.sh"], reason: "Proves a finding.", supported_by: "requirement-1"}' > "$tmp/lock.json"
+bash "$scripts/build/lock.sh" 7 1 "$tmp/lock.json" || bad "locks one more test"
+gives "a test locked after the last run" 1 "Failed: FAIL greets twice" 1
+check "does not blame the last commit for it" record_has '.findings[-1] | .since == null and .origin == "unknown"'
+change_record '.findings |= .[:1] | .locks |= .[:1]'; git reset -q --hard HEAD~1
+
 git switch -q feat/7-greeting; git merge -q --no-ff -m "merge task 1" feat/7-greeting-task-1
 change_record '.work.all.round = 1'
 gives "the full suite, with only the old failure" 0 "Failed before the story: FAIL test-old.sh" all

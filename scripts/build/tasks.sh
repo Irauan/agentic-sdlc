@@ -4,6 +4,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/record.sh"
 [[ $# == 1 ]] || stop "Usage: tasks.sh <issue>"
+hold_record "$1"
 record=$(read_record "$1")
 file=$(record_dir "$1")/tasks.md
 written=$(jq -r '.tasks_md_hash // empty' <<<"$record" | tr -d '\r')

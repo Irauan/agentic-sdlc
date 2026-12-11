@@ -9,6 +9,7 @@ The build loop keeps everything it knows about a run in one folder of the main c
 | `build.md` | The [record](#buildmd) for people | `render.sh` |
 | `spec.md`, `design.md` | Copies of the issue's documents, taken when the run started | `start.sh` |
 | `briefs/<task>.md` | What the agents of a task receive | `brief.sh` |
+| `changing/` | Exists only while a script changes the data, so that two never do it at once | `record.sh` |
 | `feature/`, `task-<number>/` | The worktrees of the feature branch and of each task | `worktree.sh` |
 | `evidence/` | Screenshots and long outputs that a report names | The agents, and `run-tests.sh` |
 
@@ -200,7 +201,7 @@ The run:
 - `active` has each node that started and has no report yet: the `agent`, which is the description that the agent is started with and the name that the hook finds in its list of running agents; the numbers of the `findings` it received; the commit it started `from`; and how many times it was `lost`.
 - `passed` is the commit that got the PASS, and `joined` the merge commit.
 
-**`locks`** grows with each lock. The newest lock that has a file is the one that counts for it. A hash is SHA-256 of the text without carriage returns, and `checks_hash` is the one of the manual checks, one per line. `checks` has every manual check of the task that is still valid, and `command` runs every locked test of the task, so the newest lock is enough for both. `command` is `null` when there are only manual checks. A second lock of the same task needs `reason` and `supported_by`, the requirement that supports it, and lists in `corrections` each changed expectation.
+**`locks`** grows with each lock. The newest lock that has a file is the one that counts for it. A hash is SHA-256 of the text without carriage returns, and `checks_hash` is the one of the manual checks, one per line. `checks` has every manual check of the task that is still valid, and `command` runs every locked test of the task, so the newest lock is enough for both. `command` is `null` only when the task has no locked file. A second lock of the same task, or one of a file that another task locked, needs `reason` and `supported_by`, the requirement that supports it, and lists in `corrections` each changed expectation.
 
 **`runs`** has one entry per finished run. `from` is the commit where it started and `commit` the one where it ended, so the commits between the two are its work; for a node that changes nothing, they are the same. `result` is `done` or `decision` for `test` and `build`, `pass` or `fail` for the others, and also `decision` for `verify` and `review`. `received` has the numbers of the findings that the node received. `findings.sh` writes in each fail the number of its `finding`, which is `null` until then. `tokens` is `null` for a script, and when Claude Code did not report them. `failures` is only for `run-tests`. Each has the fields of a fail in a checklist, the `test`, and `before`, which is true when it already failed at `base`. Such a failure gets no finding. `run-tests.sh` tells one test from another by the lines of the output that say that something failed, and when there is none, the whole command is one test.
 
@@ -275,7 +276,7 @@ The session passes the `lock` of a test report to `lock.sh`, which adds the hash
 }
 ```
 
-In the first lock of a task, `reason` and `supported_by` are `null` and `corrections` is empty. A later lock:
+In the first lock of a task that names no file locked before, `reason` and `supported_by` are `null` and `corrections` is empty. A later lock:
 
 - names only the files that it adds or changes. One that the commit deleted is locked as deleted, with a `null` hash.
 - repeats in the commit's message every manual check that is still valid. One that changed or left is the `old` of a correction.

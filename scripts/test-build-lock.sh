@@ -63,6 +63,13 @@ same "the newest lock counts"
 git rm -q test-greet.sh; git commit -qm $'test: drop\n\nCheck: The greeting is polite.'
 check "locks a test as deleted" lock 1 "$again"
 same "a test deleted with a reason"
+final=$(read_record 7)
+
+change_record '.locks = [.locks[0]]'; commit_file test-greet.sh $'one\ntwo' $'test: checks only\n\nCheck: The greeting is polite.\nCheck: It fits on one line.'
+refuses "a later lock without the command of the tests still locked" 'The command that runs the locked tests is missing' 1 "$again | .files = [] | .command = null"
+git branch -f feat/7-greeting-task-2
+refuses "the first lock of another task on a locked file" 'Task 1 already locked test-greet.sh; say the reason' 2 .
+git reset -q --hard HEAD~1; change_record --argjson old "$final" '.locks = $old.locks'
 
 # The whole issue, on the feature branch, with the locks of every task.
 cd "$main" || exit 1

@@ -16,6 +16,7 @@ apply() { # apply <issue> <json>
 case ${1:-} in
 add)
   [[ $# == 3 ]] || stop "$usage"
+  hold_record "$2"
   record=$(read_record "$2")
   file=$(jq -ce 'if type == "object" and (.run | type == "number") and (.item | type == "string") then . else empty end' "$3" 2>/dev/null) \
     || stop "The finding file needs the number of the run and the item."
@@ -64,6 +65,7 @@ add)
     end')" ;;
 close)
   [[ $# == 6 && $3 =~ ^[0-9]+$ && $4 =~ ^(fixed|withdrawn)$ && $5 =~ ^[0-9]+$ && $6 =~ [^[:space:]] ]] || stop "$usage"
+  hold_record "$2"
   apply "$2" "$(read_record "$2" | jq --argjson number "$3" --arg status "$4" --argjson by "$5" --arg evidence "$6" '
     ([.findings[] | select(.number == $number)] | first) as $finding
     | ([.runs[] | select(.number == $by)] | first) as $run

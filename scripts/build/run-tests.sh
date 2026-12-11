@@ -46,6 +46,13 @@ run_on() { # run_on <commit> <output file> <command>
   return 1
 }
 
+# The last commit gets the blame, unless the failing test can be one locked after the last run, which says nothing about when the
+# problem began.
+since=\"$head\"
+last=$(field '[.runs[] | select((.task | tostring) == $task and .node == "run-tests")] | last | .commit // empty')
+newest=$(field '[.locks[] | select((.task | tostring) == $task)] | last | .commit // empty')
+if [[ -n $last && -n $newest ]] && ! git merge-base --is-ancestor "$newest" "$last"; then since=null; fi
+
 failures='[]' n=0
 mkdir -p "$dir/evidence"
 while IFS= read -r command; do
@@ -61,10 +68,10 @@ while IFS= read -r command; do
     # A command that names no test only failed before when it said the same.
     if [[ $(cat "$now.failed") == "$command" ]] && ! diff -q "$now" "$before" >/dev/null; then : > "$before.failed"; fi
   fi
-  failures=$(jq --rawfile failed "$now.failed" --rawfile before "$before.failed" --arg head "$head" --arg saved "evidence/$(basename "$saved")" --arg task "$task" '
+  failures=$(jq --rawfile failed "$now.failed" --rawfile before "$before.failed" --argjson since "$since" --arg saved "evidence/$(basename "$saved")" --arg task "$task" '
     def rows: gsub("\r"; "") | split("\n") | map(select(. != ""));
     ($before | rows) as $before | . + [$failed | rows[] | . as $test | {test: $test, problem: "A test fails: \($test)", evidence: "The output is in \($saved).",
-      breaks: (if $task == "all" then "done-4" else "locked-tests" end), place: $test, harm: "What this test proves does not work.", since: $head, send_to: "build", known: null,
+      breaks: (if $task == "all" then "done-4" else "locked-tests" end), place: $test, harm: "What this test proves does not work.", since: $since, send_to: "build", known: null,
       before: ($before | index([$test]) != null)}]' <<<"$failures")
 done <<<"$commands"
 

@@ -6,6 +6,7 @@ here=$(dirname "${BASH_SOURCE[0]}")
 source "$here/record.sh"
 [[ $# == 4 ]] || stop "Usage: report.sh <issue> <task or all> <node> <report file>"
 issue=$1 task=$2 node=$3
+hold_record "$issue"
 record=$(read_record "$issue")
 head=$(task_head "$record" "$task")
 items=$(bash "$here/checklist.sh" "$issue" "$task" "$node")
