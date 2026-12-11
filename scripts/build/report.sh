@@ -59,6 +59,8 @@ result=$(printf '%s\n' "$record" "$items" "$report" "$unknown" | jq -s --arg tas
         (.finding as $n | select(($start.received // []) | index([$n]) == null) | "\($what) was not received by the node."),
         (select(.status | IN("fixed", "withdrawn") | not) | "\($what) is neither fixed nor withdrawn."),
         needs($what; ["evidence"])),
+    (select($node | IN("verify", "review")) | select($report.result != "decision")
+      | (($start.received // []) - [list("closed") | .finding] - [list("checklist") | select(.result == "fail") | .known])[] | "The report does not say whether finding \(.) is still there."),
     (list("departures") | needs("A departure"; ["what", "why"])),
     (list("missing") | needs("A thing missing from the brief"; ["what", "where"])),
     (list("extra_files") | select(text | not) | "An extra file has no path."),
@@ -76,7 +78,7 @@ result=$(printf '%s\n' "$record" "$items" "$report" "$unknown" | jq -s --arg tas
     | .runs += [{number: $number, task: $of, round: $start.round, node: $node, result: $report.result, from: $start.from, commit: $report.commit,
         started_at: $start.started_at, ended_at: $now, tokens: $report.tokens, received: $start.received,
         checklist: [list("checklist") | unrecorded], departures: [list("departures")], extra_files: [list("extra_files")], missing: [list("missing")],
-        closed: [list("closed")], failures: [list("failures") | unrecorded]}]
+        closed: [list("closed")], has_lock: ($report.lock != null), failures: [list("failures") | unrecorded]}]
     | .work[$task].active |= map(select(.node != $node))
     | .findings |= map(if (.number as $n | $start.received | index([$n])) and .sent_to == $node then .attempts += 1 else . end)
     | if $report.result == "decision" then

@@ -29,6 +29,16 @@ hold_record() { # hold_record <issue>
   echo $$ > "$lock/pid"
   trap 'rm -rf "'"$lock"'"' EXIT
 }
+release_record() { rm -rf "$(record_dir "$1")/changing"; trap - EXIT; } # release_record <issue>: before calling a script that holds it
+
+# What the reports of a task say and the session did not record yet, one per line. With no task, of all of them.
+unrecorded() { # unrecorded <json> [task or all]
+  jq -r --arg task "${2:-}" '. as $run | .runs[]? | select($task == "" or (.task | tostring) == $task) | . as $r
+    | (.checklist[]? | select(.result == "fail" and .finding == null and $r.node != "run-tests") | "Run \($r.number): the fail in \(.item) has no finding."),
+      (.failures[]? | select(.before != true and .finding == null) | "Run \($r.number): the failure of \(.test) has no finding."),
+      (.closed[]? | .finding as $n | select(any($run.findings[]?; .number == $n and any(.closings[]?; . == $r.number)) | not) | "Run \($r.number): finding \($n) was not closed, and the report says that it is \(.status)."),
+      (select(.has_lock and (any($run.locks[]?; .task == $r.task and .commit == $r.commit) | not)) | "Run \($r.number): its tests were not locked.")' <<<"$1" | tr -d '\r'
+}
 
 # Replaces build.json in one step, so an interruption leaves the old one or the new one, never half a file.
 save_record() { # save_record <issue> <json>

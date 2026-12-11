@@ -58,6 +58,8 @@ check "records a fail" report 1 review ".result = \"fail\" | .checklist[1] += $f
 change_record '.findings = [{number: 1, sent_to: "build", attempts: 0, status: ""}, {number: 2, sent_to: "test", attempts: 0, status: ""}]'
 begin 1 build 2 '[1, 2]'
 refuses "build that closes a finding" 'cannot close' 1 build '.closed = [{finding: 1, status: "fixed", evidence: "x"}]'
+begin 1 review 2 '[2]'
+out=$(report 1 review . '.closed = []' 2>&1) && bad "a review that forgets a finding" || { [[ $out == *"whether finding 2 is still there"* ]] && ok "a review that forgets a finding" || bad "a review that forgets a finding" "$out"; }
 check "stops for a decision with items left" report 1 build '.result = "decision" | .checklist = [] | .question = {reason: "a", evidence: "b", recommendation: "c"}'
 check "has the question, and counts the attempt of the findings sent there" record_has '.questions == [.questions[0]] and .questions[0].kind == "decision" and .questions[0].answer == null
   and .work["1"].state == "asking" and (.findings | map(.attempts)) == [1, 0] and .runs[-1].received == [1, 2]'

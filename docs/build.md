@@ -121,7 +121,7 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
       "checklist": [
         { "item": "requirement-1", "result": "pass", "evidence": "tests/labels.test.js:4" }
       ],
-      "departures": [], "extra_files": [], "missing": [], "closed": [], "failures": []
+      "departures": [], "extra_files": [], "missing": [], "closed": [], "has_lock": true, "failures": []
     },
     {
       "number": 2, "task": 1, "round": 1, "node": "build", "result": "done",
@@ -131,7 +131,7 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
       "checklist": [
         { "item": "locked-tests", "result": "pass", "evidence": "npm test -- labels: 3 passed" }
       ],
-      "departures": [], "extra_files": [], "missing": [], "closed": [], "failures": []
+      "departures": [], "extra_files": [], "missing": [], "closed": [], "has_lock": false, "failures": []
     },
     {
       "number": 3, "task": 1, "round": 1, "node": "run-tests", "result": "pass",
@@ -141,7 +141,7 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
       "checklist": [
         { "item": "locked-tests", "result": "pass", "evidence": "npm test -- labels: 3 passed" }
       ],
-      "departures": [], "extra_files": [], "missing": [], "closed": [], "failures": []
+      "departures": [], "extra_files": [], "missing": [], "closed": [], "has_lock": false, "failures": []
     },
     {
       "number": 4, "task": 1, "round": 1, "node": "review", "result": "fail",
@@ -154,7 +154,7 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
           "evidence": "`labels \"a, b\"` prints `[ b]`.", "breaks": "requirement-1", "place": "src/labels.js:12", "harm": "The label is not found, so the issue is skipped.",
           "since": "3f1c9a52b7d8e6f4a1b2c3d4e5f60718293a4b5c", "send_to": "build", "known": null, "finding": 1 }
       ],
-      "departures": [], "extra_files": [], "missing": [], "closed": [], "failures": []
+      "departures": [], "extra_files": [], "missing": [], "closed": [], "has_lock": false, "failures": []
     }
   ],
   "findings": [
@@ -203,7 +203,7 @@ The run:
 
 **`locks`** grows with each lock. The newest lock that has a file is the one that counts for it. A hash is SHA-256 of the text without carriage returns, and `checks_hash` is the one of the manual checks, one per line. `checks` has every manual check of the task that is still valid, and `command` runs every locked test of the task, so the newest lock is enough for both. `command` is `null` only when the task has no locked file. A second lock of the same task, or one of a file that another task locked, needs `reason` and `supported_by`, the requirement that supports it, and lists in `corrections` each changed expectation.
 
-**`runs`** has one entry per finished run. `from` is the commit where it started and `commit` the one where it ended, so the commits between the two are its work; for a node that changes nothing, they are the same. `result` is `done` or `decision` for `test` and `build`, `pass` or `fail` for the others, and also `decision` for `verify` and `review`. `received` has the numbers of the findings that the node received. `findings.sh` writes in each fail the number of its `finding`, which is `null` until then. `tokens` is `null` for a script, and when Claude Code did not report them. `failures` is only for `run-tests`. Each has the fields of a fail in a checklist, the `test`, and `before`, which is true when it already failed at `base`. Such a failure gets no finding. `run-tests.sh` tells one test from another by the lines of the output that say that something failed, and when there is none, the whole command is one test.
+**`runs`** has one entry per finished run. `from` is the commit where it started and `commit` the one where it ended, so the commits between the two are its work; for a node that changes nothing, they are the same. `result` is `done` or `decision` for `test` and `build`, `pass` or `fail` for the others, and also `decision` for `verify` and `review`. `received` has the numbers of the findings that the node received. `findings.sh` writes in each fail the number of its `finding`, which is `null` until then. `tokens` is `null` for a script, and when Claude Code did not report them. `closed` is the one of the report, and `has_lock` says whether the report had a lock. `failures` is only for `run-tests`. Each has the fields of a fail in a checklist, the `test`, and `before`, which is true when it already failed at `base`. Such a failure gets no finding. `run-tests.sh` tells one test from another by the lines of the output that say that something failed, and when there is none, the whole command is one test.
 
 **`findings`** has one entry per problem:
 
@@ -254,7 +254,7 @@ An agent ends with one JSON object, which `report.sh` turns into an entry of `ru
 - `tokens` is the only field that the agent does not know. The session writes it before it records the report, when Claude Code says how many the agent used.
 - `result` is `done` or `decision` for `test` and `build`, and `pass`, `fail`, or `decision` for the others. `pass` and `done` have no fail in the checklist. `commit` is the last one of the branch: the one that the node made, or the one that it checked.
 - `checklist` answers each item once, in any order, and no other. With a `decision`, items can be missing, since the work stopped. `result` is `pass`, `fail`, or `not applicable`, always with `evidence`. A `fail` also says the `problem` in one sentence, what it `breaks`, as an item or as a rule in words, the `place`, the `harm`, the commit `since` when the problem exists or `null`, the node to `send_to`, and the number of the finding when it is `known`, which means that the agent received it.
-- `closed` is only for `verify` and `review`: the `finding`, its `status`, and its `evidence`, for each finding received that is no longer a problem.
+- `closed` is only for `verify` and `review`: the `finding`, its `status`, and its `evidence`, for each finding received that is no longer a problem. Each finding received is either closed or the `known` one of a fail.
 - `departures` has `what` changed from the design and `why`. `extra_files` has the paths that the brief did not name. `missing` has `what` the brief did not say and `where` the agent found it.
 - `question` is `null` unless `result` is `decision`. Then it has the `reason`, the `evidence`, and the `recommendation`.
 - `lock` is only for `test`, and is the lock file below. The first `test` of a task always has one. Later, it is `null` when no locked test changed.
