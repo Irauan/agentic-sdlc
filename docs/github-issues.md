@@ -12,7 +12,7 @@ Use GitHub's issue tools or web interface to read and update issues directly.
 
 ## Documents
 
-A specification and a design are documents attached to the issue: [issue artifacts](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/using-artifacts-with-issues) named `spec.md`, in the [refined format](refinement.md), and `design.md`, in the [design format](design.md). An issue has at most one of each.
+A specification and a design are documents attached to the issue: [issue artifacts](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/using-artifacts-with-issues) named `spec.md`, in the [refined format](refinement.md), and `design.md`, in the [design format](design.md). An issue has at most one of each. When a run of the [build loop](../skills/build-loop/SKILL.md) ends, it adds `tasks.md`, the progress of the tasks, and `build.md`, the record of the run, both in the [build format](build.md). Scripts write these two, and nothing else edits them.
 
 Issue artifacts are in public preview. They need GitHub CLI 2.103.0 or later, and GitHub Enterprise Server does not support them. A stage skill checks `gh --version` before it starts, comparing the parts as numbers (2.97.0 is older than 2.103.0). If it is older, the skill writes nothing to GitHub, says which version it needs, and stops.
 
@@ -44,6 +44,6 @@ Keep an issue's title to a short summary of what will be done, at most 60 charac
 
 Write titles, bodies, and comments in English, as [language.md](language.md) requires.
 
-Change an issue's title only while it is in `backlog:draft`. Rewrite an issue's body only in intake, while it is in `backlog:draft`. It holds the original idea, so refinement and design leave it unchanged and write [documents](#documents) instead. Other changes add to the body or comment without rewriting it.
+Change an issue's title only while it is in `backlog:draft`. Rewrite an issue's body only in intake, while it is in `backlog:draft`. It holds the original idea, so refinement, design, and the build leave it unchanged and write [documents](#documents) instead. Other changes add to the body or comment without rewriting it.
 
 After each write, re-read the result and verify it against what was approved. If a write returns a reference but the read fails, retry the read with that reference. If a write is uncertain and returns no reference, look for the expected result (matching title, body, and timing) before writing again. If you still cannot tell whether it happened, stop and report that the write is unconfirmed and that another write could create a duplicate.

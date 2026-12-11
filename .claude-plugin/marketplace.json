@@ -6,7 +6,7 @@
     {
       "name": "agentic-sdlc",
       "source": "./",
-      "description": "Manual agentic SDLC harness: skills that capture, refine, and design ideas as GitHub issues driven by labels."
+      "description": "Manual agentic SDLC harness: skills that capture, refine, design, and build ideas as GitHub issues driven by labels."
     }
   ]
 }
