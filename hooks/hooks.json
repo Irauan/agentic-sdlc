@@ -32,6 +32,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/build-gate.sh\"",
+            "timeout": 300
+          }
+        ]
+      }
     ]
   }
 }
