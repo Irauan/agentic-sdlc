@@ -57,6 +57,7 @@ next 2 >/dev/null; tree=$folder/task-2
 ( cd "$tree" && echo 'echo "Hello $1"' > greet.sh && git commit -qam "feat: name" ); fill 2 1 build; receive 2 build >/dev/null; bash "$scripts/build/run-tests.sh" 7 2; out=$(next 2)
 says "both at once" '[.nodes[].node] == ["verify", "review"]' "$out"
 copy=$folder/verify-2-1; [[ $(git -C "$copy" rev-parse HEAD) == $(git rev-parse feat/7-greeting-task-2) ]] && ok "a clean copy" || bad "a clean copy"
+[[ $(cd "$folder/tools" && npm prefix | tr -d '\r' | tr '\\' /) == */build-7/tools ]] && ok "npm installs tools in their folder" || bad "npm installs tools in their folder"
 fill 2 1 verify '.result = "fail" | (.checklist[] | select(.item == "scenario-2.1")) += '"$fail"' + {breaks: "scenario-2.1", place: "the command"}'
 says "waits for the review" '.do == "wait"' "$(receive 2 verify)"
 fill 2 1 review '.result = "fail" | (.checklist[] | select(.item | IN("scenario-2.1", "requirement-2"))) += '"$fail"' | (.checklist[] | select(.item == "scenario-2.1")).breaks = "scenario-2.1"'

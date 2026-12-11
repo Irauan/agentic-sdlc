@@ -88,7 +88,7 @@ check "which goes back to build" record_has '.work.all | .state == "running" and
 [[ ! -f $GH_FOLDER/pr ]] && ok "and opens nothing" || bad "and opens nothing"
 git push -qf origin "$(git merge-base main HEAD):main"; state all "$(jq -n --arg c "$(git rev-parse HEAD)" '{state: "passed", step: "join", passed: $c}')"
 check "opens the pull request" pr
-for text in "Greets people." "expected Hi, and now Hello" "No colors: None asked" "Closes #7." "build.md"; do grep -qF "$text" "$GH_FOLDER/pr" && ok "which has: $text" || bad "which has: $text" "$(cat "$GH_FOLDER/pr")"; done
+for text in "Greets people." "expected Hi, and now Hello" "No colors. Why: None asked" "Closes #7." "build.md"; do grep -qF "$text" "$GH_FOLDER/pr" && ok "which has: $text" || bad "which has: $text" "$(cat "$GH_FOLDER/pr")"; done
 check "ends the run" record_has '.ended.finished and .pull_request == "https://x/pull/1"'
 is "with the labels" "$(labels)" "area:cli build:reviewed lane:build"
 is "and the documents" "$(jq -r '[.[].name] | join(" ")' "$GH_FOLDER/documents" | tr -d '\r')" "spec.md tasks.md build.md"

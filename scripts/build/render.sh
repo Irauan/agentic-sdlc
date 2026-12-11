@@ -55,10 +55,10 @@ read_record "$1" | jq -r --rawfile done "$here/../../docs/definition-of-done.md"
         "- **Found in:** \(.found | where)", "- **Introduced in:** \(.introduced | where)", "- **Origin:** \(origins[.origin])",
         "- **Sent to:** \(.sent_to), \(.attempts) attempts" + (if .again == [] then "" else ", came back in run \(.again | map(tostring) | join(", "))" end), ""),
     section("Locked tests"; .locks[]
-      | "- **\(.task | name), commit \(.commit | short):** \(if .command then "run with `\(.command)`" else "no automated test" end)",
+      | "- **\(.task | name), commit \(.commit | short):** \(if .command then "run with `\(.command)`" else "no automated test" end)" + (if .reason == null then "" else ". Changed because: \(.reason | line)" end),
         (.files[] | "  - `\(.path)`: \(.hash // "deleted")"), (.checks[] | "  - Manual check: \(line)"),
         (select(.checks != []) | "  - Hash of the manual checks: \(.checks_hash)")),
-    section("Corrected tests"; .locks[] | select(.reason != null)
+    section("Corrected tests"; .locks[] | select(.corrections != [])
       | "- **\(.task | name), commit \(.commit | short):** \(.reason | line) Supported by \(.supported_by).",
         (.corrections[] | "  - \(.what | line): expected \(.old | line), now \(.new | line)")),
     section("Departures from the design"; .runs[] | . as $r | .departures[] | "- **\($r.task | name), run \($r.number):** \(.what | line) Why: \(.why | line)"),

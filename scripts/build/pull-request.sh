@@ -29,7 +29,7 @@ body=$(mktemp); trap 'rm -f "$body"' EXIT
   jq -r '
     def section($title; rows): "", "## \($title)", "", ([rows] | if . == [] then "None." else .[] end);
     section("Corrected tests"; .locks[] | .reason as $reason | .supported_by as $by | .corrections[] | "- `\(.what)`: expected \(.old), and now \(.new). \($reason) (\($by))"),
-    section("Departures from the design"; .runs[].departures[] | "- \(.what): \(.why)"),
+    section("Departures from the design"; .runs[].departures[] | "- \(.what | sub("\\.?\\s*$"; ".")) Why: \(.why)"),
     "", "Closes #\(.issue). The full record of the build is in `build.md`, attached to the issue."' <<<"$record" | tr -d '\r'
 } > "$body"
 url=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty' | tr -d '\r')

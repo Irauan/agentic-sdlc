@@ -15,7 +15,9 @@ plugin=$(cd "$here/../.." && pwd)
 # The tools of an agent on Windows do not read paths like /c/folder.
 if command -v cygpath >/dev/null; then plugin=$(cygpath -m "$plugin"); fi
 head=$(task_head "$record" "$task")
-mkdir -p "$dir/nodes" "$dir/evidence"
+mkdir -p "$dir/nodes" "$dir/evidence" "$dir/tools"
+# Without a package of its own, npm goes up from this folder and installs in the user's repository.
+[[ -e $dir/tools/package.json ]] || echo '{"private": true}' > "$dir/tools/package.json"
 name=$dir/nodes/$task-$(get '$active.round')-$node
 
 place=$(get '$work.worktree')
