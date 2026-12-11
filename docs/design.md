@@ -102,7 +102,7 @@ Cite a requirement by its number and name, as in `Requirement 8, Protect the loc
 
 ## Ready
 
-An issue is designed when it meets every item below. The design preview shows any item that is not met.
+An issue is designed when it meets every item below. `scripts/check-design.sh` checks what needs no judgment, and the design preview shows any item that is not met.
 
 - The approach says what changes and why, and follows from how the code works today.
 - The design has its **Commands**.

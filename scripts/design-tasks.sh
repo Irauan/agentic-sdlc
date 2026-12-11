@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Read the commands and the tasks of a design ($2) in the format of docs/design.md, with the text they cite from its
-# specification ($1). Prints JSON: {commands: {tests, architecture, start}, tasks: [...]}, with null for a command that is none.
+# specification ($1). Prints JSON: {commands: {tests, architecture, start}, specification: [{kind, id, name}], tasks: [...]}, with
+# null for a command that is none. The specification lists every requirement and scenario.
 # Each task has: number, name, result, needs [number], files [{path, new, test}], large (text or null), interface [text],
 # context [text], part_of [citation], checks [{text, citation or null}]
 # A citation has: {kind (requirement or scenario), id ("8" or "8.1"), name, text}
@@ -110,7 +111,7 @@ def citable:
   | if .tasks == [] and .problems == [] then .problems = ["- The design has no task under \"## Tasks\"."] else . end
   | reduce ("Tests", "Architecture", "Start") as $name (.;
       if .commands | has($name | ascii_downcase) then . else .problems += ["- Commands: has no \"\($name)\"."] end)
-  | if .problems == [] then {commands, tasks: .tasks | map({number, name, result, needs, files, large, interface, context, part_of: (.part_of // []), checks})}
+  | if .problems == [] then {commands, specification: [$cited[] | {kind, id, name}], tasks: .tasks | map({number, name, result, needs, files, large, interface, context, part_of: (.part_of // []), checks})}
     else {problems} end
 ')
 out=${out//$'\r'/}
