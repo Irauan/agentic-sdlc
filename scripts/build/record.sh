@@ -7,6 +7,17 @@ record_dir() { # record_dir <issue>
   echo "$(dirname "$common")/.worktrees/build-$1"
 }
 
+# The issue whose run belongs to a session and is in progress. Prints nothing when there is none, or outside a repository.
+session_run() { # session_run <session>
+  local common file issue
+  common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 0
+  for file in "$(dirname "$common")"/.worktrees/build-*/build.json; do
+    [[ -n $1 && -f $file ]] || continue
+    issue=$(jq -r --arg session "$1" 'select(.session == $session and .ended == null) | .issue' "$file" | tr -d '\r')
+    [[ -z $issue ]] || { echo "$issue"; return; }
+  done
+}
+
 read_record() { # read_record <issue>: prints build.json
   local dir
   dir=$(record_dir "$1") || return

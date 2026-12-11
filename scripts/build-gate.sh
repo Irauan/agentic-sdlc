@@ -4,18 +4,11 @@
 set -euo pipefail
 input=$(cat)
 get() { jq -r "$1" <<<"$input" | tr -d '\r'; }
-session=$(get '.session_id // empty')
 cd "$(get '.cwd // empty')" 2>/dev/null || cd "${CLAUDE_PROJECT_DIR:-.}"
-common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
 scripts=$(cd "$(dirname "$0")/build" && pwd)
 source "$scripts/record.sh"
 
-issue=
-for file in "$(dirname "$common")"/.worktrees/build-*/build.json; do
-  [[ -n $session && -f $file ]] || continue
-  issue=$(jq -r --arg session "$session" 'select(.session == $session and .ended == null) | .issue' "$file" | tr -d '\r')
-  [[ -z $issue ]] || break
-done
+issue=$(session_run "$(get '.session_id // empty')")
 [[ -n $issue ]] || exit 0
 
 bash "$scripts/render.sh" "$issue"
