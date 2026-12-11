@@ -9,7 +9,7 @@ Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository a
 
 ## GitHub CLI
 
-Compare the version from `gh --version` with the one the [documents](../../docs/github-issues.md#documents) need. If it is older, say that intake, refinement, and design will not run until it is upgraded, and how to upgrade it the way it was installed, such as `winget upgrade --id GitHub.cli` or `brew upgrade gh`, or from https://cli.github.com. Do not upgrade it yourself. Go to the next step either way.
+Compare the version from `gh --version` with the one the [documents](../../docs/github-issues.md#documents) need. If it is older, say that intake, refinement, design, and the build loop will not run until it is upgraded, and how to upgrade it the way it was installed, such as `winget upgrade --id GitHub.cli` or `brew upgrade gh`, or from https://cli.github.com. Do not upgrade it yourself. Go to the next step either way.
 
 ## Issue types
 

@@ -19,11 +19,11 @@ To install it in a single project, run the install inside it with `--scope proje
 claude plugin install agentic-sdlc@agentic-sdlc --scope project
 ```
 
-To test from a local clone, use the folder's path instead of `Irauan/agentic-sdlc`. The skills appear as `agentic-sdlc:setup`, `agentic-sdlc:backlog-intake`, `agentic-sdlc:backlog-refine` and `agentic-sdlc:backlog-design`.
+To test from a local clone, use the folder's path instead of `Irauan/agentic-sdlc`. The skills appear as `agentic-sdlc:setup`, `agentic-sdlc:backlog-intake`, `agentic-sdlc:backlog-refine`, `agentic-sdlc:backlog-design` and `agentic-sdlc:build-loop`.
 
 ## Requirements
 
-Specifications and designs are attached to issues as [issue artifacts](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/using-artifacts-with-issues), which are in public preview. They need [GitHub CLI](https://cli.github.com) 2.103.0 or later and do not work on GitHub Enterprise Server. With an older version, intake, refinement and design stop before writing anything to GitHub.
+Specifications and designs are attached to issues as [issue artifacts](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/using-artifacts-with-issues), which are in public preview. They need [GitHub CLI](https://cli.github.com) 2.103.0 or later and do not work on GitHub Enterprise Server. With an older version, intake, refinement, design and the build loop stop before writing anything to GitHub.
 
 The repository also needs the [issue types](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/managing-issue-types) `Feature` and `Bug`, which record each issue's playbook. Without both, intake stops before writing anything to GitHub.
 
@@ -77,4 +77,16 @@ After approval, the issue moves from `backlog:intake` to `backlog:refined`. Each
 
 Use [Backlog design](skills/backlog-design/SKILL.md) with an open issue in `lane:backlog` with `backlog:refined`, giving its number or link; without one, the skill lists the issues that are ready and asks which to design. It studies the code the story touches, recommends one technical approach and breaks the story into ordered tasks, each with how to verify it. The depth follows the work: a small change gets a few lines and can have a single task, and a bug gets its root cause.
 
-After a single approval, the skill attaches the approach and the tasks to the issue as `design.md`, in the [design format](docs/design.md), and moves the issue from `backlog:refined` to `backlog:designed`, where it waits for the future implementation stage. The specification stays unchanged. If it turns out to be wrong, contradictory, impossible to build or more than one story, the skill proposes returning the issue to `backlog:intake`, with a comment that explains the problem, so refinement can fix it. If a question stays unanswered, it goes in a comment and the issue stays in `backlog:refined` with the `question` label, which whoever answers should remove.
+After a single approval, the skill attaches the approach and the tasks to the issue as `design.md`, in the [design format](docs/design.md), and moves the issue from `backlog:refined` to `backlog:designed`, where it waits for the [build loop](#build). Before the preview, [check-design.sh](scripts/check-design.sh) names what keeps the design from being ready, such as a requirement that no task completes, and the preview shows any [engineering principle](docs/engineering-principles.md) that the design breaks. The specification stays unchanged. If it turns out to be wrong, contradictory, impossible to build or more than one story, the skill proposes returning the issue to `backlog:intake`, with a comment that explains the problem, so refinement can fix it. If a question stays unanswered, it goes in a comment and the issue stays in `backlog:refined` with the `question` label, which whoever answers should remove.
+
+## Build
+
+Use [Build loop](skills/build-loop/SKILL.md) with an open issue in `lane:backlog` with `backlog:designed`, giving its number or link; without one, the skill lists the issues that are ready and asks which to build. It shows the story, the tasks and the branch, and after a single approval it works on its own until the pull request is open. An issue designed before version 0.15.0 has to be designed again first, because its tasks do not say enough to be built alone.
+
+Each task of `design.md` goes through four nodes, each done by a new agent that does not know how the others reasoned: **test** writes the tests from the specification, which are then locked, **build** makes them pass, and **verify**, which uses the product as the user would, and **review**, which reads the change, run at the same time. A script runs the tests between them. What they find goes back to test or build, in a new round, until a script gives the PASS. Up to three tasks run at once, each in its own worktree, and join the feature branch when they pass. The whole issue is then tested, verified and reviewed once more, and only its PASS opens the pull request. [docs/definition-of-done.md](docs/definition-of-done.md) says what done means.
+
+You are asked only when the specification would have to change, when something that the design does not have is hard to revert or alters the architecture, or when the loop stops improving. Then you can let it go on, return the issue to refinement or design, or end the run. An interrupted run continues from its last step when you use the skill on the issue again.
+
+During a run, `.worktrees/build-<issue>/tasks.md` shows the progress and `build.md` the record, with every round, finding and correction. Both are attached to the issue when the run ends. [docs/build.md](docs/build.md) describes them and the data behind them, and [docs/labels.md](docs/labels.md#build-lane) the labels of the lane.
+
+The plugin installs two hooks for this stage, which do nothing in a session without a run. A `Stop` hook keeps the session going while there is something to do, and a `PreToolUse` one blocks `gh pr create` until the whole issue passes. Verification uses Playwright for screens, which it installs in the folder of the run when the repository does not have it. To test the scripts, run each `scripts/test-*.sh` with `bash`.
