@@ -60,7 +60,7 @@ add)
       | {print: $number, record: ($run | link($number) | .findings += [{number: $number} + ($fail | {problem, evidence, breaks, place, harm})
         + {found: {task: $found.task, round: $found.round, run: $found.number}, since: $fail.since,
            introduced: (if $by | type == "object" then {task: $by.task, round: $by.round, run: $by.number} else $by end),
-           origin: $origin, sent_to: $fail.send_to, attempts: 0, again: [], status: "", status_run: null, status_evidence: null}])}
+           origin: $origin, sent_to: $fail.send_to, attempts: 0, again: [], closings: [], status: "", status_run: null, status_evidence: null}])}
     end')" ;;
 close)
   [[ $# == 6 && $3 =~ ^[0-9]+$ && $4 =~ ^(fixed|withdrawn)$ && $5 =~ ^[0-9]+$ && $6 =~ [^[:space:]] ]] || stop "$usage"
@@ -74,6 +74,6 @@ close)
       elif $status == "withdrawn" and $run.node == "run-tests" then {problem: "Only a verification or a review can withdraw a finding."}
       elif $by <= ([$finding.found.run, $finding.again[]] | max) or any($run.checklist[], $run.failures[]; .finding == $number)
         then {problem: "Run \($by) found the problem or is older, so it cannot close finding \($number)."}
-      else {record: ((.findings[] | select(.number == $number)) |= (.status = $status | .status_run = $by | .status_evidence = $evidence))} end')" ;;
+      else {record: ((.findings[] | select(.number == $number)) |= (.status = $status | .status_run = $by | .status_evidence = $evidence | .closings += [$by]))} end')" ;;
 *) stop "$usage" ;;
 esac

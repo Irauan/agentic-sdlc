@@ -171,6 +171,7 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
       "sent_to": "build",
       "attempts": 0,
       "again": [],
+      "closings": [],
       "status": "",
       "status_run": null,
       "status_evidence": null
@@ -207,7 +208,7 @@ The run:
 
 - `since` is the first commit that has the problem, or `null`. `introduced` is the run whose commits include it, `before` when the problem is older than the feature branch, or `unknown`.
 - `origin` is the first that applies: `unknown` when `introduced` is; `fix` when the run that introduced it had received findings, which a problem from `before` never has; `missed` when the node that found it had already run on a commit that has the problem, for the same task or for the one that introduced it, and for `all`, for any task; and `new` in any other case.
-- `sent_to` is `test` or `build`. `attempts` counts the runs that received the finding there and finished. `again` has the runs that found it again after it was closed.
+- `sent_to` is `test` or `build`. `attempts` counts the runs that received the finding there and finished. `again` has the runs that found it again after it was closed, and `closings` every run that closed it.
 - `status` is empty while the problem is open, `fixed`, or `withdrawn`. `status_run` is the run that closed it, never one of `test` or `build`, and never one that found it. Only `verify` and `review` can withdraw a finding.
 
 **`questions`** has what only the user can decide: `number`, `task`, `kind` (`decision` from a report, `stopped` by a condition, or `lost` when a node gave no report three times), `reason`, `evidence`, `recommendation`, `at`, and the user's `answer`, which is `null` while the task waits.

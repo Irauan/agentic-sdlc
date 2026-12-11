@@ -26,7 +26,7 @@ failing 1 review 1 '[]' "$built"                                     # run 3
 gives "a new finding gets number 1" 1 add requirement-1
 check "has every part, and the run that introduced it" record_has '.findings[0] == {number: 1, problem: "It is wrong.", evidence: "seen", breaks: "requirement-1",
   place: "greet.sh:1", harm: "No greeting.", found: {task: 1, round: 1, run: 3}, since: "'"$built"'", introduced: {task: 1, round: 1, run: 2}, origin: "new",
-  sent_to: "build", attempts: 0, again: [], status: "", status_run: null, status_evidence: null}'
+  sent_to: "build", attempts: 0, again: [], closings: [], status: "", status_run: null, status_evidence: null}'
 check "the fail has the number of its finding" record_has '[.runs[-1].checklist[] | select(.result == "fail") | .finding] == [1]'
 refuses "the same fail twice" 'already finding 1' add requirement-1
 refuses "an item that did not fail" 'has no fail in "conventions"' add conventions
@@ -59,7 +59,7 @@ check "one older than the branch, found late" record_has '.findings[4] | .origin
 
 failing 1 review 5 '[3, 4, 5]' "$built"                              # run 11
 gives "one that comes back keeps its number" 1 add requirement-1 1
-check "is open again, and says in which run" record_has '(.findings | length) == 5 and (.findings[0] | .again == [11] and .status == "" and .status_run == null and .attempts == 1)'
+check "is open again, and says in which run" record_has '(.findings | length) == 5 and (.findings[0] | .again == [11] and .closings == [5] and .status == "" and .status_run == null and .attempts == 1)'
 failing 1 review 6 '[1, 3, 4, 5]' "$built" requirement-1 '(.checklist[] | select(.result == "fail")).known = 1'   # run 12
 gives "one that the agent knows needs no number" 1 add requirement-1
 check "still open, not counted as coming back" record_has '.findings[0].again == [11]'
