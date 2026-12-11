@@ -17,7 +17,7 @@ goes_on() { # goes_on <name> <text of the reason> [agents]
 state() { change_record --arg t "$1" --argjson change "$2" '.work[$t] += $change'; } # state <task> <fields as JSON>
 
 ends "no run, such as before the approval"
-start_sample >/dev/null; git branch feat/7-greeting; git switch -qc feat/7-greeting-task-1
+start_sample >/dev/null; change_record --arg here "$PWD" '.work[].worktree = $here'; git branch feat/7-greeting; git switch -qc feat/7-greeting-task-1
 goes_on "tasks that can start" "<task>: 1"
 ends "another session" session-2
 [[ -z $(jq -n '{session_id: "session-1", cwd: "/"}' | CLAUDE_PROJECT_DIR=/ bash "$scripts/build-gate.sh" 2>&1) ]] && ok "outside a repository" || bad "outside a repository"

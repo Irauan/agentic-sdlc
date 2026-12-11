@@ -20,7 +20,7 @@ say() { todo+=${todo:+$'\n'}$1; }
 while IFS=$'\t' read -r kind task node; do
   ! tests_running "$issue" "$task" || continue
   case $kind in
-    lost) say "The agent of $node, for task $task, is not running and its report was not recorded. If it answered, record the report with: bash \"$scripts/report.sh\" $issue $task $node <report file>. If not: bash \"$scripts/next.sh\" $issue $task lost $node" ;;
+    lost) say "The agent of $node, for task $task, is not running and its report was not recorded. If it answered, record the report with: bash \"$scripts/receive.sh\" $issue $task $node. If not: bash \"$scripts/next.sh\" $issue $task lost $node" ;;
     check)
       verdict=$(bash "$scripts/verdict.sh" "$issue" "$task") || true
       say "Task $task was checked, and the verdict is $verdict"$'\n'"Go on with: bash \"$scripts/next.sh\" $issue $task" ;;
@@ -42,7 +42,7 @@ done < <(jq -r --argjson input "$(jq '{agents: (if has("background_tasks") then 
     else empty end
   | @tsv' <<<"$record" | tr -d '\r')
 ready=$(bash "$scripts/slots.sh" "$issue" | paste -sd ' ')
-[[ -z $ready ]] || say "These tasks can start now, each in the worktree that bash \"$scripts/worktree.sh\" $issue <task> prints, with bash \"$scripts/next.sh\" $issue <task>: $ready"
+[[ -z $ready ]] || say "These tasks can start now, each with: bash \"$scripts/next.sh\" $issue <task>: $ready"
 
 # The same reason again and again means that the session cannot do what it is told, so the user has to see it.
 last=$(record_dir "$issue")/gate.txt

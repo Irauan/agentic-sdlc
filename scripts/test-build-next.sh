@@ -4,6 +4,8 @@ source "$(dirname "$0")/test-build-start.sh"
 sample_repo
 echo 'for t in test-*.sh; do [[ $t == test-all.sh ]] || bash "$t" || { echo "FAIL $t"; exit 1; }; done' > test-all.sh; git add .; git commit -qm "test: a suite"
 start_sample >/dev/null
+# The tests of this file work in the main checkout instead of in worktrees.
+change_record --arg here "$PWD" '.work[].worktree = $here'
 folder=.worktrees/build-7
 next() { bash "$scripts/build/next.sh" 7 "$@" 2>&1; }
 says() { # says <name> <jq condition on the answer> <arguments of next.sh...>
@@ -21,7 +23,7 @@ lock() { # lock <task> <command> <file> [jq change]
 again='. + {reason: "It proves a finding.", supported_by: "requirement-2"}'
 tests() { bash "$scripts/build/run-tests.sh" 7 "$1"; }
 finds() { # finds <task> <node> <item> <build or test>: the node fails in the item, and the finding is recorded
-  report "$1" "$2" '.result = "fail" | (.checklist[] | select(.item == "'"$3"'")) += '"$fail_item"' + {send_to: "'"$4"'", since: .commit}' >/dev/null || bad "$2 finds $3"
+  report "$1" "$2" '.result = "fail" | (.checklist[] | select(.item == "'"$3"'")) += '"$fail_item"' + {send_to: "'"$4"'", breaks: "'"$3"'", since: .commit}' >/dev/null || bad "$2 finds $3"
   jq -n --argjson run "$(read_record 7 | jq '.runs[-1].number')" --arg item "$3" '{run: $run, item: $item}' > "$tmp/finding.json"
   bash "$scripts/build/findings.sh" add 7 "$tmp/finding.json" >/dev/null
 }
@@ -48,7 +50,7 @@ says "and twice" "$(nodes '["build"]' 1)" 1 lost build
 says "the third time, it asks" '.do == "ask" and .question == 1 and (.reason | test("three times"))' 1 lost build
 says "it keeps asking" '.do == "ask" and .question == 1' 1
 bash "$scripts/build/answer.sh" 7 1 "Try again." || bad "records the answer"
-says "goes on after the answer, which the agent receives" "$(nodes '["build"]' 1)"' and .nodes[0].answers[0].answer == "Try again."' 1
+says "goes on after the answer, which the agent receives" "$(nodes '["build"]' 1)"' and (.nodes[0].prompt | test("1-1-build.md"))' 1
 commit_file greet.sh "echo Hi"; report 1 build >/dev/null
 says "then the tests" '.do == "run-tests" and .round == 1' 1
 echo $$ > $folder/tests-1.pid
@@ -57,13 +59,13 @@ out=$(tests 1 2>&1) && bad "does not run them twice" || { [[ $out == *"already r
 echo 999999 > $folder/tests-1.pid
 says "and runs them again after a run that was killed" '.do == "run-tests"' 1
 tests 1 >/dev/null
-says "tests that fail go back to build, with the finding" "$(nodes '["build"]' 2)"' and [.nodes[0].findings[].number] == [1]' 1
+says "tests that fail go back to build, with the finding" "$(nodes '["build"]' 2)"' and .nodes[0].findings == [1]' 1
 commit_file greet.sh "echo Hello"; report 1 build >/dev/null; next 1 >/dev/null; tests 1
 says "a task without verification has only a review" "$(nodes '["review"]' 2)" 1
 report 1 review '.result = "decision" | .checklist = [] | .question = {reason: "Which word?", evidence: "x", recommendation: "Hello"}' >/dev/null
 says "asks what a report says that the user decides" '.do == "ask" and .question == 2 and .reason == "Which word?"' 1
 bash "$scripts/build/answer.sh" 7 2 "Hello."
-says "and runs the same node again" "$(nodes '["review"]' 2)"' and (.nodes[0].answers | length) == 2' 1
+says "and runs the same node again" "$(nodes '["review"]' 2)"' and .nodes[0].node == "review"' 1
 closes 1 review
 says "passes" '.do == "passed"' 1
 says "and stays so" '.do == "passed"' 1
@@ -88,14 +90,14 @@ says "verification and review together" "$(nodes '["verify","review"]' 1)" 2
 finds 2 verify scenario-2.1 build
 says "a verification that fails waits for the review" '.do == "wait"' 2
 finds 2 review conventions build
-says "a problem that only verification showed goes to test first" "$(nodes '["test"]' 2)"' and [.nodes[0].findings[].number] == [2]' 2
+says "a problem that only verification showed goes to test first" "$(nodes '["test"]' 2)"' and [.nodes[0].findings[]] == [2]' 2
 commit_file test-empty.sh true "test: empty name"; report 2 test '.lock = {}' >/dev/null; lock 2 "bash test-name.sh && bash test-empty.sh" test-empty.sh "$again"
-says "and then both go to build" "$(nodes '["build"]' 2)"' and [.nodes[0].findings[].number] == [2, 3]' 2
+says "and then both go to build" "$(nodes '["build"]' 2)"' and [.nodes[0].findings[]] == [2, 3]' 2
 commit_file greet.sh 'echo "Hello${1:+ $1}"'; report 2 build >/dev/null; next 2 >/dev/null; tests 2
-says "each checks what it found" "$(nodes '["verify","review"]' 2)"' and [.nodes[] | [.findings[].number]] == [[2], [3]]' 2
+says "each checks what it found" "$(nodes '["verify","review"]' 2)"' and [.nodes[] | [.findings[]]] == [[2], [3]]' 2
 closes 2 verify; finds 2 review tests-prove test
 change_record '.findings |= map(if .number == 3 then .status = "fixed" | .status_run = .found.run | .status_evidence = "gone" else . end) | .runs[-1].closed = []'
-says "a problem of the tests goes only to test" "$(nodes '["test"]' 3)"' and [.nodes[0].findings[].number] == [4]' 2
+says "a problem of the tests goes only to test" "$(nodes '["test"]' 3)"' and [.nodes[0].findings[]] == [4]' 2
 commit_file test-empty.sh "true again" "test: prove it"; report 2 test '.lock = {}' >/dev/null; lock 2 "bash test-name.sh && bash test-empty.sh" test-empty.sh "$again"
 says "with nothing to build, the tests run" '.do == "run-tests" and .round == 3' 2
 tests 2

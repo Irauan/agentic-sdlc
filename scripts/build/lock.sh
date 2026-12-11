@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Lock the tests that a commit has: lock.sh <issue> <task or all> <lock file>. docs/build.md describes the lock file.
+# Lock the tests that a commit has: lock.sh <issue> <task or all> <lock file> [check]. docs/build.md describes the lock file.
+# With "check", it only says whether the tests can be locked.
 # Exits 1 and changes nothing when something is missing, such as the reason to lock a task again.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/record.sh"
-[[ $# == 3 ]] || stop "Usage: lock.sh <issue> <task or all> <lock file>"
+[[ $# == 3 || ( $# == 4 && $4 == check ) ]] || stop "Usage: lock.sh <issue> <task or all> <lock file> [check]"
 issue=$1 task=$2
-hold_record "$issue"
+[[ -n ${4:-} ]] || hold_record "$issue"
 record=$(read_record "$issue")
 head=$(task_head "$record" "$task")
 lock=$(jq -ce 'if type == "object" and (.files | type == "array" and all(type == "string" and . != "")) then . else empty end' "$3" 2>/dev/null) \
@@ -47,4 +48,4 @@ result=$(printf '%s\n' "$record" "$lock" "$files" | jq -s --arg task "$task" --a
     else $run | .locks += [{task: ($task | tonumber? // $task), commit: $lock.commit, command: $lock.command, files: $files, checks: $checks, checks_hash: $checks_hash,
         reason: $lock.reason, supported_by: $lock.supported_by, corrections: ($lock.corrections // [])}] end')
 if jq -e 'has("problems")' >/dev/null <<<"$result"; then jq -r '.problems[]' <<<"$result" | tr -d '\r' >&2; exit 1; fi
-save_record "$issue" "$result"
+[[ -n ${4:-} ]] || save_record "$issue" "$result"

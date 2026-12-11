@@ -14,6 +14,9 @@ check() { # check <name> <command...>
 finish() { if [[ $fails == 0 ]]; then echo "All passed."; else echo "$fails failed."; exit 1; fi; }
 record_has() { read_record 7 | jq -e "$1"; } # record_has <jq condition about the record of issue 7>
 
+# No test uses GitHub. The ones that need an answer from it bring their own gh.
+gh() { :; }; export -f gh
+
 sample_repo() { # Moves into a new repository with one commit, and sets $sample to the folder with the issue's documents.
   tmp=$(mktemp -d); trap 'cd /; rm -rf "$tmp"' EXIT
   sample=$tmp/issue
@@ -116,6 +119,9 @@ refuses "too many slots" 'from 1 to 3' start_sample 4
 refuses "an issue that is not a number" 'not the number' bash "$start" ../7 "$sample/spec.md" "$sample/design.md" feat/7-greeting
 refuses "no session" 'CLAUDE_CODE_SESSION_ID' env -u CLAUDE_CODE_SESSION_ID bash "$start" 7 "$sample/spec.md" "$sample/design.md" feat/7-greeting
 
+git config commit.gpgsign true; git config gpg.format openpgp; git config gpg.program false
+refuses "commits that cannot be signed" 'could not sign' start_sample
+git config commit.gpgsign false
 check "starts a run" start_sample
 check "ties the run to the session, branch and commit" record_has '.issue == 7 and .session == "session-1" and .branch == "feat/7-greeting"
   and .base == "'"$(git rev-parse HEAD)"'" and .slots == 3 and .ended == null and .commands.tests == "bash test-all.sh"'

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Record what a node answered: report.sh <issue> <task or all> <node> <report file>. docs/build.md describes the report.
-# Prints the number of the run, or each problem of the report and exits 1 without changing the record.
+# Record what a node answered: report.sh <issue> <task or all> <node> <report file> [check].
+# docs/build.md describes the report. Prints the number of the run, or each problem of the report and exits 1 without changing the record.
+# With "check", it records nothing, and also looks at what the agent left in the worktree and at its lock. An agent checks its own
+# report with it, and receive.sh does it again.
 set -euo pipefail
 here=$(dirname "${BASH_SOURCE[0]}")
 source "$here/record.sh"
-[[ $# == 4 ]] || stop "Usage: report.sh <issue> <task or all> <node> <report file>"
+[[ $# == 4 || ( $# == 5 && $5 == check ) ]] || stop "Usage: report.sh <issue> <task or all> <node> <report file> [check]"
 issue=$1 task=$2 node=$3
 hold_record "$issue"
 record=$(read_record "$issue")
@@ -17,7 +19,27 @@ unknown=$(jq -r '[.commit, (.checklist?, .failures? | arrays | .[] | .since?)] |
   [[ $c =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$c^{commit}" 2>/dev/null || echo "$c"
 done | jq -Rn '[inputs | sub("\r$"; "")]')
 
-result=$(printf '%s\n' "$record" "$items" "$report" "$unknown" | jq -s --arg task "$task" --arg node "$node" --arg head "$head" --arg now "$(date -u +%FT%TZ)" '
+# What the work left in the worktree, and what is wrong with the lock. A copy of verification is not looked at, since it is thrown away.
+left=
+checking=$([[ -z ${5:-} || $(jq -r .result <<<"$report" | tr -d '\r') == decision ]] || echo yes)
+worktree=$(jq -r --arg task "$task" '.work[$task].worktree // empty' <<<"$record" | tr -d '\r')
+if [[ -n $checking && $node =~ ^(test|build|review)$ && -n $worktree ]]; then
+  left=$(git -C "$worktree" status --porcelain | sed 's/^/The worktree has a change that is not committed: /')
+fi
+if [[ -n $checking && $node == test ]]; then
+  lock=$(mktemp); jq '.lock' <<<"$report" > "$lock"
+  if [[ $(jq '.lock != null' <<<"$report" | tr -d '\r') == true ]]; then
+    problems=$(bash "$here/lock.sh" "$issue" "$task" "$lock" check 2>&1) || left+=$'\n'$(sed 's/^/The lock: /' <<<"$problems")
+  fi
+  # A locked test that changed has to be in the new lock.
+  changed=$(bash "$here/check-lock.sh" "$issue" "$task" 2>&1) || while IFS= read -r line; do
+    [[ $line == *": the locked test "* ]] && jq -e --arg path "${line%: the locked test *}" 'type == "object" and (.files | index([$path]) != null)' "$lock" >/dev/null || left+=$'\n'"$line The lock of the report does not have it."
+  done <<<"$changed"
+  rm -f "$lock"
+fi
+left=$(jq -Rn '[inputs | sub("\r$"; "") | select(. != "")]' <<<"$left")
+
+result=$(printf '%s\n' "$record" "$items" "$report" "$unknown" "$left" | jq -s --arg task "$task" --arg node "$node" --arg head "$head" --arg now "$(date -u +%FT%TZ)" '
   .[0] as $run | (.[1] | map(.item)) as $expected | .[2] as $report | .[3] as $unknown
   | $run.work[$task] as $work
   | ([$work.active[] | select(.node == $node)] | first) as $active
@@ -35,6 +57,7 @@ result=$(printf '%s\n' "$record" "$items" "$report" "$unknown" | jq -s --arg tas
       (select(.send_to | IN("test", "build") | not) | "\($what) is not sent to test or build."),
       (select(.known != null) | .known as $n | select($start.received | index([$n]) == null) | "\($what) names finding \($n), which the node did not receive.");
   [
+    .[4][],
     (if $node != "run-tests" and $active == null then "The node \($node) of task \($task) is not running." else empty end),
     (select(($report.task | tostring) != $task or $report.node != $node or $report.round != $start.round)
       | "The report is of \($report.node) of task \($report.task), round \($report.round), not of \($node) of task \($task), round \($start.round)."),
@@ -88,5 +111,6 @@ result=$(printf '%s\n' "$record" "$items" "$report" "$unknown" | jq -s --arg tas
     | {number: $number, record: .} end')
 
 if jq -e 'has("problems")' >/dev/null <<<"$result"; then jq -r '.problems[] | "- \(.)"' <<<"$result" | tr -d '\r' >&2; exit 1; fi
+if [[ -n ${5:-} ]]; then echo "The report is complete."; exit 0; fi
 save_record "$issue" "$(jq .record <<<"$result")"
 jq .number <<<"$result" | tr -d '\r'

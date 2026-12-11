@@ -9,10 +9,15 @@ The build loop keeps everything it knows about a run in one folder of the main c
 | `build.md` | The [record](#buildmd) for people | `render.sh` |
 | `spec.md`, `design.md` | Copies of the issue's documents, taken when the run started | `start.sh` |
 | `briefs/<task>.md` | What the agents of a task receive | `brief.sh` |
+| `nodes/<task>-<round>-<node>.md` | What the agent of a node receives: its brief, its worktree, its checklist, the open findings, what the user answered, and why it starts | `prompt.sh` |
+| `nodes/<task>-<round>-<node>.json` | The [report](#report-of-a-node) of that agent | `prompt.sh` writes it with the items to answer, and the agent fills it in |
 | `changing/` | Exists only while a script changes the data, so that two never do it at once | `record.sh` |
 | `tests-<task>.pid` | Exists only while the tests of a task run, with the process that runs them | `run-tests.sh` |
+| `state.txt` | The labels that the issue got last, so that GitHub is used only to change them | `state.sh` |
 | `gate.txt` | What the `Stop` hook last told the session, and how many times in a row. After five, the turn ends and the user sees it | `scripts/build-gate.sh` |
 | `feature/`, `task-<number>/` | The worktrees of the feature branch and of each task | `worktree.sh` |
+| `verify-<task>-<number>/` | The clean copy that a verification uses | `prompt.sh` |
+| `tools/` | What the agents install to do their work, such as Playwright | The agents |
 | `evidence/` | Screenshots and long outputs that a report names | The agents, and `run-tests.sh` |
 
 ## Words
@@ -190,7 +195,7 @@ The example shows a task that went back to build after its first review, with `t
 The run:
 
 - `session` is the Claude Code session that the run belongs to. The hooks do nothing in any other.
-- `ended` is `null` while the run goes on. `end.sh` ends it. Then it has `at`, `how` (`pull request`, `returned`, or `stopped`), and `finished`, which is true only when the whole issue passed.
+- `ended` is `null` while the run goes on. `end.sh` ends it. Then it has `at`, `how` (`pull request`, `returned`, or `stopped`), `finished`, which is true only when the whole issue passed, and, for a returned issue, the label that it goes `to`.
 - `base` is the commit where the feature branch started.
 - `commands` has the **Commands** of `design.md`: `tests` and `architecture` are run as they are, and `start` is text for the agents. Each is `null` when the design says `none`.
 - `tasks_md_hash` is the hash of `tasks.md` as the script last wrote it, so a change made by hand is noticed.
@@ -219,7 +224,7 @@ The run:
 
 ## Report of a node
 
-An agent ends with one JSON object, which `report.sh` turns into an entry of `runs`. `run-tests.sh` writes one too, with its `failures` and its `started_at`.
+An agent ends with one JSON object, in its file in `nodes/`. `receive.sh` takes it in: `report.sh` turns it into an entry of `runs`, and the lock, the closed findings, and the fails are recorded from it. `report.sh` refuses one from an agent that left a change in its worktree without a commit. `run-tests.sh` writes one too, with its `failures` and its `started_at`.
 
 ```json
 {
@@ -254,7 +259,7 @@ An agent ends with one JSON object, which `report.sh` turns into an entry of `ru
 }
 ```
 
-- `tokens` is the only field that the agent does not know. The session writes it before it records the report, when Claude Code says how many the agent used.
+- `tokens` is the only field that the agent does not know. `receive.sh` writes it before it records the report, when Claude Code says how many the agent used.
 - `result` is `done` or `decision` for `test` and `build`, and `pass`, `fail`, or `decision` for the others. `pass` and `done` have no fail in the checklist. `commit` is the last one of the branch: the one that the node made, or the one that it checked.
 - `checklist` answers each item once, in any order, and no other. With a `decision`, items can be missing, since the work stopped. `result` is `pass`, `fail`, or `not applicable`, always with `evidence`. A `fail` also says the `problem` in one sentence, what it `breaks`, as an item or as a rule in words, the `place`, the `harm`, the commit `since` when the problem exists or `null`, the node to `send_to`, and the number of the finding when it is `known`, which means that the agent received it.
 - `closed` is only for `verify` and `review`: the `finding`, its `status`, and its `evidence`, for each finding received that is no longer a problem. Each finding received is either closed or the `known` one of a fail.
@@ -264,7 +269,7 @@ An agent ends with one JSON object, which `report.sh` turns into an entry of `ru
 
 ## Lock file
 
-The session passes the `lock` of a test report to `lock.sh`, which adds the hashes and records it. Its `commit` is the one of the report. The manual checks are the lines that start with `Check:` in the message of the commit.
+`receive.sh` passes the `lock` of a test report to `lock.sh`, which adds the hashes and records it. Its `commit` is the one of the report. The manual checks are the lines that start with `Check:` in the message of the commit.
 
 ```json
 {
@@ -286,7 +291,7 @@ In the first lock of a task that names no file locked before, `reason` and `supp
 
 ## Finding file
 
-`findings.sh add` reads it and takes the rest from the fail in that run. With a `number`, or when the report says that the problem is `known`, the fail is a problem that is still there, that came back, or that another node also found in this round.
+`findings.sh add` reads it and takes the rest from the fail in that run. `receive.sh` calls it through `record-fail.sh`, which also records with the same number the other fails of the run that are the same problem. With a `number`, or when the report says that the problem is `known`, the fail is a problem that is still there, that came back, or that another node also found in this round.
 
 ```json
 { "run": 4, "item": "requirement-1", "number": null }
@@ -305,17 +310,8 @@ For a failure of `run-tests`, `item` is its position, as in `failure-1`.
     {
       "node": "build",
       "agent": "Issue 41, task 1, build, round 2",
-      "findings": [
-        {
-          "number": 1,
-          "problem": "A space after the comma stays in the label.",
-          "evidence": "`labels \"a, b\"` prints `[ b]`.",
-          "breaks": "requirement-1",
-          "place": "src/labels.js:12",
-          "harm": "The label is not found, so the issue is skipped."
-        }
-      ],
-      "answers": []
+      "findings": [1],
+      "prompt": "Read I:/repo/.worktrees/build-41/nodes/1-2-build.md and do what it says."
     }
   ],
   "reason": null,
@@ -325,13 +321,13 @@ For a failure of `run-tests`, `item` is its position, as in `failure-1`.
 
 `do` says what the session does:
 
-- `start`: start each of the `nodes`, with its `agent`, exactly as it is, as the description. The agent receives its `findings`, which are empty for a new task, and its `answers`, with each `question` of this task that the user answered. A `reason` is for the agent too, such as a conflict to solve.
+- `start`: start each of the `nodes`, with its `agent`, exactly as it is, as the description. It receives only the `prompt`, which names the file that `prompt.sh` wrote for it.
 - `run-tests`: call `run-tests.sh`, in the background when the suite takes long.
 - `wait`: an agent is still running, or the tests are.
 - `ask`: show the user the `question`, by its number in the record, with its `reason`. `answer.sh` records the answer.
 - `passed`: the task can join, or the pull request can open.
 
-A round goes to `test` first for a finding sent there, and for one that only `verify` found, since no test covers it yet. `verify` and `review` each receive the open findings that they found, and `review` the rest.
+A round goes to `test` first for a finding sent there, and for wrong behavior, which is what `verify` finds and what `review` says that breaks a requirement or a scenario, since no test covers it yet. `verify` and `review` each receive the open findings that they found, and `review` the rest.
 
 ## tasks.md
 

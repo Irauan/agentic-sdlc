@@ -21,8 +21,14 @@ answer() { # answer <do> [jq arguments with more fields]
   if [[ $# -gt 1 ]]; then said=$(jq "${@:2}" <<<"$said"); fi
   save_record "$issue" "$record"
   release_record "$issue"
+  local node
+  for node in $(jq -r '.nodes[].node' <<<"$said" | tr -d '\r'); do
+    said=$(jq --arg node "$node" --arg path "$(bash "$here/prompt.sh" "$issue" "$task" "$node")" '(.nodes[] | select(.node == $node)).prompt = "Read \($path) and do what it says."' <<<"$said")
+  done
   bash "$here/tasks.sh" "$issue" >&2
   bash "$here/render.sh" "$issue"
+  # The labels never stop the loop. They are tried again at the next step, and before the pull request opens.
+  bash "$here/state.sh" "$issue" >&2 || true
   printf '%s\n' "$said" | tr -d '\r'
   exit 0
 }
@@ -39,9 +45,7 @@ start() { # start <reason or empty> <node and its findings, as [{node, findings}
   answer_start "$1" "$(jq -c 'map(.node)' <<<"$2")"
 }
 answer_start() { # answer_start <reason or empty> <names of the nodes>
-  local nodes; nodes=$(jq --arg task "$task" --argjson names "$2" '. as $run | [.work[$task].active[] | select(.node | IN($names[]))
-    | {node, agent, findings: [.findings[] as $n | $run.findings[] | select(.number == $n) | {number, problem, evidence, breaks, place, harm}],
-       answers: [$run.questions[] | select((.task | tostring) == $task and .answer != null) | {question: .reason, answer}]}]' <<<"$record")
+  local nodes; nodes=$(jq --arg task "$task" --argjson names "$2" '[.work[$task].active[] | select(.node | IN($names[])) | {node, agent, findings}]' <<<"$record")
   answer start --argjson nodes "$nodes" --arg reason "$1" '.nodes = $nodes | .reason = (if $reason == "" then null else $reason end)'
 }
 
@@ -51,6 +55,10 @@ whole=$(get '$task == "all" and (.tasks | length) > 1')
 if [[ $whole == true ]]; then
   waiting=$(get '[.work | to_entries[] | select(.key != "all" and .value.state != "joined") | .key] | join(", ")')
   [[ -z $waiting ]] || stop "These tasks have not joined the feature branch: $waiting."
+fi
+if [[ $(get '$work.worktree') == null ]]; then
+  release_record "$issue"; bash "$here/worktree.sh" "$issue" "$task" >/dev/null; hold_record "$issue"
+  record=$(read_record "$issue")
 fi
 head=$(task_head "$record" "$task")
 
@@ -86,8 +94,8 @@ runs='[.runs[] | select((.task | tostring) == $task and .round == $work.round an
     def checked($node): [$runs[] | select(.node == $node and .number > $changed and .commit == "'"$head"'")] | last;'
 open='[.findings[] | select(.status == "" and (.found.task | tostring) == $task)] as $open
   | def found_by: .found.run as $by | first($all.runs[] | select(.number == $by) | .node);
-    # A test goes first for a problem of the tests, and for one that only the use of the product showed, since no test covers it.
-    def for_test: [$open[] | .number as $n | select(.sent_to == "test" or (found_by == "verify" and (any($all.runs[]; .node == "test" and any(.received[]; . == $n)) | not))) | .number];
+    # A test goes first for a problem of the tests, and for wrong behavior that verification or review found, since no test covers it.
+    def for_test: [$open[] | .number as $n | select(.sent_to == "test" or ((found_by == "verify" or (found_by == "review" and (.breaks | test("^(requirement|scenario)-")))) and (any($all.runs[]; .node == "test" and any(.received[]; . == $n)) | not))) | .number];
     def for_build: [$open[] | select(.sent_to == "build") | .number];'
 open=". as \$all | $open"
 
@@ -115,7 +123,9 @@ while true; do
         ask stopped "Ten rounds ended and the task still conflicts with the feature branch." "The branch of the task is at $head." \
           "Look at what the two change. Let the loop go on, return the issue if its tasks should not touch the same files, or end the run."
       fi
-      conflict="The feature branch has changes that conflict with this task. Merge it into the branch of the task and solve the conflict, keeping what both do."
+      into=$(get .branch)
+      if [[ $task == all ]]; then into=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo the default one); fi
+      conflict="The branch $into has changes that conflict with this work. Merge it into the branch of the worktree and solve the conflict, keeping what both do."
       next_round build ;;
     test)
       [[ $(get "$runs did(\"test\") != null") == true ]] || start "" "$(get "$open [{node: \"test\", findings: for_test}] | tojson")"

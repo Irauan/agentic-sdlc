@@ -19,12 +19,20 @@ if [[ -f $dir/build.json ]]; then
 fi
 plan=$(bash "$here/../design-tasks.sh" "$spec" "$design") || stop "$plan"
 
+# A repository that was cloned empty does not know its default branch.
+git rev-parse -q --verify origin/HEAD >/dev/null || git remote set-head origin --auto >/dev/null 2>&1 || true
 main=$(git rev-parse -q --verify origin/HEAD || git rev-parse HEAD)
 # A returned issue keeps its branch, so the new run starts where that branch left the default one.
 base=$main
 for ref in "refs/heads/$branch" "refs/remotes/origin/$branch"; do
   if git rev-parse -q --verify "$ref" >/dev/null; then base=$(git merge-base "$main" "$ref"); break; fi
 done
+
+# Agents commit with no one at the keyboard. Signing that needs the user, such as a locked 1Password, would leave each one waiting.
+if [[ $(git config --type=bool commit.gpgsign) == true ]]; then
+  git commit-tree -S 'HEAD^{tree}' -m "chore: check that commits can be signed" </dev/null >/dev/null 2>&1 \
+    || stop "Git signs the commits of this repository, and it could not sign one now. Unlock what keeps the key, such as 1Password, and start again."
+fi
 
 data=$(jq --argjson issue "$issue" --arg session "$CLAUDE_CODE_SESSION_ID" --arg now "$(date -u +%FT%TZ)" \
   --argjson slots "$slots" --arg branch "$branch" --arg base "$base" '

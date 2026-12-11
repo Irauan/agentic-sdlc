@@ -42,6 +42,10 @@ hold_record() { # hold_record <issue>
 }
 release_record() { rm -rf "$(record_dir "$1")/changing"; trap - EXIT; } # release_record <issue>: before calling a script that holds it
 
+# For jq, given a run: its fails without a finding that are the same problem as the one in an item.
+same_fails='def same_fails($item): [.checklist[] | select(.result == "fail" and .finding == null)] as $fails | first($fails[] | select(.item == $item)) as $fail
+  | [$fails[] | select(.item == $item or (.place == $fail.place and (.breaks == $fail.breaks or .problem == $fail.problem)))];'
+
 # What the reports of a task say and the session did not record yet, one per line. With no task, of all of them.
 unrecorded() { # unrecorded <json> [task or all]
   jq -r --arg task "${2:-}" '. as $run | .runs[]? | select($task == "" or (.task | tostring) == $task) | . as $r
