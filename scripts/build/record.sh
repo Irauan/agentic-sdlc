@@ -22,3 +22,13 @@ save_record() { # save_record <issue> <json>
     || { rm -f "$dir/build.json.new"; echo "The record of issue $1 was not saved: the data is not a run." >&2; return 1; }
   mv -f "$dir/build.json.new" "$dir/build.json"
 }
+
+stop() { echo "$1" >&2; exit 1; }
+
+# The commit at the end of a task's branch, read from any worktree.
+task_head() { # task_head <json> <task or all>
+  local branch
+  branch=$(jq -r --arg task "$2" '.work[$task].branch // empty' <<<"$1" | tr -d '\r')
+  [[ -n $branch ]] || { echo "The run has no task \"$2\"." >&2; return 1; }
+  git rev-parse -q --verify "refs/heads/$branch" || { echo "The branch $branch does not exist." >&2; return 1; }
+}

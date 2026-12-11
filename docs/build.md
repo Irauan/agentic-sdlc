@@ -24,7 +24,7 @@ The build loop keeps everything it knows about a run in one folder of the main c
 |---|---|---|
 | `requirement-8`, `scenario-8.1` | A requirement or a scenario that the task completes. For `all`, every one | test, verify, review |
 | `check-1` | A check of the task without a citation, by its position among them | test, review |
-| `manual-1` | A locked manual check, by its position in the newest lock of the task | verify |
+| `manual-2.1` | A locked manual check, by its task and its position in the task's newest lock. For `all`, every one | verify |
 | `contribution-7` | A requirement or a scenario that the task contributes to is not contradicted | review |
 | `file-<path>` | A changed file | review |
 | `principle-P2` | A principle marked for review | review |
@@ -33,6 +33,8 @@ The build loop keeps everything it knows about a run in one folder of the main c
 | `task-3` | The task was delivered, or its departure is recorded. Only for `all` | review |
 | `done-4` | An item of the definition of done, by its number. Only for `all` | run-tests, verify, review |
 | `locked-tests` | The locked tests of the task pass | build, run-tests |
+
+In an issue with several tasks, `all` starts after each task answered its own items, so there `test` has no items, and `review` has no `check-` ones.
 
 The items of the definition of done are answered by the node that has the evidence: 1 and 4 by `run-tests`, 2 and 3 by `verify`, and 5, 6, and 8 by `review`. Item 7, that every finding is closed, is not in any checklist: `verdict.sh` reads it from the record.
 
@@ -118,7 +120,7 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
       "checklist": [
         { "item": "requirement-1", "result": "pass", "evidence": "tests/labels.test.js:4" }
       ],
-      "departures": [], "extra_files": [], "missing": [], "failures": []
+      "departures": [], "extra_files": [], "missing": [], "closed": [], "failures": []
     },
     {
       "number": 2, "task": 1, "round": 1, "node": "build", "result": "done",
@@ -128,7 +130,7 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
       "checklist": [
         { "item": "locked-tests", "result": "pass", "evidence": "npm test -- labels: 3 passed" }
       ],
-      "departures": [], "extra_files": [], "missing": [], "failures": []
+      "departures": [], "extra_files": [], "missing": [], "closed": [], "failures": []
     },
     {
       "number": 3, "task": 1, "round": 1, "node": "run-tests", "result": "pass",
@@ -138,7 +140,7 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
       "checklist": [
         { "item": "locked-tests", "result": "pass", "evidence": "npm test -- labels: 3 passed" }
       ],
-      "departures": [], "extra_files": [], "missing": [], "failures": []
+      "departures": [], "extra_files": [], "missing": [], "closed": [], "failures": []
     },
     {
       "number": 4, "task": 1, "round": 1, "node": "review", "result": "fail",
@@ -147,9 +149,11 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
       "received": [],
       "checklist": [
         { "item": "file-src/labels.js", "result": "pass", "evidence": "src/labels.js:1-30 only reads labels." },
-        { "item": "requirement-1", "result": "fail", "evidence": "`labels \"a, b\"` prints `[ b]`.", "finding": 1 }
+        { "item": "requirement-1", "result": "fail", "problem": "A space after the comma stays in the label.",
+          "evidence": "`labels \"a, b\"` prints `[ b]`.", "breaks": "requirement-1", "place": "src/labels.js:12", "harm": "The label is not found, so the issue is skipped.",
+          "since": "3f1c9a52b7d8e6f4a1b2c3d4e5f60718293a4b5c", "send_to": "build", "finding": 1 }
       ],
-      "departures": [], "extra_files": [], "missing": [], "failures": []
+      "departures": [], "extra_files": [], "missing": [], "closed": [], "failures": []
     }
   ],
   "findings": [
@@ -197,7 +201,7 @@ The run:
 
 **`locks`** grows with each lock. The newest lock that has a file is the one that counts for it. A hash is SHA-256 of the text without carriage returns, and `checks_hash` is the one of the manual checks, one per line. `checks` has every manual check of the task that is still valid, and `command` runs every locked test of the task, so the newest lock is enough for both. `command` is `null` when there are only manual checks. A second lock of the same task needs `reason` and `supported_by`, the requirement that supports it, and lists in `corrections` each changed expectation.
 
-**`runs`** has one entry per finished run. `from` is the commit where it started and `commit` the one where it ended, so the commits between the two are its work; for a node that changes nothing, they are the same. `result` is `done` or `decision` for `test` and `build`, `pass` or `fail` for the others, and also `decision` for `verify` and `review`. `received` has the numbers of the findings that the node received. A fail in a checklist has only the number of its `finding`, which has the rest. `tokens` is `null` for a script, and when Claude Code did not report them. `failures` is only for `run-tests`, and has the `test`, its `evidence`, the `finding` it became, and `before`, which is true, with no finding, when it already failed at `base`.
+**`runs`** has one entry per finished run. `from` is the commit where it started and `commit` the one where it ended, so the commits between the two are its work; for a node that changes nothing, they are the same. `result` is `done` or `decision` for `test` and `build`, `pass` or `fail` for the others, and also `decision` for `verify` and `review`. `received` has the numbers of the findings that the node received. `tokens` is `null` for a script, and when Claude Code did not report them. `failures` is only for `run-tests`. Each has the fields of a fail in a checklist, the `test`, and `before`, which is true when it already failed at `base`. Such a failure gets no finding.
 
 **`findings`** has one entry per problem:
 
@@ -210,7 +214,7 @@ The run:
 
 ## Report of a node
 
-An agent ends with one JSON object, which `report.sh` turns into an entry of `runs`.
+An agent ends with one JSON object, which `report.sh` turns into an entry of `runs`. `run-tests.sh` writes one too, with its `failures` and its `started_at`.
 
 ```json
 {
@@ -225,6 +229,7 @@ An agent ends with one JSON object, which `report.sh` turns into an entry of `ru
     {
       "item": "requirement-1",
       "result": "fail",
+      "problem": "A space after the comma stays in the label.",
       "evidence": "`labels \"a, b\"` prints `[ b]`.",
       "breaks": "requirement-1",
       "place": "src/labels.js:12",
@@ -245,11 +250,12 @@ An agent ends with one JSON object, which `report.sh` turns into an entry of `ru
 ```
 
 - `tokens` is the only field that the agent does not know. The session writes it before it records the report, when Claude Code says how many the agent used.
-- `checklist` answers each item once, in any order, and no other. `result` is `pass`, `fail`, or `not applicable`, always with `evidence`. A `fail` also says what it `breaks`, as an item or as a rule in words, the `place`, the `harm`, the commit `since` when the problem exists or `null`, the node to `send_to`, and the number of the `finding` when it is one that the agent received.
+- `result` is `done` or `decision` for `test` and `build`, and `pass`, `fail`, or `decision` for the others. `pass` and `done` have no fail in the checklist. `commit` is the last one of the branch: the one that the node made, or the one that it checked.
+- `checklist` answers each item once, in any order, and no other. With a `decision`, items can be missing, since the work stopped. `result` is `pass`, `fail`, or `not applicable`, always with `evidence`. A `fail` also says the `problem` in one sentence, what it `breaks`, as an item or as a rule in words, the `place`, the `harm`, the commit `since` when the problem exists or `null`, the node to `send_to`, and the number of the `finding` when it is one that the agent received.
 - `closed` is only for `verify` and `review`: the `finding`, its `status`, and its `evidence`, for each finding received that is no longer a problem.
 - `departures` has `what` changed from the design and `why`. `extra_files` has the paths that the brief did not name. `missing` has `what` the brief did not say and `where` the agent found it.
 - `question` is `null` unless `result` is `decision`. Then it has the `reason`, the `evidence`, and the `recommendation`.
-- `lock` is only for `test`, and is the lock file below.
+- `lock` is only for `test`, and is the lock file below. The first `test` of a task always has one. Later, it is `null` when no locked test changed.
 
 ## Lock file
 
@@ -272,22 +278,13 @@ In the first lock of a task, `reason` and `supported_by` are `null` and `correct
 
 ## Finding file
 
-`findings.sh add` reads it and works out the rest. With a `number`, it is a known problem that is still there or came back.
+`findings.sh add` reads it and takes the rest from the fail in that run. With a `number`, the fail is a known problem that is still there, that came back, or that another node also found in this round.
 
 ```json
-{
-  "number": null,
-  "task": 1,
-  "run": 4,
-  "problem": "A space after the comma stays in the label.",
-  "evidence": "`labels \"a, b\"` prints `[ b]`.",
-  "breaks": "requirement-1",
-  "place": "src/labels.js:12",
-  "harm": "The label is not found, so the issue is skipped.",
-  "since": "3f1c9a52b7d8e6f4a1b2c3d4e5f60718293a4b5c",
-  "send_to": "build"
-}
+{ "run": 4, "item": "requirement-1", "number": null }
 ```
+
+For a failure of `run-tests`, `item` is its position, as in `failure-1`.
 
 ## Answer of next.sh
 

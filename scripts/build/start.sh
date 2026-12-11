@@ -4,7 +4,6 @@
 set -euo pipefail
 here=$(dirname "${BASH_SOURCE[0]}")
 source "$here/record.sh"
-stop() { echo "$1" >&2; exit 1; }
 [[ $# == 4 || $# == 5 ]] || stop "Usage: start.sh <issue> <spec file> <design file> <feature branch> [slots]"
 issue=$1 spec=$2 design=$3 branch=$4 slots=${5:-3}
 [[ $issue =~ ^[1-9][0-9]*$ ]] || stop "\"$issue\" is not the number of an issue."

@@ -75,6 +75,20 @@ The command greets who it is told to.
 S
 }
 start_sample() { bash "$scripts/build/start.sh" 7 "$sample/spec.md" "$sample/design.md" feat/7-greeting "$@"; }
+change_record() { save_record 7 "$(read_record 7 | jq "$@")"; } # change_record <jq arguments>
+commit_file() { echo "$2" > "$1"; git add "$1"; git commit -qm "${3:-feat: change $1}"; } # commit_file <file> <text> [message]
+begin() { # begin <task or all> <node> <round> [findings as JSON]: what next.sh does when it starts a node at the branch's last commit
+  change_record --arg t "$1" --arg n "$2" --argjson r "$3" --argjson f "${4:-[]}" --arg from "$(task_head "$(read_record 7)" "$1")" '
+    .work[$t] |= (.state = "running" | .round = $r | .active += [{node: $n, round: $r, agent: "Issue 7, task \($t), \($n), round \($r)", findings: $f, from: $from, started_at: "2026-12-10T22:00:00Z", lost: 0}])'
+}
+report() { # report <task or all> <node> [jq change]: records a report with every item passing, after the change
+  local round; round=$(read_record 7 | jq --arg t "$1" '.work[$t].round')
+  bash "$scripts/build/checklist.sh" 7 "$1" "$2" | jq --arg t "$1" --arg n "$2" --argjson r "$round" --arg c "$(task_head "$(read_record 7)" "$1")" '
+    {task: ($t | tonumber? // $t), round: $r, node: $n, result: (if $n | IN("test", "build") then "done" else "pass" end), commit: $c, tokens: 1000,
+     checklist: map({item, result: "pass", evidence: "seen"}), closed: [], departures: [], extra_files: [], missing: [], question: null, lock: null}
+    | '"${3:-.}" > "$tmp/report.json" && bash "$scripts/build/report.sh" 7 "$1" "$2" "$tmp/report.json"
+}
+fail_item='{result: "fail", problem: "It is wrong.", evidence: "seen", breaks: "requirement-1", place: "greet.sh:1", harm: "No greeting.", since: null, send_to: "build", finding: null}'
 
 [[ ${BASH_SOURCE[0]} == "$0" ]] || return 0
 
