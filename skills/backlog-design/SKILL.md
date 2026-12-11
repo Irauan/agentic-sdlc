@@ -5,7 +5,7 @@ description: Design one GitHub backlog issue in backlog:refined, named by the us
 
 # Backlog design
 
-Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, documents, labels, issue types, and writes, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Read [docs/design.md](../../docs/design.md) before drafting: the design follows its format and its Ready list.
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository, tools, documents, labels, issue types, and writes, and [docs/partnership.md](../../docs/partnership.md) for how you work with the user. Read [docs/design.md](../../docs/design.md) before drafting: the design follows its format and its Ready list. It also follows the [engineering principles](../../docs/engineering-principles.md) that the table there marks for design.
 
 ## Input
 
@@ -17,13 +17,15 @@ Read the issue's title, body, documents, type, areas, and discussion, and the is
 
 If the issue already has a `design.md`, an earlier run was interrupted or the issue was returned: start from it, and correct what no longer matches the specification, the code, or the format.
 
-Draft the two sections in the format of [docs/design.md](../../docs/design.md), in English, as [docs/language.md](../../docs/language.md) requires. Recommend one approach. For each decision that is the user's, recommend an answer with its trade-offs and raise them all in one message, as [partnership.md](../../docs/partnership.md) describes. If an answer is not available now, plan a question for the issue instead.
+Draft the two sections in the format of [docs/design.md](../../docs/design.md), in English, as [docs/language.md](../../docs/language.md) requires. Recommend one approach. The [build loop](../build-loop/SKILL.md) gives each task to agents that receive only that task and the text it cites, so write down everything that you learned and that they would have to look for, such as the function to reuse, where it is, and how the repository tests. For each decision that is the user's, recommend an answer with its trade-offs and raise them all in one message, as [partnership.md](../../docs/partnership.md) describes. If an answer is not available now, plan a question for the issue instead.
 
 Design never changes the specification. If the specification is wrong, contradictory, impossible to build, or holds more than one [story](../../docs/refinement.md#story), or if a comment shows that it is, propose returning the issue to refinement instead, with a comment that explains the problem and what refinement needs to settle.
 
+Save the specification and the draft in temporary files, and run `bash "<plugin>/scripts/check-design.sh" <spec file> <design file>` from the repository, where `<plugin>` is the folder two levels above this skill's base directory. Correct what it names and run it again, until it names nothing. Then read each task as someone who has nothing else, and add what is missing to test and build it.
+
 ## Review with the user
 
-Show one preview. Start with your understanding of what is being built and how in a few lines. Then show the target repository, the issue link, and the two sections exactly as they will be written, saying whether they create `design.md` or update it. For a question or a return, show the exact comment instead. Show any [Ready](../../docs/design.md#ready) item the design does not meet, and do not call it ready while there is one. Say how the labels change and which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
+Show one preview. Start with your understanding of what is being built and how in a few lines. Then show the target repository, the issue link, and the two sections exactly as they will be written, saying whether they create `design.md` or update it. For a question or a return, show the exact comment instead. Show any [Ready](../../docs/design.md#ready) item the design does not meet, and do not call it ready while there is one. Show the same way any principle marked for design that the design breaks, with its number, the place, and why: a design that breaks one is not ready. Show the reason of each task with a **Large** line. Say how the labels change and which needed labels are missing from the repository. Ask whether the preview reflects the user's intent and whether to apply it.
 
 Wait for explicit approval of that preview before changing anything, even if the initial request asked you to design. If the user requests edits, show the updated preview and obtain approval for that version.
 
