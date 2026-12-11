@@ -10,7 +10,7 @@ The build loop keeps everything it knows about a run in one folder of the main c
 | `spec.md`, `design.md` | Copies of the issue's documents, taken when the run started | `start.sh` |
 | `briefs/<task>.md` | What the agents of a task receive | `brief.sh` |
 | `feature/`, `task-<number>/` | The worktrees of the feature branch and of each task | `worktree.sh` |
-| `evidence/` | Screenshots and long outputs that a report names | The agents |
+| `evidence/` | Screenshots and long outputs that a report names | The agents, and `run-tests.sh` |
 
 ## Words
 
@@ -201,7 +201,7 @@ The run:
 
 **`locks`** grows with each lock. The newest lock that has a file is the one that counts for it. A hash is SHA-256 of the text without carriage returns, and `checks_hash` is the one of the manual checks, one per line. `checks` has every manual check of the task that is still valid, and `command` runs every locked test of the task, so the newest lock is enough for both. `command` is `null` when there are only manual checks. A second lock of the same task needs `reason` and `supported_by`, the requirement that supports it, and lists in `corrections` each changed expectation.
 
-**`runs`** has one entry per finished run. `from` is the commit where it started and `commit` the one where it ended, so the commits between the two are its work; for a node that changes nothing, they are the same. `result` is `done` or `decision` for `test` and `build`, `pass` or `fail` for the others, and also `decision` for `verify` and `review`. `received` has the numbers of the findings that the node received. `findings.sh` writes in each fail the number of its `finding`, which is `null` until then. `tokens` is `null` for a script, and when Claude Code did not report them. `failures` is only for `run-tests`. Each has the fields of a fail in a checklist, the `test`, and `before`, which is true when it already failed at `base`. Such a failure gets no finding.
+**`runs`** has one entry per finished run. `from` is the commit where it started and `commit` the one where it ended, so the commits between the two are its work; for a node that changes nothing, they are the same. `result` is `done` or `decision` for `test` and `build`, `pass` or `fail` for the others, and also `decision` for `verify` and `review`. `received` has the numbers of the findings that the node received. `findings.sh` writes in each fail the number of its `finding`, which is `null` until then. `tokens` is `null` for a script, and when Claude Code did not report them. `failures` is only for `run-tests`. Each has the fields of a fail in a checklist, the `test`, and `before`, which is true when it already failed at `base`. Such a failure gets no finding. `run-tests.sh` tells one test from another by the lines of the output that say that something failed, and when there is none, the whole command is one test.
 
 **`findings`** has one entry per problem:
 

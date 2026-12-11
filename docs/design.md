@@ -40,7 +40,7 @@ Write the content in English, as [language.md](language.md) requires. Keep the h
 
 Describe the approach in words, naming the files, modules, or contracts it touches. Do not write the code.
 
-**Commands** always has its three lines. **Tests** and **Architecture** are each one command that runs as it is from the root of the repository and fails when a test fails, since a script runs them. Write `none` when the repository has no such tests.
+**Commands** always has its three lines. **Tests** and **Architecture** are each one command that runs as it is from the root of a clean copy of the repository, so it also installs what the tests need, as in `npm ci && npm test`. It fails when a test fails, since a script runs it. Write `none` when the repository has no such tests.
 
 Write one **Rejected** line per alternative that was seriously possible, and none when there was no real alternative. A bug always has its **Root cause**, with evidence.
 
