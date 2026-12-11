@@ -88,7 +88,7 @@ report() { # report <task or all> <node> [jq change]: records a report with ever
      checklist: map({item, result: "pass", evidence: "seen"}), closed: [], departures: [], extra_files: [], missing: [], question: null, lock: null}
     | '"${3:-.}" > "$tmp/report.json" && bash "$scripts/build/report.sh" 7 "$1" "$2" "$tmp/report.json"
 }
-fail_item='{result: "fail", problem: "It is wrong.", evidence: "seen", breaks: "requirement-1", place: "greet.sh:1", harm: "No greeting.", since: null, send_to: "build", finding: null}'
+fail_item='{result: "fail", problem: "It is wrong.", evidence: "seen", breaks: "requirement-1", place: "greet.sh:1", harm: "No greeting.", since: null, send_to: "build", known: null}'
 
 [[ ${BASH_SOURCE[0]} == "$0" ]] || return 0
 

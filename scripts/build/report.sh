@@ -25,12 +25,14 @@ result=$(printf '%s\n' "$record" "$items" "$report" "$unknown" | jq -s --arg tas
   | def text: type == "string" and test("[^ \t\n]");
     def needs($what; $keys): . as $o | $keys[] | select($o[.]? | text | not) | "\($what) has no \"\(.)\".";
     def list($key): $report[$key] // [] | if type == "array" then .[] else empty end;
+    # A fail gets its finding from findings.sh.
+    def unrecorded: if .result == "fail" or has("test") then .finding = null else . end;
     def changes: $node | IN("test", "build");
     def failure($what):
       needs($what; ["problem", "evidence", "breaks", "place", "harm"]),
       (select(has("since") | not) | "\($what) does not say since which commit, or null."),
       (select(.send_to | IN("test", "build") | not) | "\($what) is not sent to test or build."),
-      (select(.finding != null) | .finding as $n | select($start.received | index([$n]) == null) | "\($what) names finding \($n), which the node did not receive.");
+      (select(.known != null) | .known as $n | select($start.received | index([$n]) == null) | "\($what) names finding \($n), which the node did not receive.");
   [
     (if $node != "run-tests" and $active == null then "The node \($node) of task \($task) is not running." else empty end),
     (select(($report.task | tostring) != $task or $report.node != $node or $report.round != $start.round)
@@ -72,8 +74,8 @@ result=$(printf '%s\n' "$record" "$items" "$report" "$unknown" | jq -s --arg tas
     | $run
     | .runs += [{number: $number, task: $of, round: $start.round, node: $node, result: $report.result, from: $start.from, commit: $report.commit,
         started_at: $start.started_at, ended_at: $now, tokens: $report.tokens, received: $start.received,
-        checklist: $report.checklist, departures: [list("departures")], extra_files: [list("extra_files")], missing: [list("missing")],
-        closed: [list("closed")], failures: [list("failures")]}]
+        checklist: [list("checklist") | unrecorded], departures: [list("departures")], extra_files: [list("extra_files")], missing: [list("missing")],
+        closed: [list("closed")], failures: [list("failures") | unrecorded]}]
     | .work[$task].active |= map(select(.node != $node))
     | .findings |= map(if (.number as $n | $start.received | index([$n])) and .sent_to == $node then .attempts += 1 else . end)
     | if $report.result == "decision" then

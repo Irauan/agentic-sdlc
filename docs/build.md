@@ -151,7 +151,7 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
         { "item": "file-src/labels.js", "result": "pass", "evidence": "src/labels.js:1-30 only reads labels." },
         { "item": "requirement-1", "result": "fail", "problem": "A space after the comma stays in the label.",
           "evidence": "`labels \"a, b\"` prints `[ b]`.", "breaks": "requirement-1", "place": "src/labels.js:12", "harm": "The label is not found, so the issue is skipped.",
-          "since": "3f1c9a52b7d8e6f4a1b2c3d4e5f60718293a4b5c", "send_to": "build", "finding": 1 }
+          "since": "3f1c9a52b7d8e6f4a1b2c3d4e5f60718293a4b5c", "send_to": "build", "known": null, "finding": 1 }
       ],
       "departures": [], "extra_files": [], "missing": [], "closed": [], "failures": []
     }
@@ -201,14 +201,14 @@ The run:
 
 **`locks`** grows with each lock. The newest lock that has a file is the one that counts for it. A hash is SHA-256 of the text without carriage returns, and `checks_hash` is the one of the manual checks, one per line. `checks` has every manual check of the task that is still valid, and `command` runs every locked test of the task, so the newest lock is enough for both. `command` is `null` when there are only manual checks. A second lock of the same task needs `reason` and `supported_by`, the requirement that supports it, and lists in `corrections` each changed expectation.
 
-**`runs`** has one entry per finished run. `from` is the commit where it started and `commit` the one where it ended, so the commits between the two are its work; for a node that changes nothing, they are the same. `result` is `done` or `decision` for `test` and `build`, `pass` or `fail` for the others, and also `decision` for `verify` and `review`. `received` has the numbers of the findings that the node received. `tokens` is `null` for a script, and when Claude Code did not report them. `failures` is only for `run-tests`. Each has the fields of a fail in a checklist, the `test`, and `before`, which is true when it already failed at `base`. Such a failure gets no finding.
+**`runs`** has one entry per finished run. `from` is the commit where it started and `commit` the one where it ended, so the commits between the two are its work; for a node that changes nothing, they are the same. `result` is `done` or `decision` for `test` and `build`, `pass` or `fail` for the others, and also `decision` for `verify` and `review`. `received` has the numbers of the findings that the node received. `findings.sh` writes in each fail the number of its `finding`, which is `null` until then. `tokens` is `null` for a script, and when Claude Code did not report them. `failures` is only for `run-tests`. Each has the fields of a fail in a checklist, the `test`, and `before`, which is true when it already failed at `base`. Such a failure gets no finding.
 
 **`findings`** has one entry per problem:
 
 - `since` is the first commit that has the problem, or `null`. `introduced` is the run whose commits include it, `before` when the problem is older than the feature branch, or `unknown`.
-- `origin` is the first that applies: `unknown` when `introduced` is; `fix` when the run that introduced it had received findings, which a problem from `before` never has; `missed` when the node that found it had already run, for this task or for another, on a commit that has the problem; and `new` in any other case.
+- `origin` is the first that applies: `unknown` when `introduced` is; `fix` when the run that introduced it had received findings, which a problem from `before` never has; `missed` when the node that found it had already run on a commit that has the problem, for the same task or for the one that introduced it, and for `all`, for any task; and `new` in any other case.
 - `sent_to` is `test` or `build`. `attempts` counts the runs that received the finding there and finished. `again` has the runs that found it again after it was closed.
-- `status` is empty while the problem is open, `fixed`, or `withdrawn`. `status_run` is the run that closed it, never one of `test` or `build`.
+- `status` is empty while the problem is open, `fixed`, or `withdrawn`. `status_run` is the run that closed it, never one of `test` or `build`, and never one that found it. Only `verify` and `review` can withdraw a finding.
 
 **`questions`** has what only the user can decide: `number`, `task`, `kind` (`decision` from a report, `stopped` by a condition, or `lost` when a node gave no report three times), `reason`, `evidence`, `recommendation`, `at`, and the user's `answer`, which is `null` while the task waits.
 
@@ -236,7 +236,7 @@ An agent ends with one JSON object, which `report.sh` turns into an entry of `ru
       "harm": "The label is not found, so the issue is skipped.",
       "since": "3f1c9a52b7d8e6f4a1b2c3d4e5f60718293a4b5c",
       "send_to": "build",
-      "finding": null
+      "known": null
     },
     { "item": "principle-P7", "result": "not applicable", "evidence": "The design calls for no pattern." }
   ],
@@ -251,7 +251,7 @@ An agent ends with one JSON object, which `report.sh` turns into an entry of `ru
 
 - `tokens` is the only field that the agent does not know. The session writes it before it records the report, when Claude Code says how many the agent used.
 - `result` is `done` or `decision` for `test` and `build`, and `pass`, `fail`, or `decision` for the others. `pass` and `done` have no fail in the checklist. `commit` is the last one of the branch: the one that the node made, or the one that it checked.
-- `checklist` answers each item once, in any order, and no other. With a `decision`, items can be missing, since the work stopped. `result` is `pass`, `fail`, or `not applicable`, always with `evidence`. A `fail` also says the `problem` in one sentence, what it `breaks`, as an item or as a rule in words, the `place`, the `harm`, the commit `since` when the problem exists or `null`, the node to `send_to`, and the number of the `finding` when it is one that the agent received.
+- `checklist` answers each item once, in any order, and no other. With a `decision`, items can be missing, since the work stopped. `result` is `pass`, `fail`, or `not applicable`, always with `evidence`. A `fail` also says the `problem` in one sentence, what it `breaks`, as an item or as a rule in words, the `place`, the `harm`, the commit `since` when the problem exists or `null`, the node to `send_to`, and the number of the finding when it is `known`, which means that the agent received it.
 - `closed` is only for `verify` and `review`: the `finding`, its `status`, and its `evidence`, for each finding received that is no longer a problem.
 - `departures` has `what` changed from the design and `why`. `extra_files` has the paths that the brief did not name. `missing` has `what` the brief did not say and `where` the agent found it.
 - `question` is `null` unless `result` is `decision`. Then it has the `reason`, the `evidence`, and the `recommendation`.
@@ -274,11 +274,14 @@ The session passes the `lock` of a test report to `lock.sh`, which adds the hash
 }
 ```
 
-In the first lock of a task, `reason` and `supported_by` are `null` and `corrections` is empty.
+In the first lock of a task, `reason` and `supported_by` are `null` and `corrections` is empty. A later lock:
+
+- names only the files that it adds or changes. One that the commit deleted is locked as deleted, with a `null` hash.
+- repeats in the commit's message every manual check that is still valid. One that changed or left is the `old` of a correction.
 
 ## Finding file
 
-`findings.sh add` reads it and takes the rest from the fail in that run. With a `number`, the fail is a known problem that is still there, that came back, or that another node also found in this round.
+`findings.sh add` reads it and takes the rest from the fail in that run. With a `number`, or when the report says that the problem is `known`, the fail is a problem that is still there, that came back, or that another node also found in this round.
 
 ```json
 { "run": 4, "item": "requirement-1", "number": null }

@@ -32,3 +32,9 @@ task_head() { # task_head <json> <task or all>
   [[ -n $branch ]] || { echo "The run has no task \"$2\"." >&2; return 1; }
   git rev-parse -q --verify "refs/heads/$branch" || { echo "The branch $branch does not exist." >&2; return 1; }
 }
+
+# SHA-256 of a text, the same with Windows and Unix line endings.
+text_hash() { tr -d '\r' | sha256sum | cut -d' ' -f1; }
+
+# The manual checks in the message of a commit, one per line.
+commit_checks() { git show -s --format=%B "$1" | tr -d '\r' | sed -n 's/^Check:[[:space:]]*//p'; }
