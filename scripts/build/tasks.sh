@@ -12,7 +12,7 @@ if [[ -n $written && $(text_hash 2>/dev/null < <(cat "$file" 2>/dev/null)) != "$
   echo "tasks.md was changed by hand. Only this script writes it, so it was generated again."
 fi
 text=$(jq -r '
-  {test: "testing", build: "building", "run-tests": "running tests", check: "verifying and reviewing", join: "joining"} as $steps
+  {test: "testing", build: "building", "run-tests": "running tests", check: "verifying and reviewing", join: "joining", conflict: "solving a conflict"} as $steps
   | (.tasks | length == 1) as $single | .work as $work
   | "# Tasks of issue \(.issue)", "", (.tasks[]
     | $work[if $single then "all" else .number | tostring end] as $now
