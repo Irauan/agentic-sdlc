@@ -25,6 +25,7 @@ say() { todo+=${todo:+$'\n'}$1; }
 
 # What each task waits for. An agent that Claude Code no longer lists, and that left no report, is lost.
 while IFS=$'\t' read -r kind task node; do
+  ! tests_running "$issue" "$task" || continue
   case $kind in
     lost) say "The agent of $node, for task $task, is not running and its report was not recorded. If it answered, record the report with: bash \"$scripts/report.sh\" $issue $task $node <report file>. If not: bash \"$scripts/next.sh\" $issue $task lost $node" ;;
     check)
@@ -34,7 +35,7 @@ while IFS=$'\t' read -r kind task node; do
     join) say "Task $task passed. Join it with: bash \"$scripts/join.sh\" $issue $task" ;;
     finish) say "The whole issue passed. Open its pull request and end the run." ;;
   esac
-done < <(jq -r --argjson input "$(jq '{agents: (if has("background_tasks") then [.background_tasks[]? | select(.status == "running") | .description] else null end)}' <<<"$input")" '
+done < <(jq -r --argjson input "$(jq '{agents: (if has("background_tasks") then [.background_tasks[]? | select(.status | IN("completed", "failed", "killed", "stopped") | not) | .description] else null end)}' <<<"$input")" '
   . as $run | (.tasks | length == 1) as $single
   | .work | to_entries[] | .key as $task | .value as $work
   | [$run.questions[] | select((.task | tostring) == $task)] as $questions

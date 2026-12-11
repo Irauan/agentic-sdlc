@@ -59,6 +59,12 @@ task_head() { # task_head <json> <task or all>
   git rev-parse -q --verify "refs/heads/$branch" || { echo "The branch $branch does not exist." >&2; return 1; }
 }
 
+# Whether the tests of a task are running now. They can take long, so the session runs them in the background.
+tests_running() { # tests_running <issue> <task or all>
+  local file; file=$(record_dir "$1")/tests-$2.pid
+  [[ -s $file ]] && kill -0 "$(cat "$file")" 2>/dev/null
+}
+
 # SHA-256 of a text, the same with Windows and Unix line endings.
 text_hash() { tr -d '\r' | sha256sum | cut -d' ' -f1; }
 

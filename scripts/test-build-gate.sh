@@ -27,6 +27,7 @@ mkdir deep; out=$(jq -n --arg cwd "$PWD/deep" '{session_id: "session-1", cwd: $c
 bash "$scripts/build/next.sh" 7 1 >/dev/null 2>&1
 agent='["Issue 7, task 1, test, round 1"]'
 ends "an agent still running" session-1 "$agent"
+echo $$ > .worktrees/build-7/tests-1.pid; ends "tests still running"; rm .worktrees/build-7/tests-1.pid
 goes_on "an agent that is not in the list is lost" 'next.sh" 7 1 lost test' '["Another agent"]'
 ends "a version of Claude Code that lists no agents" session-1 null
 commit_file test-greet.sh true "test: greet"; report 1 test '.lock = {}' >/dev/null

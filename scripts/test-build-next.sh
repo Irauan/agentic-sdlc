@@ -51,7 +51,11 @@ bash "$scripts/build/answer.sh" 7 1 "Try again." || bad "records the answer"
 says "goes on after the answer, which the agent receives" "$(nodes '["build"]' 1)"' and .nodes[0].answers[0].answer == "Try again."' 1
 commit_file greet.sh "echo Hi"; report 1 build >/dev/null
 says "then the tests" '.do == "run-tests" and .round == 1' 1
-says "which do not count as started" '.do == "run-tests"' 1
+echo $$ > $folder/tests-1.pid
+says "waits while they run" '.do == "wait"' 1
+out=$(tests 1 2>&1) && bad "does not run them twice" || { [[ $out == *"already running"* ]] && ok "does not run them twice" || bad "does not run them twice" "$out"; }
+echo 999999 > $folder/tests-1.pid
+says "and runs them again after a run that was killed" '.do == "run-tests"' 1
 tests 1 >/dev/null
 says "tests that fail go back to build, with the finding" "$(nodes '["build"]' 2)"' and [.nodes[0].findings[].number] == [1]' 1
 commit_file greet.sh "echo Hello"; report 1 build >/dev/null; next 1 >/dev/null; tests 1
@@ -66,9 +70,13 @@ says "and stays so" '.do == "passed"' 1
 check "has the commit that passed" record_has '.work["1"] | .state == "passed" and .step == "join" and .passed == "'"$(git rev-parse HEAD)"'"'
 change_record '.work["1"] += {state: "running", step: "conflict"}'
 says "a conflict goes back to build" "$(nodes '["build"]' 3)"' and (.reason | test("conflict")) and .nodes[0].findings == []' 1
+says "an agent that replaces a lost one is told about the conflict too" '.reason | test("conflict.*without a report")' 1 lost build
 git commit -q --allow-empty -m "chore: solve the conflict"; report 1 build >/dev/null; next 1 >/dev/null; tests 1
 says "and is reviewed again" "$(nodes '["review"]' 3)" 1
 closes 1 review; next 1 >/dev/null
+good=$(read_record 7); change_record '.work["1"] += {state: "running", step: "conflict", round: 10}'
+says "a conflict that never ends asks" '.do == "ask" and (.reason | test("still conflicts"))' 1
+save_record 7 "$good"
 git switch -q feat/7-greeting; git merge -q --no-ff -m "merge task 1" feat/7-greeting-task-1
 change_record '.work["1"].state = "joined"'
 
@@ -121,6 +129,12 @@ check "the record is complete" bash "$scripts/build/complete.sh" 7
 change_record '.tasks |= .[:1] | .work = {all: (.work.all + {state: "waiting", step: null, round: 0, passed: null})} | .runs = [] | .findings = [] | .locks = [] | .questions = []'
 refuses "the number of a single task" 'uses only "all"' 1
 says "a single task starts with its test" "$(nodes '["test"]' 1)" all
-change_record '.ended = {at: "x", how: "stopped", finished: false}'
+bash "$scripts/build/end.sh" 7 "pull request" https://x/1 2>/dev/null && bad "no pull request without the PASS" || ok "no pull request without the PASS"
+check "ends the run" bash "$scripts/build/end.sh" 7 stopped
+check "which did not finish" record_has '.ended | .how == "stopped" and .finished == false'
 refuses "a run that ended" 'The run of issue 7 ended.' all
+bash "$scripts/build/end.sh" 7 stopped 2>/dev/null && bad "ends only once" || ok "ends only once"
+change_record '.ended = null | .work.all.state = "passed"'
+check "ends with the pull request" bash "$scripts/build/end.sh" 7 "pull request" https://x/1
+check "which finished" record_has '.ended.finished == true and .pull_request == "https://x/1"'
 finish

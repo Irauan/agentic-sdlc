@@ -9,6 +9,7 @@ source "$here/record.sh"
 issue=$1 task=$2
 record=$(read_record "$issue")
 head=$(task_head "$record" "$task")
+! tests_running "$issue" "$task" || stop "The tests of task $task are already running."
 started=$(date -u +%FT%TZ)
 bash "$here/check-lock.sh" "$issue" "$task" || stop "The tests did not run, since a locked test changed."
 
@@ -29,7 +30,8 @@ fi
 copy=$dir/clean-$task
 work=$(mktemp -d)
 drop_copy() { git worktree remove --force "$copy" 2>/dev/null || rm -rf "$copy"; git worktree prune; }
-trap 'drop_copy; rm -rf "$work"' EXIT
+trap 'drop_copy; rm -rf "$work" "$dir/tests-$task.pid"' EXIT
+echo $$ > "$dir/tests-$task.pid"
 
 # Runs the command on a commit. Writes its output to $2, and the failures it names, without what changes each time, to $2.failed.
 # A command that fails without naming a test is one failure.

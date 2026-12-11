@@ -33,9 +33,9 @@ ask() { # ask <kind> <reason> <evidence> <recommendation>
   answer ask --argjson question "$(get '.questions[-1].number')" --arg reason "$2" '.question = $question | .reason = $reason'
 }
 start() { # start <reason or empty> <node and its findings, as [{node, findings}]>
-  set_to --argjson nodes "$2" --arg head "$head" --arg now "$(date -u +%FT%TZ)" '
+  set_to --argjson nodes "$2" --arg reason "$1" --arg head "$head" --arg now "$(date -u +%FT%TZ)" '
     .issue as $issue | .work[$task] |= (.round as $round | .state = "running"
-      | .active += [$nodes[] | {node, round: $round, agent: "Issue \($issue), task \($task), \(.node), round \($round)", findings, from: $head, started_at: $now, lost: 0}])'
+      | .active += [$nodes[] | {node, round: $round, agent: "Issue \($issue), task \($task), \(.node), round \($round)", findings, from: $head, started_at: $now, lost: 0, reason: (if $reason == "" then null else $reason end)}])'
   answer_start "$1" "$(jq -c 'map(.node)' <<<"$2")"
 }
 answer_start() { # answer_start <reason or empty> <names of the nodes>
@@ -63,7 +63,8 @@ if [[ $# == 4 ]]; then
     ask lost "The agent of $node ended without a report three times." "Three agents in a row were started for round $(get '$work.round') and left no report." \
       "Look at what the last agent did, and let the loop try again if nothing is wrong with the task."
   fi
-  answer_start "The agent before ended without a report." "[\"$node\"]"
+  # It may have left work behind, and it still needs what the one before was told.
+  answer_start "$(get "\$work.active[] | select(.node == \"$node\") | [.reason, \"The agent before ended without a report.\"] | map(strings) | join(\" \")")" "[\"$node\"]"
 fi
 
 case $(get '$work.state') in
@@ -74,6 +75,7 @@ case $(get '$work.state') in
     set_to '.work[$task].state = "running"' ;;
 esac
 [[ $(get '$work.active | length') == 0 ]] || answer wait
+! tests_running "$issue" "$task" || answer wait
 pending=$(unrecorded "$record" "$task")
 [[ -z $pending ]] || stop "$pending"
 
@@ -108,6 +110,11 @@ while true; do
   case $(get '$work.step // ""') in
     "") set_to --arg step "$([[ $whole == true ]] && echo run-tests || echo test)" '.work[$task] |= (.round = 1 | .step = $step)' ;;
     conflict)
+      # A conflict that comes back each time never reaches stop.sh, which looks at findings.
+      if [[ $(get '$work.round - $work.counted_from + 1 >= 10') == true ]]; then
+        ask stopped "Ten rounds ended and the task still conflicts with the feature branch." "The branch of the task is at $head." \
+          "Look at what the two change. Let the loop go on, return the issue if its tasks should not touch the same files, or end the run."
+      fi
       conflict="The feature branch has changes that conflict with this task. Merge it into the branch of the task and solve the conflict, keeping what both do."
       next_round build ;;
     test)

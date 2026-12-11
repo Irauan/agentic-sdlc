@@ -10,6 +10,7 @@ The build loop keeps everything it knows about a run in one folder of the main c
 | `spec.md`, `design.md` | Copies of the issue's documents, taken when the run started | `start.sh` |
 | `briefs/<task>.md` | What the agents of a task receive | `brief.sh` |
 | `changing/` | Exists only while a script changes the data, so that two never do it at once | `record.sh` |
+| `tests-<task>.pid` | Exists only while the tests of a task run, with the process that runs them | `run-tests.sh` |
 | `gate.txt` | What the `Stop` hook last told the session, and how many times in a row. After five, the turn ends and the user sees it | `scripts/build-gate.sh` |
 | `feature/`, `task-<number>/` | The worktrees of the feature branch and of each task | `worktree.sh` |
 | `evidence/` | Screenshots and long outputs that a report names | The agents, and `run-tests.sh` |
@@ -80,7 +81,8 @@ Times are in UTC, as in `2026-12-10T22:00:00Z`. A commit is its full hash. A val
           "findings": [1],
           "from": "3f1c9a52b7d8e6f4a1b2c3d4e5f60718293a4b5c",
           "started_at": "2026-12-10T23:09:00Z",
-          "lost": 0
+          "lost": 0,
+          "reason": null
         }
       ],
       "passed": null,
@@ -188,7 +190,7 @@ The example shows a task that went back to build after its first review, with `t
 The run:
 
 - `session` is the Claude Code session that the run belongs to. The hooks do nothing in any other.
-- `ended` is `null` while the run goes on. Then it has `at`, `how` (`pull request`, `returned`, or `stopped`), and `finished`, which is true only when the whole issue passed.
+- `ended` is `null` while the run goes on. `end.sh` ends it. Then it has `at`, `how` (`pull request`, `returned`, or `stopped`), and `finished`, which is true only when the whole issue passed.
 - `base` is the commit where the feature branch started.
 - `commands` has the **Commands** of `design.md`: `tests` and `architecture` are run as they are, and `start` is text for the agents. Each is `null` when the design says `none`.
 - `tasks_md_hash` is the hash of `tasks.md` as the script last wrote it, so a change made by hand is noticed.
@@ -199,7 +201,7 @@ The run:
 - `state` is `waiting` before it starts, `running`, `asking` while it waits for the user, `passed`, or `joined` when its work is in the feature branch. `all` never joins.
 - `step` is `test`, `build`, `run-tests`, `check` for verification and review together, `join`, or `conflict` when the task could not join. A conflict goes back to `build` in a new round. It keeps its value while the state is `asking`, so that the work can go on from there.
 - `counted_from` is the first round that counts for the conditions that stop the loop. It moves when the user lets a stopped loop go on.
-- `active` has each node that started and has no report yet: the `agent`, which is the description that the agent is started with and the name that the hook finds in its list of running agents; the numbers of the `findings` it received; the commit it started `from`; and how many times it was `lost`.
+- `active` has each node that started and has no report yet: the `agent`, which is the description that the agent is started with and the name that the hook finds in its list of running agents; the numbers of the `findings` it received; the commit it started `from`; how many times it was `lost`; and the `reason` that it was given, such as a conflict to solve.
 - `passed` is the commit that got the PASS, and `joined` the merge commit.
 
 **`locks`** grows with each lock. The newest lock that has a file is the one that counts for it. A hash is SHA-256 of the text without carriage returns, and `checks_hash` is the one of the manual checks, one per line. `checks` has every manual check of the task that is still valid, and `command` runs every locked test of the task, so the newest lock is enough for both. `command` is `null` only when the task has no locked file. A second lock of the same task, or one of a file that another task locked, needs `reason` and `supported_by`, the requirement that supports it, and lists in `corrections` each changed expectation.
@@ -323,9 +325,9 @@ For a failure of `run-tests`, `item` is its position, as in `failure-1`.
 
 `do` says what the session does:
 
-- `start`: start each of the `nodes`, with its `agent` as the description. The agent receives its `findings`, which are empty for a new task, and its `answers`, with each `question` of this task that the user answered. A `reason` is for the agent too, such as a conflict to solve.
-- `run-tests`: call `run-tests.sh`.
-- `wait`: an agent is still running.
+- `start`: start each of the `nodes`, with its `agent`, exactly as it is, as the description. The agent receives its `findings`, which are empty for a new task, and its `answers`, with each `question` of this task that the user answered. A `reason` is for the agent too, such as a conflict to solve.
+- `run-tests`: call `run-tests.sh`, in the background when the suite takes long.
+- `wait`: an agent is still running, or the tests are.
 - `ask`: show the user the `question`, by its number in the record, with its `reason`. `answer.sh` records the answer.
 - `passed`: the task can join, or the pull request can open.
 
