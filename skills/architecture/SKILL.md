@@ -34,7 +34,16 @@ Every project decides its stack and its structure. Leave out what the project do
 
 ## Rounds of proposals
 
-Decides the confirmed items one layer at a time, starting with the stack, each as the best practice for the project.
+Decide the confirmed items in rounds, since later decisions depend on earlier ones: the structure depends on the stack, and where the logic and data live depend on the structure. Each round proposes every decision that no longer depends on an open one, all of them in one message. The first round proposes only the stack and the decisions that do not depend on it; propose nothing that relies on an unapproved stack, such as the structure or the folders.
+
+For each decision, propose one answer: the best practice for this project's kind and technologies. Say why it suits this project, tied to its purpose, users, and constraints, and what it costs. Do not list alternatives. Keep the ones you weighed for the ADRs, and show them only when the user asks for them. The user approves, changes, or replaces each proposal: a changed proposal or the user's own answer is the decision, and is not proposed again.
+
+After each answer, before the next round:
+
+- **Check it.** Compare the answer with the decisions already settled and the project's constraints, as **Challenge** in [partnership.md](../../docs/partnership.md) describes. When it conflicts, such as a cloud database for a desktop app settled to work offline with no server, or a paid service on a zero budget, name both sides and propose a resolution. Do not build on the answer until the user settles the conflict.
+- **Work out again what is open.** An answer can add a decision, remove one, or reopen ones that relied on it. When a settled decision changes, such as the stack, name each decision that relied on it as open again and propose it anew in the next round. Keep as they were the decisions that did not rely on it, such as the product's purpose and constraints, and do not raise them again.
+
+The rounds end when every confirmed item is decided.
 
 ## Current practice
 
