@@ -32,6 +32,8 @@ Write the content in English, as [language.md](language.md) requires. Keep the h
 
 ## Known gaps
 
+<Only when the code was read.>
+
 - `<path>`: <how it differs from the architecture, and which rule it breaks>
 ```
 
@@ -115,7 +117,7 @@ ADRs that the repository already keeps in another folder or format stay as they 
 
 ## Revised later
 
-Running the skill again on a recorded architecture starts from its decisions and updates the same files. A decision that changed is rewritten in the files as it holds now, and its ADR is superseded, as **Written as accepted** says.
+Running the skill again on a recorded architecture starts from its decisions, raises only what the user wants to change and what that affects, and updates the same files. A decision that changed is rewritten in the files as it holds now, and its ADR is superseded, as **Written as accepted** says.
 
 ## Finding the architecture
 
