@@ -28,13 +28,18 @@ read_record() { # read_record <issue>: prints build.json
 # Keeps other scripts from changing the record until this one exits. A script that saves calls it before it reads, so that two
 # that overlap, such as the tests of one task and the report of another, do not drop what the other wrote.
 hold_record() { # hold_record <issue>
-  local lock tries=0
+  local lock pid tries=0
   lock=$(record_dir "$1")/changing
   [[ -d ${lock%/*} ]] || { echo "Issue $1 has no run on this machine." >&2; return 1; }
   until mkdir "$lock" 2>/dev/null; do
     # The script that held it was killed before it could let go.
-    if [[ -s $lock/pid ]] && ! kill -0 "$(cat "$lock/pid" 2>/dev/null)" 2>/dev/null; then rm -rf "$lock"; continue; fi
-    (( ++tries < 300 )) || { echo "Another script has been changing the record for too long. If none is running, delete $lock." >&2; return 1; }
+    # It is only dead when the lock still has its number after that, since a holder can let go, and another take it, at any moment.
+    pid=$(cat "$lock/pid" 2>/dev/null) || pid=
+    if [[ -n $pid ]] && ! kill -0 "$pid" 2>/dev/null && mkdir "$lock.stale" 2>/dev/null; then
+      [[ $(cat "$lock/pid" 2>/dev/null) != "$pid" ]] || rm -rf "$lock"
+      rmdir "$lock.stale"; continue
+    fi
+    (( ++tries < 300 )) || { echo "Another script has been changing the record for too long. If none is running, delete $lock and $lock.stale." >&2; return 1; }
     sleep 0.1
   done
   echo $$ > "$lock/pid"

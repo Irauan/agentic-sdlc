@@ -141,9 +141,13 @@ git worktree add -q -b other "$tmp/other"
 save_slots() { save_record 7 "$(read_record 7 | jq '.slots = 2')"; }
 check "saves a change" save_slots
 check "reads the change back" record_has '.slots == 2'
-add_five() { local i; for i in 1 2 3 4 5; do ( hold_record 7 && change_record '.runs += [1]' ) & done; wait; }
-add_five
-check "five scripts at once lose nothing" record_has '.runs | length == 5'
+# Each is a process of its own, since they tell a dead holder by its process. Each round starts with the lock of a script that was killed.
+add_one='set -euo pipefail; source "$0/build/record.sh"; hold_record 7; save_record 7 "$(read_record 7 | jq ".runs += [1]")"'
+for round in 1 2 3 4 5; do
+  mkdir "$(record_dir 7)/changing"; bash -c 'echo $$' > "$(record_dir 7)/changing/pid"
+  for i in 1 2 3 4 5; do bash -c "$add_one" "$scripts" & done; wait
+done
+check "five scripts at once lose nothing" record_has '.runs | length == 25'
 mkdir .worktrees/build-7/changing; echo 999999 > .worktrees/build-7/changing/pid
 ( hold_record 7 ) && ok "goes on after a script that was killed" || bad "goes on after a script that was killed"
 [[ ! -e .worktrees/build-7/changing ]] && ok "lets go at the end" || bad "lets go at the end"
