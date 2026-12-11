@@ -10,6 +10,7 @@ The build loop keeps everything it knows about a run in one folder of the main c
 | `spec.md`, `design.md` | Copies of the issue's documents, taken when the run started | `start.sh` |
 | `briefs/<task>.md` | What the agents of a task receive | `brief.sh` |
 | `changing/` | Exists only while a script changes the data, so that two never do it at once | `record.sh` |
+| `gate.txt` | What the `Stop` hook last told the session, and how many times in a row. After five, the turn ends and the user sees it | `scripts/build-gate.sh` |
 | `feature/`, `task-<number>/` | The worktrees of the feature branch and of each task | `worktree.sh` |
 | `evidence/` | Screenshots and long outputs that a report names | The agents, and `run-tests.sh` |
 
@@ -196,7 +197,7 @@ The run:
 **`work`** has the progress of each task, and of `all`:
 
 - `state` is `waiting` before it starts, `running`, `asking` while it waits for the user, `passed`, or `joined` when its work is in the feature branch. `all` never joins.
-- `step` is `test`, `build`, `run-tests`, `check` for verification and review together, or `join`. It keeps its value while the state is `asking`, so that the work can go on from there.
+- `step` is `test`, `build`, `run-tests`, `check` for verification and review together, `join`, or `conflict` when the task could not join. A conflict goes back to `build` in a new round. It keeps its value while the state is `asking`, so that the work can go on from there.
 - `counted_from` is the first round that counts for the conditions that stop the loop. It moves when the user lets a stopped loop go on.
 - `active` has each node that started and has no report yet: the `agent`, which is the description that the agent is started with and the name that the hook finds in its list of running agents; the numbers of the `findings` it received; the commit it started `from`; and how many times it was `lost`.
 - `passed` is the commit that got the PASS, and `joined` the merge commit.
@@ -299,14 +300,36 @@ For a failure of `run-tests`, `item` is its position, as in `failure-1`.
   "do": "start",
   "round": 2,
   "nodes": [
-    { "node": "build", "agent": "Issue 41, task 1, build, round 2", "findings": [1] }
+    {
+      "node": "build",
+      "agent": "Issue 41, task 1, build, round 2",
+      "findings": [
+        {
+          "number": 1,
+          "problem": "A space after the comma stays in the label.",
+          "evidence": "`labels \"a, b\"` prints `[ b]`.",
+          "breaks": "requirement-1",
+          "place": "src/labels.js:12",
+          "harm": "The label is not found, so the issue is skipped."
+        }
+      ],
+      "answers": []
+    }
   ],
   "reason": null,
   "question": null
 }
 ```
 
-`do` is `start` with the `nodes`, `run-tests`, `wait`, `ask` with the `reason` and the number of the `question`, or `passed`. Only `start` has nodes.
+`do` says what the session does:
+
+- `start`: start each of the `nodes`, with its `agent` as the description. The agent receives its `findings`, which are empty for a new task, and its `answers`, with each `question` of this task that the user answered. A `reason` is for the agent too, such as a conflict to solve.
+- `run-tests`: call `run-tests.sh`.
+- `wait`: an agent is still running.
+- `ask`: show the user the `question`, by its number in the record, with its `reason`. `answer.sh` records the answer.
+- `passed`: the task can join, or the pull request can open.
+
+A round goes to `test` first for a finding sent there, and for one that only `verify` found, since no test covers it yet. `verify` and `review` each receive the open findings that they found, and `review` the rest.
 
 ## tasks.md
 
@@ -318,7 +341,7 @@ For a failure of `run-tests`, `item` is its position, as in `failure-1`.
 - [ ] 3. Sort the labels
 ```
 
-A checkbox is marked when the task's state is `joined`, or, in an issue with a single task, when `all` is `passed`. A task in progress has its step: `testing`, `building`, `running tests`, `verifying and reviewing`, `joining`, or `waiting for the user`. No one edits this file.
+A checkbox is marked when the task's state is `joined`, or, in an issue with a single task, when `all` is `passed`. A task in progress has its step: `testing`, `building`, `running tests`, `verifying and reviewing`, `joining`, `solving a conflict`, or `waiting for the user`. No one edits this file.
 
 ## build.md
 
