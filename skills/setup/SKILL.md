@@ -5,7 +5,7 @@ description: Set up the current GitHub repository for the Agentic SDLC plugin, s
 
 # Setup
 
-Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository and the issue types. Run each step below in order. A step only adds what is missing: it never deletes, renames, or changes what the repository already has, except [Playbook labels](#playbook-labels), which migrates them with the user's approval. Steps are safe to run again.
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository and the issue types. Run each step below in order. A step only adds what is missing: it never deletes, renames, or changes what the repository already has, except [Playbook labels](#playbook-labels), which migrates them with the user's approval, and [Architecture](#architecture), which only reports. Steps are safe to run again.
 
 ## GitHub CLI
 
@@ -25,7 +25,7 @@ Check that the repository has the types `Feature` and `Bug`, as [github-issues.m
 
 ## Playbook labels
 
-Earlier versions of the plugin recorded an issue's [playbook](../../docs/playbooks.md) in the labels `playbook:feature` and `playbook:bug`; now it is the type `Feature` or `Bug`. If the repository has neither label, say there is nothing to migrate and go to the report. If it has one and a type is missing, say the migration needs both types, change nothing in this step, and go to the report.
+Earlier versions of the plugin recorded an issue's [playbook](../../docs/playbooks.md) in the labels `playbook:feature` and `playbook:bug`; now it is the type `Feature` or `Bug`. If the repository has neither label, say there is nothing to migrate and go to the next step. If it has one and a type is missing, say the migration needs both types, change nothing in this step, and go to the next step.
 
 1. List every open and closed issue with either label, with its type, such as `gh issue list --label playbook:feature --state all --limit 1000 --json number,title,state,issueType,labels`. Compare the number of issues with the label's own count, from `gh api graphql -f owner=<owner> -f name=<name> -f label=playbook:feature -f query='query($owner: String!, $name: String!, $label: String!) { repository(owner: $owner, name: $name) { label(name: $label) { issues { totalCount } } } }'`. If they differ, list again with a higher limit, and do not go on until they match.
 2. Show the issues in three groups: those that will get a type from their label, those whose type already matches it, and those that disagree, because they have another type, such as `Task`, or both labels. For each one that disagrees, recommend `Feature` or `Bug` with the reason and ask which is right. Say that both labels will then be deleted from the repository, which cannot be undone, and how many pull requests will lose one (`gh pr list --label <name> --state all --limit 1000 --json number`), since a pull request has no type.
@@ -35,6 +35,10 @@ Earlier versions of the plugin recorded an issue's [playbook](../../docs/playboo
 6. Delete the labels that exist with `gh label delete <name> --yes`, and list the repository's labels to verify that they are gone. Leave any other `playbook:` label and report it.
 
 After a migration, say that other open Claude Code sessions need `/reload-plugins`, since the hook of an earlier version still looks for the labels.
+
+## Architecture
+
+Find the repository's recorded architecture as [docs/architecture-format.md](../../docs/architecture-format.md#finding-the-architecture) says, by the link in `AGENTS.md`, or `CLAUDE.md` when there is no `AGENTS.md`, without searching for an unlinked one. If it exists, say that the repository has a recorded architecture and name the file. Otherwise, say that it has no recorded architecture and that the [`agentic-sdlc:architecture`](../architecture/SKILL.md) skill can define one; a file that nothing links to is not a recorded architecture. Create nothing, change no file, and do not wait for an answer: go to the next step either way.
 
 ## Report
 
