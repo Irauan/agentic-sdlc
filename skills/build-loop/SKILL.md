@@ -48,6 +48,10 @@ git push -u origin <feature branch>
 
 Then go to the loop. From here on, the run belongs to this session, and a hook keeps the session going: when your turn ends with something left to do, it says what.
 
+## Task list
+
+The session's task list, which the user follows, is the run's tasks, and nothing else. Set it when the run starts or resumes, from `tasks.md`: one item for each task, as `<task>. <name>`, then `Check the whole issue` and `Open the pull request`. A task that already joined is done. If the list would pass twelve items, put the last tasks in one item. The task that runs is in progress; when more than one runs, the one that started first. Mark a task done when it joins, and change nothing for a task that stops for the user. Keep the list in the same message as a script or an agent, never in a message of its own.
+
 ## Loop
 
 `next.sh <issue> <task>` says what a task does next. An issue with a single task has only `all`. With more tasks, `slots.sh <issue>` prints the ones that can start now, which can be none. Ask it at the start, and whenever a task joins or stops for the user, and call `next.sh` for each one that it prints. Call `next.sh <issue> all` after the last one joins, to check the whole issue.
@@ -110,7 +114,7 @@ When the user ends the run, stop its agents, run `end.sh <issue> stopped` and `s
 
 For an issue in `lane:build`, look for `.worktrees/build-<issue>/build.json` in the main checkout.
 
-- **It is there, and its `ended` is `null`:** before asking for approval, show its `tasks.md`, when the record was last updated, which is `updated_at`, and which session it belongs to. Warn that the other session may still be running it, and that two would damage each other's work. After the approval, run `resume.sh <issue>` and do what it prints. Do not run the commands of [Start](#start).
+- **It is there, and its `ended` is `null`:** before asking for approval, show its `tasks.md`, when the record was last updated, which is `updated_at`, and which session it belongs to. Warn that the other session may still be running it, and that two would damage each other's work. After the approval, run `resume.sh <issue>`, set the [task list](#task-list), and do what it prints. Do not run the commands of [Start](#start).
 - **It is not there, or it ended:** say so, and that the tasks go through every step again from the first one, on the branch that is on the remote, so what is already right passes without being built again. Show the [Preview](#preview), and [start](#start) with that branch after the approval.
 
 ## Report
