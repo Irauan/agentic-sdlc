@@ -70,7 +70,15 @@ After approval, write exactly the paths you showed, with the content you showed,
 
 ## Deliver
 
-Commits the approved files in the skill's own worktree, pushes the branch, and opens a pull request.
+Commits the approved files in the skill's own worktree, pushes the branch, and opens a pull request, following [docs/git.md](../../docs/git.md). Nothing of it happens before the user approves the files, and the main checkout stays as it was, except for `.git/info/exclude`. Run each command from the repository's root, which `git rev-parse --show-toplevel` gives.
+
+1. **Find where to commit.** When `git rev-parse --verify -q HEAD` fails, the repository has no commit and nothing to start a worktree from: write the approved files in the main checkout, commit them there as step 3 says, push with `git push -u origin HEAD`, and open no pull request. Its branch becomes the default branch of `origin`. Skip the other steps.
+2. **Make the worktree.** Run `git fetch origin`. The default branch is the one that `git ls-remote --symref origin HEAD` names. When the branch `docs/architecture` exists neither locally nor on `origin`, add `.worktrees/` to `.git/info/exclude` unless a line already holds it, as [scripts/worktree-create.sh](../../scripts/worktree-create.sh) does, and run `git worktree add -b docs/architecture .worktrees/architecture origin/<default branch>`. When the branch already exists, `gh pr list --head docs/architecture --state all --json number,url,state` decides:
+   - **Merged:** remove the worktree with `git worktree remove --force .worktrees/architecture` when it exists, the local branch with `git branch -D docs/architecture`, and the remote one with `git push origin --delete docs/architecture` when it is still there, then make the worktree again.
+   - **Open:** give the user the link of the pull request and stop without writing, since two revisions would conflict.
+   - **Closed without merge, or no pull request:** ask the user whether to discard the branch. When they agree, remove it as for a merged one and make the worktree again; otherwise stop without writing.
+3. **Commit.** Write exactly the approved paths, with the approved content, in `.worktrees/architecture`. Stage only those paths, and make one commit whose message is `docs(architecture): <what was decided>`, such as `docs(architecture): record the stack and structure of Tally`, ending with the attribution lines that your client asks for. Never skip signing or hooks, such as with `--no-gpg-sign`, `-c commit.gpgsign=false`, or `--no-verify`. When the commit fails, such as a signature that cannot be made, tell the user the error, that the files are written in the worktree but not committed, and that solving it is theirs, and stop.
+4. **Push and open the pull request.** Run `git push -u origin docs/architecture`, then `gh pr create --base <default branch> --head docs/architecture --title "<the commit's subject>" --body "<the decisions, which got an ADR, and the files>"`. Never merge it: the user reviews and merges. Leave the worktree in place.
 
 ## Revise
 
