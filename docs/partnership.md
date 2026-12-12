@@ -18,6 +18,7 @@ Partnership follows the stage's goal and keeps the stage's limits.
 | Refine | Specify one story | Code, docs, linked issues, and past decisions of the issue's areas | Says what the story must do, not how to build it |
 | Design | Settle how to build one story | The code the story touches, as deeply as its complexity needs | Says how to build the story in words, without code, and does not change what it must do |
 | Build | Get a pull request that is ready, and decide only what is theirs | What the design says, and the code of each task | Decides alone what is easy to revert, and records it. Asks when the specification would change, or for something that the design does not have and that is hard to revert or alters the architecture |
+| Architecture | Decide the repository's architecture and record it | The business documents, and the code only when the user asks | Decides in rounds, since later decisions depend on earlier ones, and each round raises all of its points together |
 
 Build asks for one approval at the start. After that, a question comes from an agent that could not go on, or from a loop that stopped improving, and never to confirm what was already decided.
 
