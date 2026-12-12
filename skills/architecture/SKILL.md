@@ -74,9 +74,9 @@ Turns the decisions into the files of [docs/architecture-format.md](../../docs/a
    - **Detail files** meet the same standard as the index.
    - **Known gaps.** When the code was read in this run, the index has a **Known gaps** section, as [Index](../../docs/architecture-format.md#index) shows: one line for each file or folder where the code differs from the approved decisions, such as SQL inside the HTTP handlers when the rules put it in `src/db/`, with how it differs and which rule it breaks. When the code differs in nothing, the section says so. When the code was not read, no file, ADRs included, has a **Known gaps** section or says anything about the existing code, such as where it departs from the architecture or that its files move into a folder; listing the files by name is not reading the code.
 4. **Link it from the agent instructions.** The link to the index goes in `AGENTS.md`, or in `CLAUDE.md` when the repository has only that one. With neither, propose a new `AGENTS.md` with the link.
-5. **Show them.** In one message, show: the list of every path you will write, each on its own line, not as a range, and marked new or changed; the full content of each file; which decisions got an ADR and which did not; and the change to the agent instructions. Ask the user to approve, or to change anything, such as adding an ADR for another decision or removing one. When they change something, update the files, renumber the ADRs so they have no gaps, fix the links, and show them all again.
+5. **Show them.** In one message, show: the list of every path you will write, each on its own line, not as a range, and marked new or changed; the full content of each file, where a file that already exists, such as an index found by name or the agent instructions, is its current text read again now with only the lines the decisions change edited, every other line kept as it is; which decisions got an ADR and which did not; and the change to the agent instructions. Ask the user to approve, or to change anything, such as adding an ADR for another decision or removing one. When they change something, update the files, renumber the ADRs so they have no gaps, fix the links, and show them all again.
 
-After approval, write exactly the paths you showed, with the content you showed, and nothing else, as **Deliver** says. When the run ends before approval, nothing is written.
+After approval, write exactly the paths you showed, with the content you showed, line for line, and nothing else, as **Deliver** says. When you find a mistake in a file after approval, such as a line left out, do not fix it in what you write: show the corrected files again and wait for approval. When the run ends before approval, nothing is written.
 
 ## Deliver
 
@@ -102,7 +102,7 @@ Changes a recorded architecture, starting from its decisions, which are already 
    - A changed decision that has an ADR, or that gets one now, gets a new ADR, numbered after the highest one in the folder. The old ADR is never rewritten: only its **Status** line changes, to `superseded by [NNNN](NNNN-<kebab-case-title>.md)`, linking the new one. Each file that linked to the old ADR for that decision links to the new one instead. Every other ADR stays byte for byte as it was.
    - A **Known gaps** section the index already has stays as it is, unless the code is read in this run; then write it again against the decisions as they now are.
    - The agent instructions already link the index, so they stay unchanged.
-   - Show only the files that change, marked changed or new. Show the full content of each, except the old ADR, of which show only its new **Status** line.
+   - Show only the files that change, marked changed or new. Build each changed file from the recorded one, as **Show them** says, so that every line of it that no open decision touches, such as each entry of the index's **Map**, is shown as it is. Show the full content of each, except the old ADR, of which show only its new **Status** line.
 5. **Deliver** them as **Deliver** says, with a commit message that says what changed, such as `docs(architecture): move Tally from SQLite to PostgreSQL`.
 
 ## Report
