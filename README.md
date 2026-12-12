@@ -19,7 +19,7 @@ To install it in a single project, run the install inside it with `--scope proje
 claude plugin install agentic-sdlc@agentic-sdlc --scope project
 ```
 
-To test from a local clone, use the folder's path instead of `Irauan/agentic-sdlc`. The skills appear as `agentic-sdlc:setup`, `agentic-sdlc:backlog-intake`, `agentic-sdlc:backlog-refine`, `agentic-sdlc:backlog-design` and `agentic-sdlc:build-loop`.
+To test from a local clone, use the folder's path instead of `Irauan/agentic-sdlc`. The skills appear as `agentic-sdlc:setup`, `agentic-sdlc:backlog-intake`, `agentic-sdlc:backlog-refine`, `agentic-sdlc:backlog-design`, `agentic-sdlc:build-loop` and `agentic-sdlc:architecture`.
 
 ## Requirements
 
@@ -29,7 +29,7 @@ The repository also needs the [issue types](https://docs.github.com/en/issues/tr
 
 ## Set up a repository
 
-When adopting the plugin in a repository, run [Setup](skills/setup/SKILL.md) in its folder. The skill applies the configuration the plugin needs, in steps that only add what is missing. It first reports whether the GitHub CLI is recent enough and, if not, how to upgrade it, and whether the repository has the issue types `Feature` and `Bug`. Then it shows the required labels that are missing and, with a single approval, creates them all, without deleting, renaming or changing existing ones. It can be run again after a plugin update.
+When adopting the plugin in a repository, run [Setup](skills/setup/SKILL.md) in its folder. The skill applies the configuration the plugin needs, in steps that only add what is missing. It first reports whether the GitHub CLI is recent enough and, if not, how to upgrade it, and whether the repository has the issue types `Feature` and `Bug`. Then it shows the required labels that are missing and, with a single approval, creates them all, without deleting, renaming or changing existing ones. It also reports whether the repository has a recorded architecture and, if not, that [Define the architecture](#define-the-architecture) can create one; it creates nothing for it. It can be run again after a plugin update.
 
 Versions before 0.14.0 recorded the playbook in the labels `playbook:feature` and `playbook:bug`. After updating, run Setup again in each repository that has them. It shows which open and closed issues will get a type from their label, asks about the ones whose label and type disagree and, after one approval, sets the types, verifies them and deletes the two labels. This is the only step that changes or deletes something. Until then, an issue with a label but no type cannot move to `backlog:refined` or be designed.
 
@@ -56,6 +56,10 @@ Every repository that uses the Agentic SDLC follows the commit and branch conven
 ## Version
 
 The plugin version follows semantic versioning, as described in [docs/versioning.md](docs/versioning.md).
+
+## Define the architecture
+
+Use [Architecture](skills/architecture/SKILL.md) to define the repository's architecture with you, or to revise the one it has. It starts from what the product is for and who uses it, read from the business documents, such as the README's opening, and asks what they leave open before proposing anything. Then it decides the stack, the structure and the other items the project needs in rounds of proposals based on best practices, and after your approval it records them, in the [format](docs/architecture-format.md), as `ARCHITECTURE.md` in the root, detail files in `docs/architecture/` and decision records in `docs/adr/`, linked from `AGENTS.md`, in a pull request. Ask it to "document what exists" to record the architecture of the code the repository already has. Design and the build loop find the architecture through that link and follow it.
 
 ## Capture ideas
 

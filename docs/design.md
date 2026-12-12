@@ -105,6 +105,7 @@ Cite a requirement by its number and name, as in `Requirement 8, Protect the loc
 An issue is designed when it meets every item below. `scripts/check-design.sh` checks what needs no judgment, and the design preview shows any item that is not met.
 
 - The approach says what changes and why, and follows from how the code works today.
+- With a recorded [architecture](architecture-format.md#finding-the-architecture), the **Design** section names the parts of it that the story touches, each task's **Context** has the rules that apply to its files, and nothing breaks them: a story that cannot fit is a decision for the user.
 - The design has its **Commands**.
 - A bug has its root cause, with evidence.
 - Every requirement and every scenario is in the **Check** of exactly one task, the one that completes it.

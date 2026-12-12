@@ -4,7 +4,7 @@ These principles remind the agents of what they already know, instead of teachin
 
 | # | Principle | Broken when | Used by |
 |---|-----------|-------------|---------|
-| P1 | Follow the repository's architecture | The change ignores its layers, patterns, or reusable code | Design, test, build |
+| P1 | Follow the repository's architecture | The change ignores the recorded architecture or, without one, the layers, patterns, or reusable code of the existing code | Design, test, build |
 | P2 | Single responsibility (SRP), always | A file has logic its name does not promise, or its own logic is scattered elsewhere | Design, test, build, review |
 | P3 | Domain logic in the domain, always | A business rule sits in a handler, provider, or `Helpers`/`Utils` file, or a value with rules is passed around as a plain string or number | Design, build, review |
 | P4 | Simplest solution (KISS, YAGNI) | It adds something the specification does not need | Design, test, build, review |
