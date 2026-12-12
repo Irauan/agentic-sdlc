@@ -8,7 +8,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/record.sh"
 read_record "$1" | jq -r '
   . as $run | .work as $work
   | def state: $work[.number | tostring].state;
-    # The files of the design, and the ones that the build had to add.
+    # The files of the plan, and the ones that the build had to add.
     def paths: .number as $number | [.files[].path, ($run.runs[] | select(.task == $number) | .extra_files[])];
     def answered: .number as $number | [$run.questions[] | select(.task == $number)] | . != [] and all(.answer != null);
   if .ended != null or (.tasks | length) == 1 then empty else

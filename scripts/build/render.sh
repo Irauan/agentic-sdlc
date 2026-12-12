@@ -61,7 +61,7 @@ read_record "$1" | jq -r --rawfile done "$here/../../docs/definition-of-done.md"
     section("Corrected tests"; .locks[] | select(.corrections != [])
       | "- **\(.task | name), commit \(.commit | short):** \(.reason | line) Supported by \(.supported_by).",
         (.corrections[] | "  - \(.what | line): expected \(.old | line), now \(.new | line)")),
-    section("Departures from the design"; .runs[] | . as $r | .departures[] | "- **\($r.task | name), run \($r.number):** \(.what | line) Why: \(.why | line)"),
+    section("Departures from the plan"; .runs[] | . as $r | .departures[] | "- **\($r.task | name), run \($r.number):** \(.what | line) Why: \(.why | line)"),
     section("Missing from the briefs"; .runs[] | . as $r
       | (.missing[] | "- **\($r.task | name), run \($r.number):** \(.what | line) Found in: \(.where | line)"),
         (.extra_files[] | "- **\($r.task | name), run \($r.number):** changed `\(.)`, which the brief does not name.")),

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Self-check for design-tasks.sh: run with `bash scripts/test-design-tasks.sh`.
+# Self-check for plan-tasks.sh: run with `bash scripts/test-plan-tasks.sh`.
 set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 fails=0
 ok() { echo "ok   $1"; }
 bad() { echo "FAIL $1"; echo "$2"; fails=$((fails+1)); }
-run() { printf '%s\n' "$1" > "$tmp/spec.md"; printf '%s\n' "$2" > "$tmp/design.md"; bash design-tasks.sh "$tmp/spec.md" "$tmp/design.md" 2>&1; }
+run() { printf '%s\n' "$1" > "$tmp/spec.md"; printf '%s\n' "$2" > "$tmp/plan.md"; bash plan-tasks.sh "$tmp/spec.md" "$tmp/plan.md" 2>&1; }
 gives() { # gives <name> <spec> <design> <jq condition>
   if out=$(run "$2" "$3") && jq -e "$4" >/dev/null 2>&1 <<<"$out"; then ok "$1"; else bad "$1" "$out"; fi
 }
@@ -90,8 +90,8 @@ gives "numbers scenarios by their position in the requirement" "$spec" "$design"
   .tasks[1].checks[2].citation == {kind: "scenario", id: "1.2", name: "Long list", text: "- **WHEN** there are 100 labels\n- **THEN** it prints 100"}'
 unix=$(run "$spec" "$design")
 if out=$(run "${spec//$'\n'/$'\r\n'}" "${design//$'\n'/$'\r\n'}") && [[ $out == "$unix" ]]; then ok "Windows line endings"; else bad "Windows line endings" "$out"; fi
-example=$(awk '/^```markdown/ { n++; next } /^```/ { if (n == 2) exit; next } n == 2' ../docs/design.md)
-gives "the example of docs/design.md follows the format" '## Requirements
+example=$(awk '/^```markdown/ { n++; next } /^```/ { if (n == 2) exit; next } n == 2' ../docs/plan.md)
+gives "the example of docs/plan.md follows the format" '## Requirements
 
 1. **Ignore spaces around commas.** Spaces do not matter.
 
@@ -120,6 +120,6 @@ refuses "needs that are not numbers" "${design/'**Needs:** 1'/'**Needs:** the fi
 refuses "loose line" "${design/  - One per line./$'  - One per line.\nLoose.'}" 'Task 2: cannot read "Loose.".'
 refuses "task out of sequence" "${design/'### 2.'/'### 3.'}" 'Task 2: has the number 3; number the tasks from 1, in order.'
 refuses "old format" $'## Design\n\nx\n\n## Tasks\n\n1. **A.** b' 'Before the first task: cannot read'
-refuses "no tasks" $'## Design\n\nx' 'The design has no task'
+refuses "no tasks" $'## Design\n\nx' 'The plan has no task'
 
 [[ $fails == 0 ]] && echo "All passed." || { echo "$fails failed."; exit 1; }

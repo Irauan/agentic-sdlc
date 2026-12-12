@@ -7,7 +7,7 @@ The build loop keeps everything it knows about a run in one folder of the main c
 | `build.json` | The [data](#buildjson) of the run. Everything else comes from it | The scripts, through `record.sh` |
 | `tasks.md` | The [progress list](#tasksmd) | `tasks.sh` |
 | `build.md` | The [record](#buildmd) for people | `render.sh` |
-| `spec.md`, `design.md` | Copies of the issue's documents, taken when the run started | `start.sh` |
+| `spec.md`, `plan.md` | Copies of the issue's documents, taken when the run started | `start.sh` |
 | `briefs/<task>.md` | What the agents of a task receive | `brief.sh` |
 | `nodes/<task>-<round>-<node>.md` | What the agent of a node receives: its brief, its worktree, its checklist, the open findings, what the user answered, and why it starts | `prompt.sh` |
 | `nodes/<task>-<round>-<node>.json` | The [report](#report-of-a-node) of that agent | `prompt.sh` writes it with the items to answer, and the agent fills it in |
@@ -22,7 +22,7 @@ The build loop keeps everything it knows about a run in one folder of the main c
 
 ## Words
 
-- A **task** is named by its number in `design.md`. `all` is the pass over the whole issue. An issue with a single task has only `all`, which does the work of both.
+- A **task** is named by its number in `plan.md`. `all` is the pass over the whole issue. An issue with a single task has only `all`, which does the work of both.
 - A **node** is `test`, `build`, `run-tests`, `verify`, or `review`. A script does `run-tests`, and an agent does each of the others.
 - A **run** is one execution of a node. It has a number that is never used again.
 - A **round** is one pass of a task through its nodes. The first is 1, and each return to `test` or `build` starts the next.
@@ -198,9 +198,9 @@ The run:
 - `session` is the Claude Code session that the run belongs to. The hooks do nothing in any other.
 - `ended` is `null` while the run goes on. `end.sh` ends it. Then it has `at`, `how` (`pull request`, `returned`, or `stopped`), `finished`, which is true only when the whole issue passed, and, for a returned issue, the label that it goes `to`.
 - `base` is the commit where the feature branch started.
-- `commands` has the **Commands** of `design.md`: `tests` and `architecture` are run as they are, and `start` is text for the agents. Each is `null` when the design says `none`.
+- `commands` has the **Commands** of `plan.md`: `tests` and `architecture` are run as they are, and `start` is text for the agents. Each is `null` when the plan says `none`.
 - `tasks_md_hash` is the hash of `tasks.md` as the script last wrote it, so a change made by hand is noticed.
-- `tasks` has the tasks of `design.md`. `scripts/design-tasks.sh` prints them, and the commands, in this form.
+- `tasks` has the tasks of `plan.md`. `scripts/plan-tasks.sh` prints them, and the commands, in this form.
 
 **`work`** has the progress of each task, and of `all`:
 
@@ -249,7 +249,7 @@ An agent ends with one JSON object, in its file in `nodes/`. `receive.sh` takes 
       "send_to": "build",
       "known": null
     },
-    { "item": "principle-P7", "result": "not applicable", "evidence": "The design calls for no pattern." }
+    { "item": "principle-P7", "result": "not applicable", "evidence": "The plan calls for no pattern." }
   ],
   "closed": [],
   "departures": [],
@@ -264,7 +264,7 @@ An agent ends with one JSON object, in its file in `nodes/`. `receive.sh` takes 
 - `result` is `done` or `decision` for `test` and `build`, and `pass`, `fail`, or `decision` for the others. `pass` and `done` have no fail in the checklist. `commit` is the last one of the branch: the one that the node made, or the one that it checked.
 - `checklist` answers each item once, in any order, and no other. With a `decision`, items can be missing, since the work stopped. `result` is `pass`, `fail`, or `not applicable`, always with `evidence`. A `fail` also says the `problem` in one sentence, what it `breaks`, as an item or as a rule in words, the `place`, the `harm`, the commit `since` when the problem exists or `null`, the node to `send_to`, and the number of the finding when it is `known`, which means that the agent received it.
 - `closed` is only for `verify` and `review`: the `finding`, its `status`, and its `evidence`, for each finding received that is no longer a problem. Each finding received is either closed or the `known` one of a fail.
-- `departures` has `what` changed from the design and `why`. `extra_files` has the paths that the brief did not name. `missing` has `what` the brief did not say and `where` the agent found it.
+- `departures` has `what` changed from the plan and `why`. `extra_files` has the paths that the brief did not name. `missing` has `what` the brief did not say and `where` the agent found it.
 - `question` is `null` unless `result` is `decision`. Then it has the `reason`, the `evidence`, and the `recommendation`.
 - `lock` is only for `test`, and is the lock file below. The first `test` of a task always has one. Later, it is `null` when no locked test changed.
 
@@ -379,7 +379,7 @@ The sections are always these, in this order. One with nothing to show says `Non
 
 <Each correction, with the old and the new expectation, the reason, and the requirement.>
 
-## Departures from the design
+## Departures from the plan
 
 ## Missing from the briefs
 

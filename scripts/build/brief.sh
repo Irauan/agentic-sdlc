@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Write one brief per task, the same for its four nodes: brief.sh <issue>. Each has the task as the design has it, with the
+# Write one brief per task, the same for its four nodes: brief.sh <issue>. Each has the task as the plan has it, with the
 # full text of the requirements and scenarios that it cites, and nothing of the other tasks.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/record.sh"

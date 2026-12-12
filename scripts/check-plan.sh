@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Check what keeps a design from being ready and needs no judgment: check-design.sh <spec file> <design file>.
-# Run it in the repository of the design. Prints one line per problem, and exits 1 when there is any. It also prints the reason of
-# each task over the limits of docs/design.md, which is not a problem.
+# Check what keeps a plan from being ready and needs no judgment: check-plan.sh <spec file> <plan file>.
+# Run it in the repository of the plan. Prints one line per problem, and exits 1 when there is any. It also prints the reason of
+# each task over the limits of docs/plan.md, which is not a problem.
 set -euo pipefail
-[[ $# == 2 ]] || { echo "Usage: check-design.sh <spec file> <design file>" >&2; exit 2; }
-plan=$(bash "$(dirname "${BASH_SOURCE[0]}")/design-tasks.sh" "$1" "$2") || { echo "$plan"; exit 1; }
+[[ $# == 2 ]] || { echo "Usage: check-plan.sh <spec file> <plan file>" >&2; exit 2; }
+plan=$(bash "$(dirname "${BASH_SOURCE[0]}")/plan-tasks.sh" "$1" "$2") || { echo "$plan"; exit 1; }
 root=$(git rev-parse --show-toplevel)
 missing=$(jq -r '[.tasks[].files[].path] | unique[]' <<<"$plan" | tr -d '\r' | while IFS= read -r path; do
   [[ -e $root/$path ]] || printf '%s\n' "$path"

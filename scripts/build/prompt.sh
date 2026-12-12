@@ -31,9 +31,9 @@ fi
 
 if [[ $task != all ]]; then into=$(task_head "$record" all); else into=$(git rev-parse -q --verify origin/HEAD || get .base); fi
 if [[ $task == all && $(get '.tasks | length') -gt 1 ]]; then
-  work="The whole issue: the specification in \`$dir/spec.md\` and the design in \`$dir/design.md\`"
+  work="The whole issue: the specification in \`$dir/spec.md\` and the plan in \`$dir/plan.md\`"
 else
-  work="The brief in \`$dir/briefs/$(get 'if $task == "all" then .tasks[0].number else $task end').md\`. Only if it misses something, look in \`$dir/spec.md\`, \`$dir/design.md\`, or the code"
+  work="The brief in \`$dir/briefs/$(get 'if $task == "all" then .tasks[0].number else $task end').md\`. Only if it misses something, look in \`$dir/spec.md\`, \`$dir/plan.md\`, or the code"
 fi
 
 items=$(bash "$here/checklist.sh" "$issue" "$task" "$node")
