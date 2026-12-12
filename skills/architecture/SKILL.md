@@ -15,6 +15,8 @@ Run with no arguments to define the repository's architecture, or with a request
 
 Start from the business, not from the code. Business documents say what the product is for, who uses it, and what they need, such as the opening of the `README.md` or a product brief. Find them by their names, by listing the files without opening them, and read only those. Documents about how the code is built, such as internals, setup, contributing, or API references, are technical: do not open them, and do not open the code, unless the user asks, such as with "document what exists". When a document mixes both, read only its business part.
 
+**When the user asks you to read the code**, such as with "document what exists", also read it: the manifests, the folders, and the source files that show how the project is built. Then the summary also says what the code shows: the stack, with the frameworks and the database the manifests name, the folders and what each holds, and the patterns the files follow. Ask only what neither the documents nor the code show, such as who uses the product or which qualities win; never ask for the stack, the folders, or a pattern that the files show. In **Rounds of proposals**, propose as each decision what the code already does when it suits the project, and say so in its **Why**; where it does not, such as business logic and SQL mixed in the HTTP handlers, propose the best practice instead and say what in the code differs. What the code does differently from the approved decisions goes in **Known gaps**, as **Write the files** says.
+
 Then settle with the user what the project needs, in one message, before proposing any decision. Start with a short summary of what the documents say, naming each one you read. Ask what they leave open: what the product is for, who uses it and how, where it runs, the constraints it has, such as budget, team, deadlines, or regulations, and which qualities win when they conflict, such as speed of delivery, cost, performance, or security. Recommend an answer only where the documents point to one. When the repository says nothing about the project, ask about it and recommend nothing. This message proposes no stack, no structure, and no other decision of the architecture; those come in **Rounds of proposals**.
 
 From the answers, list the items that this project's architecture has to decide. Take them from the topics below only where they apply, and add any other the project needs, such as offline sync for an app that works without a network:
@@ -70,6 +72,7 @@ Turns the decisions into the files of [docs/architecture-format.md](../../docs/a
    - **The code it governs.** Each rule names the folders, files, imports, or calls it allows or forbids, including a rule about data or values, such as how amounts are stored, which currencies may be added, or what logs may hold: name where it applies, such as the amount columns in `src/db/schema/`, the function in `src/shared/money/` that adds amounts, or the calls to the logger. A rule that follows a best practice stays short, but it still names that code and gives its reason.
    - **Its ADR.** Each decision with an ADR links it. A decision the user customized that is cheap to reverse links no ADR and is in none, not even the ADR of the decision it came from, such as the structure's, which records that decision without the user's change.
    - **Detail files** meet the same standard as the index.
+   - **Known gaps.** When the code was read in this run, the index has a **Known gaps** section, as [Index](../../docs/architecture-format.md#index) shows: one line for each file or folder where the code differs from the approved decisions, such as SQL inside the HTTP handlers when the rules put it in `src/db/`, with how it differs and which rule it breaks. When the code differs in nothing, the section says so. When the code was not read, no file has a **Known gaps** section or says anything about the code, such as where it departs from the architecture.
 4. **Link it from the agent instructions.** The link to the index goes in `AGENTS.md`, or in `CLAUDE.md` when the repository has only that one. With neither, propose a new `AGENTS.md` with the link.
 5. **Show them.** In one message, show: the list of every path you will write, each on its own line, not as a range, and marked new or changed; the full content of each file; which decisions got an ADR and which did not; and the change to the agent instructions. Ask the user to approve, or to change anything, such as adding an ADR for another decision or removing one. When they change something, update the files, renumber the ADRs so they have no gaps, fix the links, and show them all again.
 
@@ -89,7 +92,18 @@ Commits the approved files in the skill's own worktree, pushes the branch, and o
 
 ## Revise
 
-Changes a recorded architecture, starting from its decisions.
+Changes a recorded architecture, starting from its decisions, which are already settled.
+
+1. **Read what is recorded.** Read the index that the agent instructions link to, each detail file it links to, and the ADRs in its decision records folder. Do not open the business documents or the code again, unless the user asks you to read the code, as **Learn the project** says.
+2. **Ask what changes.** In one message, summarize the recorded decisions, one line per item, and ask what the user wants to change, unless their request already says it. Do not ask again about the product, the list of items, or any decision they do not want to change.
+3. **Propose only what changes.** Each decision the user wants to change is open, and so is each decision that relied on one of them, such as the libraries, the folders, and how data is stored when the database changes; every other decision stays as recorded and is not proposed again. Name the ones that stay in one line, so the user can reopen one. Decide the open ones in **Rounds of proposals**, with **Current practice**, as for a new architecture.
+4. **Update the same files.** Write and show them as **Write the files** says, with these differences:
+   - Change in place the files that hold an open decision. The index stays where it is, each detail file keeps its path, and no file is created beside them unless a new topic needs one. A changed decision is stated as it holds now, not as a history of the change.
+   - A changed decision that has an ADR, or that gets one now, gets a new ADR, numbered after the highest one in the folder. The old ADR is never rewritten: only its **Status** line changes, to `superseded by [NNNN](NNNN-<kebab-case-title>.md)`, linking the new one. Each file that linked to the old ADR for that decision links to the new one instead. Every other ADR stays byte for byte as it was.
+   - A **Known gaps** section the index already has stays as it is, unless the code is read in this run; then write it again against the decisions as they now are.
+   - The agent instructions already link the index, so they stay unchanged.
+   - Show only the files that change, marked changed or new. Show the full content of each, except the old ADR, of which show only its new **Status** line.
+5. **Deliver** them as **Deliver** says, with a commit message that says what changed, such as `docs(architecture): move Tally from SQLite to PostgreSQL`.
 
 ## Report
 
