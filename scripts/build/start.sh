@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Start the record of a run: start.sh <issue> <spec file> <design file> <feature branch> [slots, 1 to 3].
-# Run it in the repository. Exits 1 and changes nothing when the issue already has a run or the design cannot be read.
+# Start the record of a run: start.sh <issue> <spec file> <plan file> <feature branch> [slots, 1 to 3].
+# Run it in the repository. Exits 1 and changes nothing when the issue already has a run or the plan cannot be read.
 set -euo pipefail
 here=$(dirname "${BASH_SOURCE[0]}")
 source "$here/record.sh"
-[[ $# == 4 || $# == 5 ]] || stop "Usage: start.sh <issue> <spec file> <design file> <feature branch> [slots]"
-issue=$1 spec=$2 design=$3 branch=$4 slots=${5:-3}
+[[ $# == 4 || $# == 5 ]] || stop "Usage: start.sh <issue> <spec file> <plan file> <feature branch> [slots]"
+issue=$1 spec=$2 plan_file=$3 branch=$4 slots=${5:-3}
 [[ $issue =~ ^[1-9][0-9]*$ ]] || stop "\"$issue\" is not the number of an issue."
 [[ $slots =~ ^[1-3]$ ]] || stop "The slots go from 1 to 3, not \"$slots\"."
 git check-ref-format --branch "$branch" >/dev/null 2>&1 || stop "\"$branch\" is not a valid branch name."
@@ -17,7 +17,7 @@ if [[ -f $dir/build.json ]]; then
   old=$(read_record "$issue" | jq -r 'if .ended then .started_at | gsub(":"; "") else empty end' | tr -d '\r')
   [[ -n $old ]] || stop "Issue $issue already has a run in $dir."
 fi
-plan=$(bash "$here/../design-tasks.sh" "$spec" "$design") || stop "$plan"
+plan=$(bash "$here/../plan-tasks.sh" "$spec" "$plan_file") || stop "$plan"
 
 # A repository that was cloned empty does not know its default branch.
 git rev-parse -q --verify origin/HEAD >/dev/null || git remote set-head origin --auto >/dev/null 2>&1 || true
@@ -49,6 +49,6 @@ mkdir -p "$dir" "$(dirname "$exclude")"
 grep -qxF '.worktrees/' "$exclude" 2>/dev/null || echo '.worktrees/' >> "$exclude"
 [[ -z $old ]] || mv "$dir/build.json" "$dir/build-$old.json"
 cp "$spec" "$dir/spec.md"
-cp "$design" "$dir/design.md"
+cp "$plan_file" "$dir/plan.md"
 save_record "$issue" "$data"
 echo "$dir"

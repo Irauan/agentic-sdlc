@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read the commands and the tasks of a design ($2) in the format of docs/design.md, with the text they cite from its
+# Read the commands and the tasks of a plan ($2) in the format of docs/plan.md, with the text they cite from its
 # specification ($1). Prints JSON: {commands: {tests, architecture, start}, specification: [{kind, id, name}], tasks: [...]}, with
 # null for a command that is none. The specification lists every requirement and scenario.
 # Each task has: number, name, result, needs [number], files [{path, new, test}], large (text or null), interface [text],
@@ -7,7 +7,7 @@
 # A citation has: {kind (requirement or scenario), id ("8" or "8.1"), name, text}
 # If it cannot read something, prints one line per problem instead and exits 1.
 set -euo pipefail
-[[ $# == 2 ]] || { echo "Usage: design-tasks.sh <spec file> <design file>" >&2; exit 2; }
+[[ $# == 2 ]] || { echo "Usage: plan-tasks.sh <spec file> <plan file>" >&2; exit 2; }
 out=$(jq -n --rawfile spec "$1" --rawfile design "$2" '
 def lines: gsub("\r"; "") | split("\n") | map(sub("[ \t]+$"; ""));
 def joined: join("\n") | gsub("^\n+|\n+$"; "");
@@ -108,7 +108,7 @@ def citable:
     elif $l | test("^  - ") then item($l)
     else unreadable($l) end)
   | (if .in_tasks then finish else . end)
-  | if .tasks == [] and .problems == [] then .problems = ["- The design has no task under \"## Tasks\"."] else . end
+  | if .tasks == [] and .problems == [] then .problems = ["- The plan has no task under \"## Tasks\"."] else . end
   | reduce ("Tests", "Architecture", "Start") as $name (.;
       if .commands | has($name | ascii_downcase) then . else .problems += ["- Commands: has no \"\($name)\"."] end)
   | if .problems == [] then {commands, specification: [$cited[] | {kind, id, name}], tasks: .tasks | map({number, name, result, needs, files, large, interface, context, part_of: (.part_of // []), checks})}

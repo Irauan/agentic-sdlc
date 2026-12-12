@@ -1,6 +1,6 @@
 ---
 name: build-loop
-description: Build one designed GitHub issue in backlog:designed, named by the user or chosen from a list, until it meets the definition of done, and open its pull request. New agents write the tests, build, verify, and review each task in rounds, and the user is asked only for decisions that are theirs. It also continues an issue in lane:build. Show one preview and wait for approval before starting.
+description: Build one GitHub issue in build:planned, or in backlog:refined after planning it with build-plan, named by the user or chosen from a list, until it meets the definition of done, and open its pull request. New agents write the tests, build, verify, and review each task in rounds, and the user is asked only for decisions that are theirs. It also continues an issue in lane:build. Show one preview and wait for approval before starting.
 ---
 
 # Build loop
@@ -13,14 +13,19 @@ The scripts are in `scripts/build/` of this plugin, two folders above this skill
 
 ## Input
 
-An issue can be built when it is open, has the type `Feature` or `Bug`, a `spec.md`, a `design.md`, no `question` label, and no open pull request that closes it, and either of these:
+An issue can be built when it is open, has the type `Feature` or `Bug`, a `spec.md`, no `question` label, and no open pull request that closes it, and one of these:
 
-- It is in `lane:backlog` with `backlog:designed` as its sole `backlog:` label.
-- It is in `lane:build`, from a run that was interrupted or ended early. See [Continue a run](#continue-a-run).
+- It is in `lane:backlog` with `backlog:refined` as its sole `backlog:` label. It has no plan yet: see [Plan first](#plan-first).
+- It is in `lane:build` with `build:planned`, and has a `plan.md`.
+- It is in `lane:build` with another state or none, from a run that was interrupted or ended early, and has a `plan.md`. See [Continue a run](#continue-a-run).
 
-Build the one the user names by number or link. If the user names none, list the issues that meet those conditions, each with its number, title, playbook, and lane, and ask which one to build; do not pick one yourself. If the named issue does not qualify, say why, change nothing, and stop. If its type is missing, or it was never designed, say which skill comes first.
+Build the one the user names by number or link. If the user names none, list the issues that meet those conditions, each with its number, title, playbook, lane, and state, and ask which one to build; do not pick one yourself. If the named issue does not qualify, say why, change nothing, and stop. If its type is missing, or it was never refined, say which skill comes first. If it is in `backlog:designed` or has a `design.md`, it was planned before version 0.18.0: say to run [setup](../setup/SKILL.md), which moves it to the build lane, change nothing, and stop.
 
-Save its two documents in a temporary folder and check them with `bash "<plugin>/scripts/check-design.sh" <spec file> <design file>`. If it names a problem, the issue has to be designed again, as happens with one designed before version 0.15.0: say so, with what the script said, change nothing, and stop.
+Save its two documents in a temporary folder and check them with `bash "<plugin>/scripts/check-plan.sh" <spec file> <plan file>`. If it names a problem, the issue has to be planned again, as happens with one planned before version 0.15.0: say so, with what the script said, change nothing, and stop.
+
+## Plan first
+
+An issue in `backlog:refined` is planned before it is built: the plan is the first part of the loop. Follow [build-plan](../build-plan/SKILL.md) for it, which writes the plan without asking for approval. If the plan ends in a question or returns the issue to refinement, report that as build-plan says and stop. Once it is planned, the issue is in `build:planned`: check its documents as [Input](#input) says and go on to the [Preview](#preview), the only approval of the run.
 
 ## Preview
 
@@ -40,7 +45,7 @@ Ask for approval, and change nothing until it comes, on the machine or on GitHub
 After the approval, reread the issue. If its documents, type, or labels changed, show the preview again. Then fetch, so that the work starts from the current default branch, create the approved missing labels, and run in order:
 
 ```
-bash "<plugin>/scripts/build/start.sh" <issue> <spec file> <design file> <feature branch> [slots]
+bash "<plugin>/scripts/build/start.sh" <issue> <spec file> <plan file> <feature branch> [slots]
 bash "<plugin>/scripts/build/brief.sh" <issue>
 bash "<plugin>/scripts/build/worktree.sh" <issue> all
 git push -u origin <feature branch>
@@ -83,7 +88,7 @@ A task stopped, and the others go on. Show the user the question right away, fro
 
 - **The user decides:** record it with `answer.sh <issue> <question> "<answer>"`, and call `next.sh` for the task. The agents receive the answer.
 - **The loop was stopped, and the user lets it go on:** the same. Every count starts again.
-- **The specification or the design is wrong:** go to [Return](#return).
+- **The specification or the plan is wrong:** go to [Return](#return).
 - **The user cannot decide now:** let the running tasks finish and join. Then post the question on the issue as a comment, add `question`, and verify both. Keep the lane and the state, and leave the question without an answer in the record. The issue is skipped until someone answers and removes the label.
 - **The user ends the run:** go to [End a run](#end-a-run).
 
@@ -97,14 +102,14 @@ Never open the pull request in another way, and never merge it.
 
 ## Return
 
-When the specification or the design is wrong, recommend returning the issue, and say where to: `backlog:intake` for the specification, or `backlog:refined` for the design. Show the exact comment that explains the problem and what the next step needs to settle, and wait for the user's approval. Then:
+When the specification or the plan is wrong, recommend returning the issue, and say where to: `backlog:intake` for the specification, or `backlog:refined` for the plan. Show the exact comment that explains the problem and what the next step needs to settle, and wait for the user's approval. Then:
 
 1. Post the comment, and verify it.
 2. Wait for the agents that are running, or stop them if the user prefers.
 3. Run `end.sh <issue> returned <backlog:intake or backlog:refined>`, `state.sh <issue>`, and `send.sh <issue>`.
-4. Verify the labels, that `spec.md` and `design.md` did not change, and that the issue is open.
+4. Verify the labels, that `spec.md` and `plan.md` did not change, and that the issue is open.
 
-The branch is kept. [Backlog refine](../backlog-refine/SKILL.md) or [backlog design](../backlog-design/SKILL.md) can then pull the issue, and a later run starts again on the same branch.
+The branch is kept. [Backlog refine](../backlog-refine/SKILL.md) or [build plan](../build-plan/SKILL.md) can then pull the issue, and a later run starts again on the same branch.
 
 ## End a run
 
@@ -112,11 +117,11 @@ When the user ends the run, stop its agents, run `end.sh <issue> stopped` and `s
 
 ## Continue a run
 
-For an issue in `lane:build`, look for `.worktrees/build-<issue>/build.json` in the main checkout.
+For an issue in `lane:build` that is not in `build:planned`, look for `.worktrees/build-<issue>/build.json` in the main checkout.
 
 - **It is there, and its `ended` is `null`:** before asking for approval, show its `tasks.md`, when the record was last updated, which is `updated_at`, and which session it belongs to. Warn that the other session may still be running it, and that two would damage each other's work. After the approval, run `resume.sh <issue>`, set the [task list](#task-list), and do what it prints. Do not run the commands of [Start](#start).
 - **It is not there, or it ended:** say so, and that the tasks go through every step again from the first one, on the branch that is on the remote, so what is already right passes without being built again. Show the [Preview](#preview), and [start](#start) with that branch after the approval.
 
 ## Report
 
-At the end, say how the run ended, with the link of the pull request or of the issue. Then, in a few lines and from `build.md`: how many rounds and findings there were, what was corrected in the tests, the departures from the design, what the briefs were missing, how many tokens the agents used, and whether the documents and labels were verified.
+At the end, say how the run ended, with the link of the pull request or of the issue. Then, in a few lines and from `build.md`: how many rounds and findings there were, what was corrected in the tests, the departures from the plan, what the briefs were missing, how many tokens the agents used, and whether the documents and labels were verified.

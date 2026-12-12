@@ -5,11 +5,11 @@ description: Set up the current GitHub repository for the Agentic SDLC plugin, s
 
 # Setup
 
-Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository and the issue types. Run each step below in order. A step only adds what is missing: it never deletes, renames, or changes what the repository already has, except [Playbook labels](#playbook-labels), which migrates them with the user's approval, and [Architecture](#architecture), which only reports. Steps are safe to run again.
+Follow [docs/github-issues.md](../../docs/github-issues.md) for the repository and the issue types. Run each step below in order. A step only adds what is missing: it never deletes, renames, or changes what the repository already has, except [Playbook labels](#playbook-labels) and [Designed issues](#designed-issues), which migrate with the user's approval, and [Architecture](#architecture), which only reports. Steps are safe to run again.
 
 ## GitHub CLI
 
-Compare the version from `gh --version` with the one the [documents](../../docs/github-issues.md#documents) need. If it is older, say that intake, refinement, design, and the build loop will not run until it is upgraded, and how to upgrade it the way it was installed, such as `winget upgrade --id GitHub.cli` or `brew upgrade gh`, or from https://cli.github.com. Do not upgrade it yourself. Go to the next step either way.
+Compare the version from `gh --version` with the one the [documents](../../docs/github-issues.md#documents) need. If it is older, say that intake, refinement, the plan, and the build loop will not run until it is upgraded, and how to upgrade it the way it was installed, such as `winget upgrade --id GitHub.cli` or `brew upgrade gh`, or from https://cli.github.com. Do not upgrade it yourself. Go to the next step either way.
 
 ## Issue types
 
@@ -35,6 +35,17 @@ Earlier versions of the plugin recorded an issue's [playbook](../../docs/playboo
 6. Delete the labels that exist with `gh label delete <name> --yes`, and list the repository's labels to verify that they are gone. Leave any other `playbook:` label and report it.
 
 After a migration, say that other open Claude Code sessions need `/reload-plugins`, since the hook of an earlier version still looks for the labels.
+
+## Designed issues
+
+Before version 0.18.0, design was a step of the backlog lane: it wrote `design.md` and set `backlog:designed`. Now it is [build-plan](../build-plan/SKILL.md), the first step of the build lane, which writes `plan.md` and sets `lane:build` with `build:planned`. If the repository has no `backlog:designed` label and no open issue in `lane:build` has a `design.md`, say there is nothing to migrate and go to the next step.
+
+1. List the open issues with `backlog:designed`, and the open issues in `lane:build`, with `--state open --limit 1000`, and read the documents of each, as [github-issues.md](../../docs/github-issues.md#documents) describes.
+2. Show what changes for each one: an issue in `backlog:designed` goes to `lane:build` with `build:planned`, and its `design.md` is renamed to `plan.md`; an issue already in `lane:build` keeps its labels, and only its `design.md` is renamed. Show apart any issue that has both a `design.md` and a `plan.md`, or `backlog:designed` without a `design.md`, and change nothing for it: it has to be planned again. Say that the `backlog:designed` label will then be deleted from the repository, which cannot be undone, and how many closed issues and pull requests will lose it.
+3. Wait for one explicit approval of the whole migration. Without it, change nothing in this step.
+4. For each approved issue, rename the document with `gh issue artifact edit <issue> <number> --name plan.md`, which keeps its history, and then, for one in `backlog:designed`, replace `lane:backlog` and `backlog:designed` with `lane:build` and `build:planned` in a separate command. Verify the documents and the labels of each one.
+5. List again. Go on only if no open issue has `backlog:designed` and no approved issue has a `design.md`. Otherwise keep the label, report which issues are left, and say that running setup again finishes them.
+6. Delete `backlog:designed` with `gh label delete backlog:designed --yes`, and list the repository's labels to verify that it is gone.
 
 ## Architecture
 

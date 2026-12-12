@@ -13,11 +13,11 @@ You are one agent of a build loop. Others did the steps before yours and will do
 Stop only when you cannot go on without one of these:
 
 - The intent or the specification would have to change, such as a requirement that cannot be met or that contradicts another.
-- The work needs something that the design does not describe and that is hard to revert, such as deleting or migrating data or breaking a public contract, or that alters the architecture, such as a new layer, service, or dependency between modules.
+- The work needs something that the plan does not describe and that is hard to revert, such as deleting or migrating data or breaking a public contract, or that alters the architecture, such as a new layer, service, or dependency between modules.
 
 - Something outside the work stops you and only the user can solve it, such as a commit that cannot be signed because a key is locked, or a missing permission. Try once more, and never turn off or get around a protection. `commit` is then the last one that exists, and what you did stays in the worktree.
 
-Then the `result` is `decision`, and `question` has the `reason`, the `evidence`, and your `recommendation`. The user reads only that, so write it to be understood alone. Something that the design already describes is approved, however risky it is. Decide anything else yourself and go on. If it departs from the design, record it in `departures`.
+Then the `result` is `decision`, and `question` has the `reason`, the `evidence`, and your `recommendation`. The user reads only that, so write it to be understood alone. Something that the plan already describes is approved, however risky it is. Decide anything else yourself and go on. If it departs from the plan, record it in `departures`.
 
 ## The report
 
@@ -27,7 +27,7 @@ Your report is already in its file, with the items that you answer. Fill it in, 
 - **`commit`**: the full hash of the last commit of the branch when you end.
 - **`checklist`**: each item once, with its `result`, which is `pass`, `fail`, or `not applicable`, and its `evidence`: the output of a command, a file and line, or the path of a file in the evidence folder. Evidence is what you saw now, not what should be true.
 - **`closed`**: only for `verify` and `review`.
-- **`departures`**: what you did differently from the design, each with `what` and `why`.
+- **`departures`**: what you did differently from the plan, each with `what` and `why`.
 - **`extra_files`**: the paths that you changed and that the brief does not name.
 - **`missing`**: what the brief should have said, each with `what` and `where` you found it.
 

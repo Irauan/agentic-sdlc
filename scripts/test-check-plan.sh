@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Self-check for check-design.sh: run with `bash scripts/test-check-design.sh`.
+# Self-check for check-plan.sh: run with `bash scripts/test-check-plan.sh`.
 set -uo pipefail
 shopt -s lastpipe # so that a failure inside a pipe is counted
-check="$(cd "$(dirname "$0")" && pwd)/check-design.sh"
+check="$(cd "$(dirname "$0")" && pwd)/check-plan.sh"
 tmp=$(mktemp -d); trap 'cd /; rm -rf "$tmp"' EXIT
 cd "$tmp" && git init -q . && touch old.sh
 fails=0
@@ -26,7 +26,7 @@ task() { # task <number> <needs> <files> <checks, separated by |> [contribution]
 }
 design() { printf '## Design\n\n- **Commands:**\n  - **Tests:** none\n  - **Architecture:** none\n  - **Start:** none\n\n## Tasks\n\n'; cat; }
 one='**Requirement 1, One:** x' two='**Requirement 2, Two:** x' edge='**Scenario 2.1, Edge:** x'
-run() { printf '%s\n' "$spec" > spec.md; design > design.md; bash "$check" spec.md design.md 2>&1; }
+run() { printf '%s\n' "$spec" > spec.md; design > plan.md; bash "$check" spec.md plan.md 2>&1; }
 passes() { # passes <name> <text in the output>, with the tasks on stdin
   local out; if out=$(run) && [[ $out == *"$2"* && ( -n $2 || -z $out ) ]]; then echo "ok   $1"; else bad "$1" "$out"; fi
 }
@@ -34,7 +34,7 @@ refuses() { # refuses <name> <problem>, with the tasks on stdin
   local out; if out=$(run) || [[ $(grep -c '^- ' <<<"$out") != 1 || $out != *"$2"* ]]; then bad "$1 (expected only: $2)" "$out"; else echo "ok   $1"; fi
 }
 
-{ task 1 none '`old.sh`, `new.sh` (new)' "$one" 'Requirement 2, Two'; task 2 1 '`new.sh`' "$two|$edge"; } | passes "a good design" ""
+{ task 1 none '`old.sh`, `new.sh` (new)' "$one" 'Requirement 2, Two'; task 2 1 '`new.sh`' "$two|$edge"; } | passes "a good plan" ""
 { task 1 none none "$one"; task 2 1 none "$two"; } | refuses "a scenario that no task completes" 'Scenario 2.1, Edge: no task completes it.'
 { task 1 none none "$one|$two|$edge"; task 2 1 none "$two"; } | refuses "a requirement completed twice" 'Requirement 2, Two: tasks 1 and 2 complete it'
 { task 1 none none "$one|$two|$edge"; task 2 1 none Plain 'Requirement 2, Two'; } | refuses "a contribution after the end" 'Task 2, Task 2, contributes to Requirement 2, Two, and no later task completes it.'
@@ -54,7 +54,7 @@ spec=$short
 
 task 1 none none "$one|$two|$edge" | sed '/Context/,/Known/d' | refuses "a task without a part" 'Task 1: has no "Context".'
 design() { printf '## Design\n\n- **Commands:**\n  - **Tests:** none\n  - **Architecture:** none\n\n## Tasks\n\n'; cat; }
-task 1 none none "$one|$two|$edge" | refuses "a design without a command" 'Commands: has no "Start".'
+task 1 none none "$one|$two|$edge" | refuses "a plan without a command" 'Commands: has no "Start".'
 design() { printf '## Design\n\n- **Commands:**\n  - **Tests:** none\n  - **Architecture:** none\n  - **Start:** none\n\n## Tasks\n\n'; cat; }
 
 # Two tasks need nothing. One is needed by two tasks that nothing needs, and the other by one that three others need.

@@ -23,7 +23,7 @@ case "$1 $2 ${3:-}" in
 esac
 G
 chmod +x "$GH_FOLDER/bin/gh"; export PATH=$GH_FOLDER/bin:$PATH
-printf 'lane:backlog\nbacklog:designed\narea:cli\n' > "$GH_FOLDER/labels"; echo '[{"number": 1, "name": "spec.md", "body": "x"}]' > "$GH_FOLDER/documents"
+printf 'lane:backlog\nbuild:planned\narea:cli\n' > "$GH_FOLDER/labels"; echo '[{"number": 1, "name": "spec.md", "body": "x"}]' > "$GH_FOLDER/documents"
 labels() { sort "$GH_FOLDER/labels" | tr -d '\r' | paste -sd ' '; }
 is() { [[ $2 == "$3" ]] && ok "$1" || bad "$1 (expected: $3)" "$2"; }
 refuses() { # refuses <name> <text> <command...>

@@ -35,7 +35,7 @@ sample_repo() { # Moves into a new repository with one commit, and sets $sample 
   - **WHEN** the name is empty
   - **THEN** it prints the plain greeting
 S
-  cat > "$sample/design.md" <<'S'
+  cat > "$sample/plan.md" <<'S'
 ## Design
 
 One script prints the greeting.
@@ -77,7 +77,7 @@ The command greets who it is told to.
   - **Scenario 2.1, Empty name:** the output is `Hello`.
 S
 }
-start_sample() { bash "$scripts/build/start.sh" 7 "$sample/spec.md" "$sample/design.md" feat/7-greeting "$@"; }
+start_sample() { bash "$scripts/build/start.sh" 7 "$sample/spec.md" "$sample/plan.md" feat/7-greeting "$@"; }
 change_record() { save_record 7 "$(read_record 7 | jq "$@")"; } # change_record <jq arguments>
 commit_file() { echo "$2" > "$1"; git add "$1"; git commit -qm "${3:-feat: change $1}"; } # commit_file <file> <text> [message]
 begin() { # begin <task or all> <node> <round> [findings as JSON]: what next.sh does when it starts a node at the branch's last commit
@@ -114,10 +114,10 @@ refuses() { # refuses <name> <text of the reason> <command...>: exits 1 and leav
 sample_repo
 start="$scripts/build/start.sh"
 echo "## Requirements" > "$tmp/empty.md"
-refuses "a design that cannot be read" 'Requirement 2 is not in the specification' bash "$start" 7 "$tmp/empty.md" "$sample/design.md" feat/7-greeting
+refuses "a plan that cannot be read" 'Requirement 2 is not in the specification' bash "$start" 7 "$tmp/empty.md" "$sample/plan.md" feat/7-greeting
 refuses "too many slots" 'from 1 to 3' start_sample 4
-refuses "an issue that is not a number" 'not the number' bash "$start" ../7 "$sample/spec.md" "$sample/design.md" feat/7-greeting
-refuses "no session" 'CLAUDE_CODE_SESSION_ID' env -u CLAUDE_CODE_SESSION_ID bash "$start" 7 "$sample/spec.md" "$sample/design.md" feat/7-greeting
+refuses "an issue that is not a number" 'not the number' bash "$start" ../7 "$sample/spec.md" "$sample/plan.md" feat/7-greeting
+refuses "no session" 'CLAUDE_CODE_SESSION_ID' env -u CLAUDE_CODE_SESSION_ID bash "$start" 7 "$sample/spec.md" "$sample/plan.md" feat/7-greeting
 
 git config commit.gpgsign true; git config gpg.format openpgp; git config gpg.program false
 refuses "commits that cannot be signed" 'could not sign' start_sample
@@ -127,7 +127,7 @@ check "ties the run to the session, branch and commit" record_has '.issue == 7 a
   and .base == "'"$(git rev-parse HEAD)"'" and .slots == 3 and .ended == null and .commands.tests == "bash test-all.sh"'
 check "has every task waiting, and the whole issue" record_has '(.tasks | map(.number)) == [1, 2] and (.work | keys) == ["1", "2", "all"]
   and all(.work[]; .state == "waiting" and .round == 0) and .work["2"].branch == "feat/7-greeting-task-2"'
-check "copies the documents" cmp "$sample/design.md" .worktrees/build-7/design.md
+check "copies the documents" cmp "$sample/plan.md" .worktrees/build-7/plan.md
 [[ -z $(git status --porcelain) ]] && ok "Git would commit nothing" || bad "Git would commit nothing" "$(git status --porcelain)"
 refuses "a second run" 'already has a run' start_sample
 
@@ -166,7 +166,7 @@ check "starts from where the kept branch left main" record_has '.base == "'"$fir
 
 # An issue with a single task has only the pass over the whole issue.
 sed '4,$d' "$sample/spec.md" > "$tmp/spec.md"
-sed '/^### 2/,$d; /Part of/,/Requirement 2/d' "$sample/design.md" > "$tmp/design.md"
-check "single task" bash "$start" 8 "$tmp/spec.md" "$tmp/design.md" feat/8-greeting
+sed '/^### 2/,$d; /Part of/,/Requirement 2/d' "$sample/plan.md" > "$tmp/plan.md"
+check "single task" bash "$start" 8 "$tmp/spec.md" "$tmp/plan.md" feat/8-greeting
 [[ $(read_record 8 | jq -c '.work | keys') == '["all"]' ]] && ok "single task has only the whole issue" || bad "single task has only the whole issue"
 finish

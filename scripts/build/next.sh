@@ -108,7 +108,7 @@ end_round() {
   if [[ $(get "$open \$open | length") == 0 ]]; then stop "Nothing is left to fix, and the work does not pass:"$'\n'"$1"; fi
   if ! reasons=$(bash "$here/stop.sh" "$issue" "$task"); then
     ask stopped "$(sed '/^$/,$d' <<<"$reasons" | paste -sd ' ')" "$(sed '1,/^$/d' <<<"$reasons")" \
-      "Read the open findings. Let the loop go on if they can still be fixed, return the issue if its design or its specification is wrong, or end the run."
+      "Read the open findings. Let the loop go on if they can still be fixed, return the issue if its plan or its specification is wrong, or end the run."
   fi
   if [[ $(get "$open for_test | length") != 0 ]]; then next_round test; else next_round build; fi
 }

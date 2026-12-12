@@ -27,8 +27,8 @@ gh issue create --title x --body-file b.md --label "lane:backlog,backlog:intake"
 expect allow "comment that mentions the label" 'gh issue comment 5 --body "now in backlog:refined"'
 expect allow "edit whose body mentions the label" 'gh issue edit 5 --body "after backlog:refined"'
 expect allow "edit that removes the label" 'gh issue edit 5 --remove-label backlog:refined'
-expect allow "edit that moves the issue to designed" 'gh issue edit 5 --remove-label backlog:refined --add-label backlog:designed'
-expect allow "edit that moves the issue to designed, added first" 'gh issue edit 5 --add-label "backlog:designed" --remove-label "backlog:refined"'
+expect allow "edit that moves the issue to planned" 'gh issue edit 5 --remove-label lane:backlog,backlog:refined --add-label lane:build,build:planned'
+expect allow "edit that moves the issue to planned, added first" 'gh issue edit 5 --add-label "lane:build,build:planned" --remove-label "lane:backlog,backlog:refined"'
 expect allow "edit that returns the issue to intake" 'gh issue edit 5 --remove-label backlog:refined --add-label backlog:intake'
 expect allow "list by label" 'gh issue list --label backlog:refined'
 expect block "create with --label" 'gh issue create --title x --label backlog:refined'
@@ -82,7 +82,7 @@ bug=$spec$'\n\n## Acceptance scenarios\n\n- **A (1)**\n  - **WHEN** a\n  - **THE
 expect block "type set in the same command" "gh issue edit 4 --type Bug $label"
 expect block "type set in the same command, with =" "gh issue edit 4 $label --type=Bug"
 expect block "type removed in the same command" "gh issue edit 4 $label --remove-type"
-GH_DOCS=$(docs design.md "$design" spec.md "$spec")
+GH_DOCS=$(docs plan.md "$design" spec.md "$spec")
 expect allow "valid spec.md after another document" "$add"
 GH_DOCS=
 expect block "documents that cannot be read" "$add"
@@ -92,7 +92,7 @@ if [[ -s $GH_LOG ]]; then echo "FAIL nothing should be commented yet"; fails=$((
 GH_DOCS=$(docs)
 expect block "no documents" "$add"
 said "comment says spec.md is missing" "no document named spec.md"
-GH_DOCS=$(docs design.md "$spec" Spec.md "$spec")
+GH_DOCS=$(docs plan.md "$spec" Spec.md "$spec")
 expect block "no document with the exact name" "$add"
 GH_DOCS=$(docs spec.md "$spec" spec.md "$spec")
 expect block "repeated spec.md" "$add"
@@ -101,7 +101,7 @@ GH_DOCS=$(docs spec.md "Intake notes.")
 expect block "malformed spec.md" "$add"
 said "comment lists the problems" 'Missing section "Story"'
 GH_DOCS=$(docs spec.md "$spec"$'\n\n'"$design")
-expect block "spec.md that also holds the design" "$add"
+expect block "spec.md that also holds the plan" "$add"
 GH_DOCS=$(docs spec.md "$spec")
 GH_ISSUE=$(issue OPEN Bug)
 expect block "bug without a reproduction" "$add"
