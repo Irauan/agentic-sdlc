@@ -13,7 +13,6 @@ Write the content in English, as [language.md](language.md) requires. Keep the h
   - **Tests:** `<command that runs the full test suite>`, or none
   - **Architecture:** `<command that runs the architecture tests>`, or none
   - **Start:** <how to start the product, or none>
-- **Root cause:** <bugs only: the cause and its evidence, such as a file and line>
 - **Rejected:** <a real alternative>, because <reason>.
 
 ## Tasks
@@ -42,9 +41,9 @@ Describe the approach in words, naming the files, modules, or contracts it touch
 
 **Commands** always has its three lines. **Tests** and **Architecture** are each one command that runs as it is from the root of a clean copy of the repository, so it also installs what the tests need, as in `npm ci && npm test`. It fails when a test fails, since a script runs it. Write `none` when the repository has no such tests.
 
-Write one **Rejected** line per alternative that was seriously possible, and none when there was no real alternative. A bug always has its **Root cause**, with evidence.
+Write one **Rejected** line per alternative that was seriously possible, and none when there was no real alternative.
 
-Match the depth to the work: a small change gets a few lines and can have a single task. This is a complete plan for a small bug:
+Match the depth to the work: a small change gets a few lines and can have a single task. This is a complete plan for a small change:
 
 ```markdown
 ## Design
@@ -55,7 +54,6 @@ Trim the label before comparing it, in the one function every caller uses.
   - **Tests:** `bash scripts/test-labels.sh`
   - **Architecture:** none
   - **Start:** `bash scripts/labels.sh "<labels>"`
-- **Root cause:** `parse_label` (`scripts/labels.sh:12`) splits on commas and keeps the space, so `"a, b"` gives `" b"`.
 - **Rejected:** trimming in each caller, because a new caller could miss it.
 
 ## Tasks
@@ -107,7 +105,6 @@ An issue is planned when it meets every item below. `scripts/check-plan.sh` chec
 - The approach says what changes and why, and follows from how the code works today.
 - With a recorded [architecture](architecture-format.md#finding-the-architecture), the **Design** section names the parts of it that the story touches, each task's **Context** has the rules that apply to its files, and nothing breaks them: a story that cannot fit is a decision for the user.
 - The plan has its **Commands**.
-- A bug has its root cause, with evidence.
 - Every requirement and every scenario is in the **Check** of exactly one task, the one that completes it.
 - Every task has its parts, is within the limits or says why not, can be verified when finished, leaves the repository working, and needs only earlier tasks.
 - Someone could write the tests of each task, and build it, from its text and the specification alone.

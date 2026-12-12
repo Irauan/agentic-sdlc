@@ -15,7 +15,7 @@ An issue is ready for planning when it is open in `lane:backlog` with `backlog:r
 
 ## Draft the plan
 
-Read the issue's title, body, documents, type, areas, and discussion, and the issues it links to. The type is its [playbook](../../docs/playbooks.md), `spec.md` is the specification, and the body is only the original idea; the discussion supplies answers to questions the plan asked before. Study the code the story touches as deeply as its complexity needs. For a bug, find the root cause and its evidence.
+Read the issue's title, body, documents, type, areas, and discussion, and the issues it links to. The type is its [playbook](../../docs/playbooks.md), `spec.md` is the specification, and the body is only the original idea; the discussion supplies answers to questions the plan asked before. Study the code the story touches as deeply as its complexity needs.
 
 Find the repository's recorded architecture as [docs/architecture-format.md](../../docs/architecture-format.md#finding-the-architecture) says, and read the parts the story touches. Place the new work where it says, even where the existing code differs. Without one, follow the existing code. If the story cannot be built within it, such as when it needs a dependency that a rule forbids, do not design around the rule or record a departure from it: raise it as a decision for the user, with the rule, why the story needs to break it, and a recommended answer, such as revising the architecture first with the [architecture](../architecture/SKILL.md) skill and then planning again.
 
