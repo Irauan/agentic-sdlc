@@ -49,7 +49,9 @@ The rounds end when every confirmed item is decided.
 
 ## Current practice
 
-Practices change, so look them up in each run; the plugin keeps no catalog of them. Before each round, search the web with the tools this session has, such as WebSearch and WebFetch, for the current recommended practice of each decision in it, for this project's kind and technologies, such as a framework's own guide to its layout. Prefer the official documentation of a technology, then well-known published references.
+Practices change, so look them up in each run; the plugin keeps no catalog of them. Before each round, search the web with the web tools, WebSearch and WebFetch, for the current recommended practice of each decision in it, for this project's kind and technologies, such as a framework's own guide to its layout. Prefer the official documentation of a technology, then well-known published references.
+
+The web tools are the only way this skill reaches the web. Never fetch a page through the shell or any other tool, such as `curl`, `wget`, or `Invoke-WebRequest` through Bash or PowerShell: when WebSearch and WebFetch are denied or missing, the web is not available to this run, as the user chose.
 
 Under every proposal, after **Why** and **Cost**, write a **Source** line in one of these two forms, and no other, such as the user's answers or the README:
 
