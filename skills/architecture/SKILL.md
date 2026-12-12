@@ -47,7 +47,14 @@ The rounds end when every confirmed item is decided.
 
 ## Current practice
 
-Looks up the practices during the run and links the source of each proposal.
+Practices change, so look them up in each run; the plugin keeps no catalog of them. Before each round, search the web with the tools this session has, such as WebSearch and WebFetch, for the current recommended practice of each decision in it, for this project's kind and technologies, such as a framework's own guide to its layout. Prefer the official documentation of a technology, then well-known published references.
+
+Under every proposal, after **Why** and **Cost**, write a **Source** line in one of these two forms, and no other, such as the user's answers or the README:
+
+- **A practice.** When the proposal follows a published practice, such as a framework's recommended layout, vertical slices, or clean architecture, name it and link the URL of the page that you opened or found in this run and that supports it. A proposal that names a practice anywhere, such as expand and contract for migrations, follows it: look that practice up too, and link it. Copy the URL exactly as a search result or a fetched page of this run gives it: never one remembered from before, and never one that you built or edited, even to fix it.
+- **Own judgment.** When no page found supports it, or the web tools are not available or fail, write that the proposal is the skill's own judgment, and why it holds for this project. Do not link a source. While the web tools work, do not name a published practice in it either; without them, a proposal may name one, and is still the skill's own judgment.
+
+When the web tools are not available at all, say so once at the start of the round, and every proposal of it is the skill's own judgment. Keep the source of each decision for the files: it is the link that **Write the files** gives a decision that follows a best practice, and a decision of the skill's own judgment links none.
 
 ## Write the files
 
