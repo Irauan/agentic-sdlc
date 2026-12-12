@@ -32,7 +32,8 @@ An issue in `backlog:refined` is planned before it is built: the plan is the fir
 Read the two documents. Show:
 
 - Your understanding of the story, in a few lines.
-- The tasks, each with its number, its name, and what it needs.
+- The plan: the approach of its **Design** section in a few lines, with the root cause for a bug and each rejected alternative in one line.
+- The tasks, each with its number, its name, its files, and what it needs.
 - The feature branch. It is `<type>/<issue>-<short description>`, as [docs/git.md](../../docs/git.md) describes, with `feat` for a `Feature` and `fix` for a `Bug`. If the issue already has a branch with its number, here or on the remote, it keeps that one.
 - How many tasks run at once: three, or fewer if the user asked. Suggest one when the test suite or the product uses a fixed port or a shared database, since copies of it would collide.
 - What the approval starts: agents that write and commit code on their own until the pull request opens, and a feature branch that is pushed.
