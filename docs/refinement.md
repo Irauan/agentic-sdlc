@@ -42,10 +42,6 @@ Why this work exists and the outcome it should produce, for someone who never sa
 ## Dependencies
 
 - <a linked issue or external condition this item needs>
-
-## Decisions
-
-- <a question settled during refinement, its answer, and who gave it>
 ```
 
 ## Story
@@ -62,6 +58,15 @@ The requirements are one short list, so a reader sees everything the work must d
 
 Write a scenario only when it adds something its requirement does not say, such as an edge case or a failure. Do not write one that repeats its requirement: a requirement without a scenario must be clear enough to check from its own text. Each scenario ends its name with the number of the one requirement it belongs to, such as `- **Interrupted write (1)**`.
 
+A requirement that looks odd or rejects an obvious alternative states why in one sentence, so an agent does not "fix" a deliberate choice.
+
+An answer settled during refinement goes where it acts, not into a list of its own:
+
+- One that changes behavior goes into the requirement, Scope, or Out of scope it settles.
+- A reason that matters goes into Context.
+- A rejected technical alternative stays out of the spec and is left for the plan's **Rejected** lines.
+- A lasting architecture decision stays out of the spec and is left for an ADR, through the `architecture` skill.
+
 ## Sections by playbook
 
 The playbook is the issue's [type](playbooks.md).
@@ -76,7 +81,6 @@ The playbook is the issue's [type](playbooks.md).
 | Acceptance scenarios | When one adds something | Required: at least one |
 | Reproduction | Omit | Required |
 | Dependencies | When there are any | When there are any |
-| Decisions | When questions were settled | When questions were settled |
 
 Omit a section that does not apply instead of leaving it empty.
 
