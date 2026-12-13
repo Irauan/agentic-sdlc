@@ -16,12 +16,13 @@ function close_section() {
 BEGIN {
   allowed["Story"]; allowed["Context"]; allowed["Scope"]; allowed["Out of scope"]; allowed["Requirements"]
   allowed["Acceptance scenarios"]
-  allowed["Reproduction"]; allowed["Dependencies"]; allowed["Decisions"]
+  allowed["Reproduction"]; allowed["Dependencies"]
 }
 /^## / {
   close_section()
   section = substr($0, 4); sub(/[ \t]+$/, "", section)
-  if (!(section in allowed)) fail("Unknown section \"" section "\".")
+  if (section == "Decisions") fail("Section \"Decisions\" is no longer used; move its content into the requirements, Scope, Out of scope, or Context.")
+  else if (!(section in allowed)) fail("Unknown section \"" section "\".")
   if (section in seen) fail("Section \"" section "\" appears more than once.")
   seen[section] = 1
   next

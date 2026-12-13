@@ -87,7 +87,13 @@ expect fail feature "unknown section" "$feature
 More."
 expect fail feature "empty section" "$feature
 
-## Decisions"
+## Dependencies"
+expect fail feature "decisions section" "$full
+
+## Decisions
+
+- Keep it short."
+[[ $out == '- Section "Decisions" is no longer used; move its content into the requirements, Scope, Out of scope, or Context.' ]] || { echo "FAIL decisions section should give one problem that says where to move its content"; echo "$out"; fails=$((fails+1)); }
 expect fail feature "open marker" "${feature/Why./Why. TBD}"
 expect fail feature "missing scope" "${feature/\#\# Scope/\#\# Dependencies}"
 expect fail other "unknown playbook" "$feature"
