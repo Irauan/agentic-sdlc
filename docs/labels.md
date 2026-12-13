@@ -22,9 +22,9 @@ The harness tracks work with labels instead of project fields, and records each 
 |-------|---------|--------|-----------|
 | `backlog:draft` | Raw issue that has not been through intake | Whoever opens it, such as on GitHub | [backlog-intake](../skills/backlog-intake/SKILL.md) |
 | `backlog:intake` | Intake completed: split by subject, with its type and areas | backlog-intake | [backlog-refine](../skills/backlog-refine/SKILL.md) |
-| `backlog:refined` | Refinement completed: `spec.md` is a functional specification in the [refined format](refinement.md) | backlog-refine | [build-plan](../skills/build-plan/SKILL.md), alone or run by [build-loop](../skills/build-loop/SKILL.md) |
+| `backlog:refined` | Refinement completed: `spec.md` is a functional specification in the [refined format](refinement.md) | backlog-intake or backlog-refine | [build-plan](../skills/build-plan/SKILL.md), alone or run by [build-loop](../skills/build-loop/SKILL.md) |
 
-Every intake outcome except a pending question ends in `backlog:intake`: each item created or kept in the source, and a closed duplicate. Every refinement outcome except a pending question ends in `backlog:refined`: the refined issue, or each child of a split and its closed parent. Every plan outcome except a pending question leaves the backlog lane for `lane:build` with `build:planned`, or ends in `backlog:intake` when the specification is wrong.
+Every intake outcome except a pending question ends in `backlog:intake`: each item created or kept in the source, and a closed duplicate, except an item that meets Ready, which ends in `backlog:refined` once the user approves its requirements and scenarios. Every refinement outcome except a pending question ends in `backlog:refined`: the refined issue, or each child of a split and its closed parent. Every plan outcome except a pending question leaves the backlog lane for `lane:build` with `build:planned`, or ends in `backlog:intake` when the specification is wrong.
 
 ## Build lane
 
