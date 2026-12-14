@@ -5,6 +5,14 @@
 # and other tools are not. Upgrade to a GitHub Action if labels are set outside Claude Code.
 set -euo pipefail
 cmd=$(jq -r '.tool_input.command // empty')
+# A heredoc's body is text that a file or a program receives, not a command, unless a shell reads it: drop it.
+# shortcut: one heredoc per line, and PowerShell here-strings are kept; extend if a false block comes from them.
+cmd=$(awk '
+  d != "" { l = $0; if (tabs) sub(/^\t+/, "", l); if (l == d) d = ""; next }
+  { print }
+  match($0, /(^|[^<])<<-?[ \t]*["'\'']?[A-Za-z_][A-Za-z0-9_]*/) && $0 !~ /(^|[^[:alnum:]_.\/-])(ba|z)?sh([ \t]+-[[:alnum:]]+)*[ \t]*<</ {
+    d = substr($0, RSTART, RLENGTH); tabs = d ~ /<<-/; sub(/^.*<<-?[ \t]*["'\'']?/, "", d)
+  }' <<<"$cmd")
 [[ $cmd == *"backlog:refined"* && $cmd == *"gh issue"* ]] || exit 0
 # Only a label flag's value counts, not text that mentions the label; a variable in the value counts, as it may hold it.
 flag='(^|[[:space:]])(--(add-)?label|-l)[[:space:]=\`]*'
