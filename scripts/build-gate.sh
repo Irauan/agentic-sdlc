@@ -16,7 +16,7 @@ record=$(read_record "$issue")
 todo=$(bash "$scripts/complete.sh" "$issue" 2>&1) && todo= || todo="The record is not complete:"$'\n'"$todo"
 say() { todo+=${todo:+$'\n'}$1; }
 
-# What each task waits for. An agent that Claude Code no longer lists, and that left no report, is lost.
+# What each task waits for.
 while IFS=$'\t' read -r kind task node; do
   ! tests_running "$issue" "$task" || continue
   case $kind in
@@ -28,19 +28,7 @@ while IFS=$'\t' read -r kind task node; do
     join) say "Task $task passed. Join it with: bash \"$scripts/join.sh\" $issue $task" ;;
     finish) say "The whole issue passed. Open its pull request and end the run." ;;
   esac
-done < <(jq -r --argjson input "$(jq '{agents: (if has("background_tasks") then [.background_tasks[]? | select(.status | IN("completed", "failed", "killed", "stopped") | not) | .description] else null end)}' <<<"$input")" '
-  . as $run | (.tasks | length == 1) as $single
-  | .work | to_entries[] | .key as $task | .value as $work
-  | [$run.questions[] | select((.task | tostring) == $task)] as $questions
-  | if $work.active != [] then
-      $work.active[] | select($input.agents != null and (.agent | IN($input.agents[]) | not)) | ["lost", $task, .node]
-    elif $work.state == "running" then [(if $work.step == "check" then "check" else "next" end), $task, ""]
-    elif $work.state == "passed" then [(if $task == "all" then "finish" else "join" end), $task, ""]
-    elif $task != "all" then empty
-    elif $work.state == "waiting" and ($single or all($run.work | to_entries[] | select(.key != "all"); .value.state == "joined")) then ["next", $task, ""]
-    elif $work.state == "asking" and all($questions[]; .answer != null) then ["next", $task, ""]
-    else empty end
-  | @tsv' <<<"$record" | tr -d '\r')
+done < <(jq -r --argjson hook "$input" -f "$(dirname "$0")/build-gate.jq" <<<"$record" | tr -d '\r')
 ready=$(bash "$scripts/slots.sh" "$issue" | paste -sd ' ')
 [[ -z $ready ]] || say "These tasks can start now, each with: bash \"$scripts/next.sh\" $issue <task>: $ready"
 
