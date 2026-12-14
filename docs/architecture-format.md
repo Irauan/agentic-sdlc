@@ -11,7 +11,7 @@ Write the content in English, as [language.md](language.md) requires. Keep the h
 ```markdown
 # Architecture
 
-<What the project is for, who uses it, and which qualities win when they conflict, in a few sentences.>
+<What the project is for, who uses it, and which qualities win when they conflict, in a few sentences. Then the current cut: what this architecture covers now, and what it leaves for later.>
 
 ## Stack
 
@@ -30,6 +30,10 @@ Write the content in English, as [language.md](language.md) requires. Keep the h
 - [<Topic>](docs/architecture/<topic>.md): <what it decides>
 - [Decision records](docs/adr/)
 
+## Deferred
+
+- <decision>: decide when <event that reopens it>.
+
 ## Known gaps
 
 <Only when the code was read.>
@@ -38,6 +42,10 @@ Write the content in English, as [language.md](language.md) requires. Keep the h
 ```
 
 **Stack**, **Map**, and **Rules** hold what applies to the whole project. A topic that needs more, such as how errors are handled or where each kind of test lives, gets its own file in `docs/architecture/`, with the same kind of decisions and rules, and a line in **Details**.
+
+The opening paragraph names the current cut, so a reader knows what the files decide now and what they leave open on purpose.
+
+**Deferred** lists each decision left for later, one per line, with the event that reopens it, such as `- Messaging between parts: decide when one part must react to another.` It exists only when a decision was deferred.
 
 **Known gaps** exists only when the user asked the skill to read the code. It lists where the code differs from the architecture, so that nobody takes the old code for the pattern. Without it, the files say nothing about the code.
 
@@ -56,6 +64,8 @@ A decision that the user customized is written in full, so an agent can follow i
 ```markdown
 - **Shared code:** a feature imports another feature only through the `index.ts` at the root of its folder, and code moves to `src/shared/` only when a third feature needs it. Two copies are cheaper than the wrong abstraction.
 ```
+
+The files state structure, boundaries, and rules, and list none of the domain concepts that exist or will exist, such as aggregates, entities, bounded contexts, tables, methods, or endpoints. Those change with the product and belong to the code. A placeholder in a rule's path pattern, such as `features/<aggregate>/<action>/`, is allowed, since it names no concept.
 
 Write each rule so that someone can tell from a change whether it was followed: name the folders, files, imports, or calls it allows or forbids. "Keep the code clean" is not a rule; "No file in `src/features/` imports from `src/db/`" is.
 

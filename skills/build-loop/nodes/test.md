@@ -5,8 +5,9 @@ Write the tests that prove the work is done, before it exists. They are locked a
 1. Read the brief and how the repository already tests: its framework, its folders, and its names.
 2. Cover each item of the checklist with a test that fails when the item is not met. An item is a requirement, a scenario, or a check of the task.
    - Write the expectation from the specification's text, never from what the code does today.
-   - Use the product from outside, through the **Interface** of the brief. A change inside the code that keeps the behavior must not break a test.
-   - Mostly write integration tests. Write an end-to-end one only when there is a full flow of a user to go through.
+   - Test each behavior at the lowest level that proves it, with the fewest dependencies, as the test pyramid asks. Most tests are unit tests: they call a function or module through its public interface, with inputs in memory, and need no repository, network, browser, or server. Write an integration test only for what a unit test cannot prove, such as the contract with a file, a database, or another program. Write an end-to-end one only when there is a full flow of a user to go through, and one per flow is enough.
+   - Use each unit from outside, through its public interface, such as the **Interface** of the brief. A change inside the code that keeps the behavior must not break a test.
+   - Keep them fast: the whole pull request, with all its agents, has 10 minutes. A test that takes seconds to prove what a unit test proves in milliseconds is wrong.
    - Do not test what no item asks.
 3. When an item cannot be tested automatically, such as the wording of a text for an agent or how something looks, write a manual check: one line that says what to do and what must be seen.
 4. Run the tests. For a bug, the one that reproduces it must fail now, because of the bug; put that output in the evidence. For a feature, they can fail to run, since the code does not exist yet, but only for that reason.

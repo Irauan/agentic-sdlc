@@ -38,16 +38,9 @@ done < <(jq -r '.closed[]? | [.finding, .status, (.evidence | @base64)] | @tsv' 
 
 # A fail in the same place as an open finding that breaks the same thing is that finding. When only the place differs, and another
 # node found it in this round, someone has to read both.
-unsure= skip='[]'
+unsure= skip='[]' same_finding=$same_fails$(<"$here/same-finding.jq")
 while true; do
-  found=$(read_record "$issue" | jq -c --argjson run "$run" --arg task "$task" --argjson skip "$skip" "$same_fails"'
-    (.runs[] | select(.number == $run)) as $r
-    | first($r.checklist[] | select(.result == "fail" and .finding == null) | .item | select(IN($skip[]) | not)) as $item
-    | ($r | same_fails($item)) as $fails
-    | [.findings[] | select(.status == "" and (.found.task | tostring) == $task and (.breaks | IN($fails[].breaks)))] as $alike
-    | {item: $item, items: [$fails[].item], number: (first($fails[].known | numbers) // first($alike[] | select(.place == $fails[0].place) | .number) // null),
-       alike: [$alike[] | select(.found.round == $r.round and .found.run != $run) | "  - Finding \(.number), in \(.place): \(.problem)"],
-       fail: "- \([$fails[].item] | join(", ")), in \($fails[0].place): \($fails[0].problem)"}')
+  found=$(read_record "$issue" | jq -c --argjson run "$run" --arg task "$task" --argjson skip "$skip" "$same_finding")
   [[ -n $found ]] || break
   item=$(jq -r .item <<<"$found" | tr -d '\r')
   if [[ $(jq '.number == null and .alike != []' <<<"$found" | tr -d '\r') == true ]]; then
