@@ -14,7 +14,7 @@ These principles remind the agents of what they already know, instead of teachin
 | P8 | Least privilege | Code, tokens, or users get more access than they need | Plan, build, review |
 | P9 | Validate at trust boundaries | Outside input is used unchecked, or secrets leak into code or logs | Plan, build, review |
 | P10 | Fail visibly | An error is swallowed or hidden | Build, review |
-| P11 | Test behavior, at the lowest level that proves it | A refactor that changes no behavior breaks a test, or a requirement has no test that proves it | Test, build, review |
+| P11 | Test behavior, at the lowest level that proves it | A refactor that changes no behavior breaks a test, a requirement has no test that proves it, or a test needs a repository, network, browser, or server when a unit test would prove the same | Test, build, review |
 
 Scripts read this table, so each principle stays on one line, and its number never changes or is used again.
 
