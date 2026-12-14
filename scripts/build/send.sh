@@ -14,14 +14,14 @@ dir=$(record_dir "$issue")
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 
 list() { gh issue artifact list "$issue" --json number,name,body > "$work/documents.json" || stop "The documents of issue $issue could not be read."; }
-same() { jq -e --rawfile text "$dir/$1" --arg name "$1" 'def plain: gsub("\r"; "") | sub("\n+$"; ""); [.[] | select(.name == $name)] | length == 1 and (.[0].body | plain) == ($text | plain)' "$work/documents.json" >/dev/null; }
+differ() { jq -nr -f "$here/send.jq" --rawfile tasks "$dir/tasks.md" --rawfile build "$dir/build.md" "$work/documents.json" | tr -d '\r'; }
 list
-for name in tasks.md build.md; do
-  ! same "$name" || continue
-  number=$(jq -r --arg name "$name" '[.[] | select(.name == $name) | .number] | if length > 1 then "many" else .[0] // "" end' "$work/documents.json" | tr -d '\r')
+while IFS=$'\t' read -r -u 3 name number; do
   [[ $number != many ]] || stop "Issue $issue has more than one document named $name. Ask the user which one to delete."
   if [[ -n $number ]]; then gh issue artifact edit "$issue" "$number" --body-file "$dir/$name" >/dev/null; else gh issue artifact create "$issue" --name "$name" --body-file "$dir/$name" >/dev/null; fi \
     || echo "GitHub did not confirm $name." >&2
-done
+done 3< <(differ)
 list
-for name in tasks.md build.md; do same "$name" || stop "The document $name on issue $issue is not the one of the run."; done
+name=$(differ) || stop "The documents on issue $issue could not be compared with the ones of the run."
+name=${name%%$'\t'*}
+[[ -z $name ]] || stop "The document $name on issue $issue is not the one of the run."

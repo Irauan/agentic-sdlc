@@ -1,79 +1,88 @@
 #!/usr/bin/env bash
-# Self-check for build/findings.sh: run with `bash scripts/test-build-findings.sh`.
+# Self-check for build/findings.sh and its rules in build/findings-fail.jq, findings-add.jq and findings-close.jq:
+# run with `bash scripts/test-build-findings.sh`. The rules are tested with records in memory; a few cases go through findings.sh in a repository.
 source "$(dirname "$0")/test-build-start.sh"
-sample_repo; start_sample >/dev/null
-base=$(git rev-parse HEAD)
-git branch feat/7-greeting; git switch -qc feat/7-greeting-task-1
-add() { # add <item> [number]: records the fail of the newest run
-  read_record 7 | jq --arg item "$1" --argjson number "${2:-null}" '{run: .runs[-1].number, item: $item, number: $number}' > "$tmp/finding.json"
-  bash "$scripts/build/findings.sh" add 7 "$tmp/finding.json"
+
+# Unit tests of the rules: no repository. The commits b0 (the base), c1, c2 and c4 follow each other.
+record=$(jq -nc "$fail_item"' as $fail
+  | def run($n; $task; $round; $node; $from; $commit; $fails):
+      {number: $n, task: $task, round: $round, node: $node, from: $from, commit: $commit, received: [], checklist: [$fails[] | $fail + .], failures: []};
+  {issue: 7, base: "b0", findings: [], runs: [
+    run(1; 1; 1; "test"; "b0"; "c1"; []), run(2; 1; 1; "build"; "c1"; "c2"; []),
+    run(3; 1; 1; "review"; "c2"; "c2"; [{item: "requirement-1", since: "c2"}]),
+    run(4; 1; 2; "build"; "c2"; "c4"; []) + {received: [1]},
+    run(5; 1; 2; "review"; "c4"; "c4"; [{item: "conventions", since: "c4"}, {item: "principle-P2", since: "b0"}, {item: "tests-prove", since: null}]),
+    run(6; 1; 3; "review"; "c4"; "c4"; [{item: "tests-prove", since: "c2"}]),
+    run(7; "all"; 1; "review"; "c4"; "c4"; [{item: "conventions", since: "c2"}]),
+    run(8; "all"; 1; "run-tests"; "c4"; "c4"; []) + {failures: [{test: "old", evidence: "x", before: true}, ($fail + {test: "greets"} | del(.result))]}]}')
+# A finding of run 3, as findings.sh adds it.
+one='{number: 1, found: {task: 1, round: 1, run: 3}, again: [], closings: [], status: "", status_run: null, status_evidence: null}'
+adds() { # adds <run> <item> [jq change of the finding file] [jq change of the record]: what findings-add.jq gives for the fail
+  local inputs fail having
+  inputs=$(jq -c --argjson run "$1" --arg item "$2" "${4:-.}"' | ., ({run: $run, item: $item} | '"${3:-.}"')' <<<"$record")
+  fail=$(jq -sc -f "$scripts/build/findings-fail.jq" <<<"$inputs")
+  [[ -n $fail ]] || { echo "no fail"; return; }
+  # The commits that descend from the one where the problem started, as findings.sh asks git.
+  case $(jq -r '.since // ""' <<<"$fail" | tr -d '\r') in b0) having='["b0","c1","c2","c4"]' ;; c2) having='["c2","c4"]' ;; c4) having='["c4"]' ;; *) having='[]' ;; esac
+  printf '%s\n' "$inputs" "$fail" "$having" | jq -sc -f "$scripts/build/findings-add.jq"
 }
+closes() { # closes <number> <fixed or withdrawn> <run> [jq change of the record]: what findings-close.jq gives
+  jq -c "${4:-.}" <<<"$record" | jq -c --argjson number "$1" --arg status "$2" --argjson by "$3" --arg evidence "Seen." -f "$scripts/build/findings-close.jq"
+}
+is() { # is <name> <jq condition about the output> <output>
+  jq -e "$2" >/dev/null 2>&1 <<<"$3" && ok "$1" || bad "$1 (expected: $2)" "$3"
+}
+refused() { is "$1" '.problem | contains("'"$2"'")' "$3"; } # refused <name> <problem> <output>
+
+out=$(adds 3 requirement-1)
+is "a new finding gets number 1" '.print == 1' "$out"
+is "has every part, and the run that introduced it" '.record.findings[0] == {number: 1, problem: "It is wrong.", evidence: "seen", breaks: "requirement-1",
+  place: "greet.sh:1", harm: "No greeting.", found: {task: 1, round: 1, run: 3}, since: "c2", introduced: {task: 1, round: 1, run: 2}, origin: "new",
+  sent_to: "build", attempts: 0, again: [], closings: [], status: "", status_run: null, status_evidence: null}' "$out"
+is "the fail has the number of its finding" '[.record.runs[2].checklist[] | select(.result == "fail") | .finding] == [1]' "$out"
+refused "the same fail twice" 'already finding 1' "$(adds 3 requirement-1 . '.runs[2].checklist[0].finding = 1')"
+is "an item that did not fail" '. == "no fail"' "\"$(adds 3 conventions)\""
+is "one introduced by a fix" '.record.findings[0] | .origin == "fix" and .introduced.run == 4' "$(adds 5 conventions)"
+is "one found late" '.record.findings[0] | .origin == "missed" and .introduced.run == 2 and .found.round == 3' "$(adds 6 tests-prove)"
+is "one of unknown origin" '.record.findings[0] | .origin == "unknown" and .introduced == "unknown"' "$(adds 5 tests-prove)"
+is "one older than the branch, found late" '.record.findings[0] | .origin == "missed" and .introduced == "before"' "$(adds 5 principle-P2)"
+out=$(adds 6 tests-prove '.number = 1' ".findings = [$one + {status: \"fixed\", status_run: 5, status_evidence: \"x\", closings: [5]}]")
+is "one that comes back keeps its number" '.print == 1' "$out"
+is "is open again, and says in which run" '(.record.findings | length) == 1 and (.record.findings[0] | .again == [6] and .closings == [5] and .status == "" and .status_run == null)' "$out"
+out=$(adds 6 tests-prove . ".findings = [$one] | .runs[5].checklist[0].known = 1")
+is "one that the agent knows needs no number" '.print == 1' "$out"
+is "still open, not counted as coming back" '.record.findings[0].again == []' "$out"
+refused "a number that does not exist" 'There is no finding 99' "$(adds 6 tests-prove '.number = 99')"
+is "one that the task missed and the whole issue found" '.record.findings[0] | .origin == "missed" and .found.task == "all" and .introduced.task == 1' "$(adds 7 conventions)"
+is "a failure of the tests" '.print == 1 and .record.runs[7].failures[1].finding == 1' "$(adds 8 failure-2)"
+refused "a test that failed before the story" 'already failed before the story' "$(adds 8 failure-1)"
+
+closed=".findings = [$one]"
+refused "closing with the run that found it" 'found the problem or is older' "$(closes 1 fixed 3 "$closed")"
+refused "the build closes its own fix" 'is of build, which cannot close' "$(closes 1 fixed 4 "$closed")"
+out=$(closes 1 fixed 5 "$closed")
+is "a later review closes the first" 'has("record")' "$out"
+is "has who closed it and why" '.record.findings[0] | .status == "fixed" and .status_run == 5 and .status_evidence == "Seen." and .closings == [5]' "$out"
+refused "closing it twice" 'already fixed' "$(closes 1 fixed 6 "$closed | .findings[0].status = \"fixed\"")"
+is "a later review withdraws another" '.record.findings[0].status == "withdrawn"' "$(closes 1 withdrawn 5 "$closed")"
+refused "closing one that the same run found" 'found the problem' "$(closes 1 fixed 6 "$closed | .runs[5].checklist[0].finding = 1")"
+
+# End to end: findings.sh with a record of real commits, which it asks git about.
+sample_repo; mkdir -p .worktrees/build-7; base=$(git rev-parse HEAD)
+commit_file test-greet.sh true "test: greet"; tested=$(git rev-parse HEAD); commit_file greet.sh "echo Hello"; built=$(git rev-parse HEAD)
+save_record 7 "$(jq --arg base "$base" --arg tested "$tested" --arg built "$built" '.base = $base
+  | .runs |= (.[:4] | map(.from |= ({b0: $base, c1: $tested, c2: $built}[.] // $built) | .commit |= ({c1: $tested}[.] // $built)) | .[2].checklist[0].since = $built | .[3].node = "review")' <<<"$record")"
+add() { echo "{\"run\": 3, \"item\": \"$1\"}" > "$tmp/finding.json"; bash "$scripts/build/findings.sh" add 7 "$tmp/finding.json"; }
 close() { bash "$scripts/build/findings.sh" close 7 "$@"; }
-gives() { # gives <name> <expected output> <command...>
-  local out; out=$("${@:3}" 2>&1); [[ $out == "$2" ]] && ok "$1" || bad "$1 (expected: $2)" "$out"
-}
-refuses() { # refuses <name> <problem> <command...>
+refuses() { # refuses <name> <problem> <command...>: exits 1 and leaves the record as it was
   local before out; before=$(read_record 7)
   if out=$("${@:3}" 2>&1) || [[ $out != *"$2"* || $(read_record 7) != "$before" ]]; then bad "$1 (expected: $2)" "$out"; else ok "$1"; fi
 }
-work() { begin "$@" >/dev/null && commit_file greet.sh "$RANDOM $*" && report "$1" "$2" '.lock = (if .node == "test" then {} else null end)' >/dev/null; } # one run of test or build, with a commit
-failing() { # failing <task> <node> <round> <findings> <since commit or empty> [item] [jq change]: one run that fails
-  begin "$1" "$2" "$3" "$4" && report "$1" "$2" '.result = "fail" | (.checklist[] | select(.item == "'"${6:-requirement-1}"'")) += '"$fail_item"' + {since: '"$([[ -n $5 ]] && echo "\"$5\"" || echo null)"'} | '"${7:-.}" >/dev/null
-}
-
-work 1 test 1; work 1 build 1; built=$(git rev-parse HEAD)           # runs 1 and 2
-failing 1 review 1 '[]' "$built"                                     # run 3
-gives "a new finding gets number 1" 1 add requirement-1
-check "has every part, and the run that introduced it" record_has '.findings[0] == {number: 1, problem: "It is wrong.", evidence: "seen", breaks: "requirement-1",
-  place: "greet.sh:1", harm: "No greeting.", found: {task: 1, round: 1, run: 3}, since: "'"$built"'", introduced: {task: 1, round: 1, run: 2}, origin: "new",
-  sent_to: "build", attempts: 0, again: [], closings: [], status: "", status_run: null, status_evidence: null}'
-check "the fail has the number of its finding" record_has '[.runs[-1].checklist[] | select(.result == "fail") | .finding] == [1]'
-refuses "the same fail twice" 'already finding 1' add requirement-1
-refuses "an item that did not fail" 'has no fail in "conventions"' add conventions
-refuses "closing with the run that found it" 'found the problem or is older' close 1 fixed 3 "seen"
-
-work 1 build 2 '[1]'; fixed=$(git rev-parse HEAD)                    # run 4
-check "counts the attempt" record_has '.findings[0].attempts == 1'
-refuses "the build closes its own fix" 'is of build, which cannot close' close 1 fixed 4 "done"
-failing 1 review 2 '[1]' "$fixed" conventions                        # run 5
-add conventions >/dev/null
-check "one introduced by a fix" record_has '.findings[1] | .origin == "fix" and .introduced.run == 4'
-check "a later review closes the first" close 1 fixed 5 "The output is right."
-check "has who closed it and why" record_has '.findings[0] | .status == "fixed" and .status_run == 5 and .status_evidence == "The output is right."'
-refuses "closing it twice" 'already fixed' close 1 fixed 5 "again"
-refuses "closing without evidence" 'Usage' close 2 fixed 5 " "
-
-work 1 build 3 '[2]'                                                 # run 6
-failing 1 review 3 '[2]' "$built" tests-prove                        # run 7
-add tests-prove >/dev/null
-check "one found late" record_has '.findings[2] | .origin == "missed" and .introduced.run == 2 and .found.round == 3'
-check "a later review withdraws another" close 2 withdrawn 7 "The convention allows it."
-
-work 1 build 4 '[3]'                                                 # run 8
-failing 1 review 4 '[3]' "" conventions                              # run 9
-add conventions >/dev/null
-check "one of unknown origin" record_has '.findings[3] | .origin == "unknown" and .introduced == "unknown"'
-failing 1 review 4 '[3]' "$base" principle-P2                        # run 10
-add principle-P2 >/dev/null
-check "one older than the branch, found late" record_has '.findings[4] | .origin == "missed" and .introduced == "before"'
-
-failing 1 review 5 '[3, 4, 5]' "$built"                              # run 11
-gives "one that comes back keeps its number" 1 add requirement-1 1
-check "is open again, and says in which run" record_has '(.findings | length) == 5 and (.findings[0] | .again == [11] and .closings == [5] and .status == "" and .status_run == null and .attempts == 1)'
-failing 1 review 6 '[1, 3, 4, 5]' "$built" requirement-1 '(.checklist[] | select(.result == "fail")).known = 1'   # run 12
-gives "one that the agent knows needs no number" 1 add requirement-1
-check "still open, not counted as coming back" record_has '.findings[0].again == [11]'
-refuses "closing one that the same run found" 'found the problem' close 1 fixed 12 "x"
-failing 1 review 7 '[]' "" conventions
-refuses "a number that does not exist" 'There is no finding 99' add conventions 99
-
-# The whole issue, after a task missed the problem.
-git switch -q feat/7-greeting; git merge -q --no-ff -m "merge task 1" feat/7-greeting-task-1
-failing all review 1 '[]' "$built" conventions
-add conventions >/dev/null
-check "one that the task missed and the whole issue found" record_has '.findings[-1] | .origin == "missed" and .found.task == "all" and .introduced.task == 1'
-change_record '.work.all.round = 1'
-report all run-tests '.started_at = "2026-12-10T22:00:00Z" | .result = "fail" | (.checklist[0]) += '"$fail_item"' | .failures = [{test: "old", evidence: "x", before: true}, ('"$fail_item"' + {test: "greets"} | del(.result))]' >/dev/null
-gives "a failure of the tests" 7 add failure-2
-refuses "a test that failed before the story" 'already failed before the story' add failure-1
+refuses "findings.sh: an item that did not fail" 'Run 3 has no fail in "conventions"' add conventions
+out=$(add requirement-1 2>&1); [[ $out == 1 ]] && ok "findings.sh numbers a fail" || bad "findings.sh numbers a fail" "$out"
+check "findings.sh: the commit of its run introduced it" record_has '.findings[0] | .introduced.run == 2 and .origin == "new" and .since == "'"$built"'"'
+refuses "findings.sh: the same fail twice" 'already finding 1' add requirement-1
+refuses "findings.sh: closing without evidence" 'Usage' close 1 fixed 4 " "
+check "findings.sh: a later review closes it" close 1 fixed 4 "The output is right."
+check "findings.sh: saves who closed it" record_has '.findings[0] | .status == "fixed" and .status_run == 4'
 finish
