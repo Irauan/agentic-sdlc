@@ -11,9 +11,9 @@ refuses() { # refuses <name> <text> <command...>
   local out; if out=$("${@:3}" 2>&1) || [[ $out != *"$2"* ]]; then bad "$1 (expected: $2)" "$out"; else ok "$1"; fi
 }
 is() { [[ $2 == "$3" ]] && ok "$1" || bad "$1 (expected: $3)" "$2"; }
-list() { bash "$scripts/build/tasks.sh" 7; sed '1,2d' "$folder/tasks.md" | paste -sd '|'; }
+list() { sed '1,2d' "$folder/tasks.md" | paste -sd '|'; } # tasks.md as join.sh left it; test-build-brief.sh tests each step
 at() { change_record --arg t "$1" --arg s "$2" '.work[$t] += {state: "running", round: 1, step: $s}'; }
-passed() { change_record --arg t "$1" --arg c "$(git -C "$(tree "$1")" rev-parse HEAD)" '.work[$t] += {state: "passed", round: 1, step: "join", passed: $c}'; }
+passed() { change_record --arg t "$1" --arg c "$(git -C "$folder/task-$1" rev-parse HEAD)" '.work[$t] += {state: "passed", round: 1, step: "join", passed: $c}'; }
 put() { ( cd "$1" && commit_file "$2" "$3" ); } # put <worktree> <file> <text>
 one="1. Print the greeting" two="2. Greet by name"
 
@@ -30,12 +30,9 @@ tree 2 >/dev/null
 [[ -z $(git status --porcelain) ]] && ok "the main checkout stays clean" || bad "the main checkout stays clean" "$(git status --porcelain)"
 refuses "a task that does not exist" 'The run has no task "9"' tree 9
 
-# The progress of two tasks, where the second conflicts with the first.
-for step in "test|testing" "build|building" "run-tests|running tests" "check|verifying and reviewing"; do
-  at 1 "${step%|*}"; is "tasks.md: ${step#*|}" "$(list)" "- [ ] $one (${step#*|})|- [ ] $two"
-done
+# Two tasks, where the second conflicts with the first.
 refuses "a task that did not pass" 'did not pass on its last commit' join 1
-passed 1; is "tasks.md: joining is not marked" "$(list)" "- [ ] $one (joining)|- [ ] $two"
+passed 1
 git -C "$folder/task-1" commit -q --allow-empty -m "chore: late"
 refuses "a commit after it passed" 'did not pass on its last commit' join 1
 passed 1; check "joins" join 1
@@ -64,7 +61,6 @@ is "keeps the feature branch" "$(tree all)$(cat "$folder/feature/greet.sh")" "$f
 tree 1 >/dev/null; tree 2 >/dev/null
 is "a task starts from it again" "$(git rev-parse feat/7-greeting-task-1 feat/7-greeting-task-2 | sort -u)" "$(git rev-parse feat/7-greeting)"
 is "what did not join is kept under another name" "$(git show "feat/7-greeting-task-2-$left:left.txt")" "not joined"
-rm -rf "$folder"; git worktree prune; git branch -q -D feat/7-greeting
-start_sample >/dev/null; tree all >/dev/null
+git worktree remove --force "$folder/feature"; git branch -q -D feat/7-greeting; tree all >/dev/null
 is "on another machine, it starts from the pushed branch" "$(git rev-parse feat/7-greeting)" "$(git rev-parse origin/feat/7-greeting)"
 finish

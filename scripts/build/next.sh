@@ -15,8 +15,9 @@ record=$(read_record "$issue")
 
 facts=(--arg task "$task" --arg lost "${4:-}" --arg now "$(date -u +%FT%TZ)")
 while :; do
-  out=$(jq -f "$here/next.jq" "${facts[@]}" <<<"$record" | tr -d '\r')
-  need=$(jq -r '.need // empty' <<<"$out" | tr -d '\r')
+  out=$(jq -c -f "$here/next.jq" "${facts[@]}" <<<"$record" | tr -d '\r')
+  # Read the need with bash, since a process costs time on each round of the loop.
+  need=; re='^\{"need":"([^"]+)"\}$'; [[ $out =~ $re ]] && need=${BASH_REMATCH[1]}
   case $need in
     "") break ;;
     worktree) release_record "$issue"; bash "$here/worktree.sh" "$issue" "$task" >/dev/null; hold_record "$issue"; record=$(read_record "$issue") ;;

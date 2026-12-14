@@ -18,19 +18,21 @@ defs='def ran($t; $n; $r): .runs += [{number: ((.runs | length) + 1), task: $t, 
   def at($t; $step; $r): .work[$t] += {state: "running", step: $step, round: $r};
   def round($t; $r): ran($t; "test"; $r) | ran($t; "build"; $r) | ran($t; "run-tests"; $r);'
 change() { jq --arg head "$head" --arg old "$old" "$defs $1" <<<"$good"; } # change <jq change of the record>
-decide() { # decide <task> <jq change of the record> [facts, as jq arguments]: the facts not given are the ones of a run with nothing pending
-  change "$2" | jq -f "$scripts/build/next.jq" "${@:3}" --arg task "$1" --arg lost "" --arg now 2026-12-10T22:00:00Z --arg head "$head" \
-    --argjson tests_running false --arg pending "" --argjson verify false --argjson verdict null --argjson stopped null --arg into main | tr -d '\r'
+next_jq=$(<"$scripts/build/next.jq")
+# decide <task> <jq change of the record> [facts, as jq arguments]: the facts not given are the ones of a run with nothing pending.
+# One jq per case changes the record, runs next.jq on it, and, with $on set, exits 0 only when $on holds on the output.
+decide() {
+  jq ${on:+-e} "${@:3}" --arg task "$1" --arg lost "" --arg now 2026-12-10T22:00:00Z --arg head "$head" --arg old "$old" \
+    --argjson tests_running false --arg pending "" --argjson verify false --argjson verdict null --argjson stopped null --arg into main \
+    "$defs ($2) | ($next_jq
+    ) | ${on:-.}" <<<"$good"
 }
 gives() { # gives <name> <jq condition on the output> <arguments of decide...>
-  local out; out=$(decide "${@:3}" 2>&1); jq -e "$2" >/dev/null 2>&1 <<<"$out" && ok "$1" || bad "$1 (expected: $2)" "$(jq -c '.said // .' <<<"$out" 2>/dev/null || echo "$out")"
+  on=$2 decide "${@:3}" >/dev/null 2>&1 && ok "$1" || bad "$1 (expected: $2)" "$(on='.said // .' decide "${@:3}" 2>&1 | tr -d '\r')"
 }
 says() { gives "$1" ".said | $2" "${@:3}"; } # says <name> <jq condition on the answer> <arguments of decide...>
 leaves() { gives "$1" ".record | $2" "${@:3}"; } # leaves <name> <jq condition on the record that is saved> <arguments of decide...>
-refuses() { # refuses <name> <text> <arguments of decide...>: stops and saves nothing
-  local out; out=$(decide "${@:3}" 2>&1)
-  [[ $(jq -r 'if keys == ["stop"] then .stop else empty end' <<<"$out" 2>/dev/null | tr -d '\r') == *"$2"* ]] && ok "$1" || bad "$1 (expected: $2)" "$out"
-}
+refuses() { gives "$1" 'keys == ["stop"] and (.stop | contains($want))' "${@:3}" --arg want "$2"; } # refuses <name> <text> <arguments of decide...>: stops and saves nothing
 nodes() { echo ".do == \"start\" and [.nodes[].node] == $1 and .round == $2"; }
 
 refuses "the whole issue before its tasks" 'have not joined the feature branch: 1, 2.' all .
@@ -111,7 +113,7 @@ single='.tasks |= .[:1] | .work = {all: .work.all}'
 refuses "the number of a single task" 'uses only "all"' 1 "$single"
 says "a single task starts with its test" "$(nodes '["test"]' 1)" all "$single"
 
-# End to end: next.sh learns each fact from a real run of an issue with one task, in the worktree that it makes.
+# End to end: next.sh learns each fact from the repository of an issue with one task, in the worktree that it makes.
 change_record '.ended = {at: "2026-12-10T23:00:00Z", how: "stopped", finished: false}'
 sed '4,$d' "$sample/spec.md" > "$tmp/spec.md"
 sed '/^### 2/,$d; /Part of/,/Requirement 2/d' "$sample/plan.md" > "$tmp/plan.md"
@@ -121,34 +123,29 @@ next() { bash "$scripts/build/next.sh" 7 all "$@" 2>&1; }
 next_says() { # next_says <name> <jq condition on the answer> [lost <node>]
   local out; if out=$(next "${@:3}") && jq -e "$2" >/dev/null 2>&1 <<<"$out"; then ok "$1"; else bad "$1 (expected: $2)" "$out"; fi
 }
-lock() { # lock <command> <file>
-  jq -n --arg commit "$(git rev-parse HEAD)" --arg command "$1" --arg file "$2" '{commit: $commit, command: $command, files: [$file]}' > "$tmp/lock.json"
-  bash "$scripts/build/lock.sh" 7 all "$tmp/lock.json" || bad "locks $2"
-}
 tests() { bash "$scripts/build/run-tests.sh" 7 all; }
-finds() { # finds <node> <item> <build or test>: the node fails in the item, and the finding is recorded
-  report all "$1" '.result = "fail" | (.checklist[] | select(.item == "'"$2"'")) += '"$fail_item"' + {send_to: "'"$3"'", breaks: "'"$2"'", since: .commit}' >/dev/null || bad "$1 finds $2"
-  jq -n --argjson run "$(read_record 7 | jq '.runs[-1].number')" --arg item "$2" '{run: $run, item: $item}' > "$tmp/finding.json"
-  bash "$scripts/build/findings.sh" add 7 "$tmp/finding.json" >/dev/null
-}
 
-# Each next.sh call costs seconds, so the nodes between the calls start as next.sh would start them, with begin.
+# The calls of next.sh cost seconds, so the runs between them are written in the record, in the shape that the build scripts give them.
 next_says "starts with the tests, in a new worktree" "$(nodes '["test"]' 1)"
 grep -q '1. Print the greeting (testing)' "$folder/tasks.md" && ok "updates tasks.md" || bad "updates tasks.md" "$(cat "$folder/tasks.md")"
 [[ -s $folder/build.md ]] && ok "updates build.md" || bad "updates build.md"
 cd "$folder/feature" || exit 1
-commit_file test-greet.sh '[[ $(bash greet.sh) == Hello ]]' "test: greet"; report all test '.lock = {}' >/dev/null
+commit_file test-greet.sh '[[ $(bash greet.sh) == Hello ]]' "test: greet"; commit_file greet.sh "echo Hello"
+# Round 1: the test, the build, the tests that pass, a verification that fails in requirement 1 with finding 1, and a review that passes.
+change_record --arg t "$(git rev-parse HEAD~1)" --arg b "$(git rev-parse HEAD)" '
+  def run($n; $node; $result; $from; $commit; $checklist): {number: $n, task: "all", round: 1, node: $node, result: $result, from: $from, commit: $commit,
+    started_at: "2026-12-10T22:00:00Z", ended_at: "2026-12-10T22:00:00Z", tokens: 1000, received: [], checklist: $checklist,
+    departures: [], extra_files: [], missing: [], closed: [], has_lock: false, failures: []};
+  .base as $base | .work.all.active = []
+  | .runs = [run(1; "test"; "done"; $base; $t; []), run(2; "build"; "done"; $t; $b; []), run(3; "run-tests"; "pass"; $b; $b; []),
+      run(4; "verify"; "fail"; $b; $b; ['"$fail_item"' + {item: "requirement-1", since: $b, finding: 1}]), run(5; "review"; "pass"; $b; $b; [])]
+  | .findings = [{number: 1, problem: "It is wrong.", evidence: "seen", breaks: "requirement-1", place: "greet.sh:1", harm: "No greeting.",
+      found: {task: "all", round: 1, run: 4}, since: $b, introduced: {task: "all", round: 1, run: 2}, origin: "new", sent_to: "build",
+      attempts: 0, again: [], closings: [], status: "", status_run: null, status_evidence: null}]'
 echo $$ > "$folder/tests-all.pid"
 next_says "waits while the tests run" '.do == "wait"'
 out=$(tests 2>&1) && bad "does not run them twice" || { [[ $out == *"already running"* ]] && ok "does not run them twice" || bad "does not run them twice" "$out"; }
 echo 999999 > "$folder/tests-all.pid"
-out=$(next) && bad "refuses tests that were not locked, after a test run that was killed" "$out" \
-  || { [[ $out == *"its tests were not locked"* ]] && ok "refuses tests that were not locked, after a test run that was killed" || bad "refuses tests that were not locked, after a test run that was killed" "$out"; }
-lock "bash test-greet.sh" test-greet.sh
-begin all build 1; commit_file greet.sh "echo Hello"; report all build >/dev/null
-tests >/dev/null || bad "the tests pass"
-begin all verify 1; finds verify requirement-1 build
-begin all review 1; report all review >/dev/null
 change_record '.questions += [{number: 1, task: "all", kind: "decision", reason: "Which word?", evidence: "x", recommendation: "Hello", at: "2026-12-10T22:00:00Z", answer: null}]'
 check "records the answer" bash "$scripts/build/answer.sh" 7 1 "Hello."
 bash "$scripts/build/answer.sh" 7 1 "Again." 2>/dev/null && bad "a question answered twice" || ok "a question answered twice"

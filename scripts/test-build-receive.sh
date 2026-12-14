@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-check for build/prompt.sh, build/receive.sh, build/report.jq and build/same-finding.jq: run with `bash scripts/test-build-receive.sh`.
+# Self-check for build/prompt.sh, build/receive.sh, build/report.jq, build/same-finding.jq and build/restore.jq: run with `bash scripts/test-build-receive.sh`.
 # The rules are tested on the .jq files with records in memory; the rest goes through the scripts in a repository.
 source "$(dirname "$0")/test-build-start.sh"
 
@@ -56,10 +56,22 @@ matches "nor one of another task" '.number == null and .alike == []' '.findings[
 matches "a recorded fail is left alone" '. == null' '.runs[0].checklist[0].finding = 2'
 matches "and so is one the session decides" '. == null' . '["requirement-2"]'
 
+# Unit tests of restore.jq: which locked files a build's change is undone to, for task 1.
+locks='{locks: [{task: 1, commit: "c1", files: [{path: "a.sh", hash: "h1"}, {path: "b.sh", hash: "h2"}]}, {task: 2, commit: "c2", files: [{path: "c.sh", hash: "h3"}]}]}'
+restores() { # restores <name> <expected lines, joined by ","> <jq change of the record> [task]
+  local out; out=$(jq -nr "$locks | $3" | jq -r --arg task "${4:-1}" -f "$scripts/build/restore.jq" | tr -d '\r' | tr '\t' ' ' | paste -sd ,)
+  [[ $out == "$2" ]] && ok "$1" || bad "$1 (expected: $2)" "$out"
+}
+restores "each file of the task's lock, at its commit" "a.sh c1 h1,b.sh c1 h2" .
+restores "the last lock of a file wins" "a.sh c3 h4,b.sh c1 h2" '.locks += [{task: 1, commit: "c3", files: [{path: "a.sh", hash: "h4"}]}]'
+restores "a file that the lock does not have is deleted" "a.sh c1 deleted,b.sh c1 h2" '.locks[0].files[0].hash = null'
+restores "the whole issue takes every lock" "a.sh c1 h1,b.sh c1 h2,c.sh c2 h3" . all
+restores "nothing when the task has no lock" "" . 3
+
 # End to end: what receive.sh does with the reports of task 1, and what prompt.sh gives the agents.
+# next.sh is tested in test-build-next.sh: here the test node starts as it starts it, and next.jq says what follows the review.
 sample_repo; start_sample >/dev/null; bash "$scripts/build/brief.sh" 7; git branch feat/7-greeting
 folder=$(record_dir 7)
-next() { bash "$scripts/build/next.sh" 7 "$@" 2>&1; }
 receive() { bash "$scripts/build/receive.sh" 7 "$@" 2>&1; }
 says() { # says <name> <jq condition on the answer> <answer>
   if jq -e "$2" >/dev/null 2>&1 <<<"$3"; then ok "$1"; else bad "$1 (expected: $2)" "$3"; fi
@@ -71,9 +83,9 @@ fill() { # fill <task> <round> <node> [jq change]: what the agent does with its 
     | .checklist |= map(.result = "pass" | .evidence = "seen") | '"${4:-.}" "$file" > "$file.new" && mv "$file.new" "$file"
 }
 
-out=$(next 1); tree=$folder/task-1
-says "starts with a prompt" '.nodes[0].prompt | test("nodes/1-1-test.md")' "$out"
-[[ -d $tree ]] && ok "in its worktree, which did not exist" || bad "in its worktree, which did not exist"
+tree=$(bash "$scripts/build/worktree.sh" 7 1 | tr -d '\r'); begin 1 test 1
+has "starts with a prompt" "$(bash "$scripts/build/prompt.sh" 7 1 test)" "nodes/1-1-test.md"
+[[ $tree == "$folder/task-1" && -d $tree ]] && ok "in its worktree" || bad "in its worktree" "$tree"
 text=$(cat "$folder/nodes/1-1-test.md")
 for part in "Issue 7, task 1, test, round 1" "briefs/1.md" "$tree" "nodes/test.md" "requirement-1" "None yet." ; do has "which has: $part" "$text" "$part"; done
 has "and the report to fill in" "$(jq -c '[.task, .round, .node, (.checklist | map(.item))]' "$folder/nodes/1-1-test.json" | tr -d '\r')" '[1,1,"test",["requirement-1"'
@@ -89,7 +101,7 @@ has "the next agent knows the locked tests" "$(cat "$folder/nodes/1-1-build.md")
 # A build that changes a locked test.
 ( cd "$tree" && echo true > test-greet.sh && echo "echo Hello" > greet.sh && git add . && git commit -qm "feat: greet" ); fill 1 1 build
 out=$(receive 1 build); has "says that a locked test changed" "$out" 'test-greet.sh: the locked test changed.'; has "and goes on" "$out" '"do": "run-tests"'
-check "with the test as it was" bash "$scripts/build/check-lock.sh" 7 1
+has "with the test as it was" "$(cat "$tree/test-greet.sh")" '[[ $(bash greet.sh) == Hello ]]'
 check "which passes" bash -c "cd '$tree' && bash test-greet.sh"; report 1 run-tests >/dev/null
 
 # A review, started as next.sh starts it, that received finding 1. Finding 2 was found in the same round by another report.
@@ -115,7 +127,9 @@ check "keeps tokens that came before the report" record_has '.runs[-1].tokens ==
 number=$(read_record 7 | jq '.runs[-1].number' | tr -d '\r')
 bash "$scripts/build/record-fail.sh" 7 "$number" file-test-greet.sh 2 >/dev/null
 check "records each fail that is the same" record_has '(.findings | length) == 3 and ([.runs[-1].checklist[] | select(.finding == 2)] | length) == 2'
-says "wrong behavior goes back to test, with its finding" '.do == "start" and .nodes[0].node == "test" and .nodes[0].findings == [3]' "$(next 1)"
+said=$(read_record 7 | jq --arg task 1 --arg lost "" --arg now N --arg head "$(git rev-parse feat/7-greeting-task-1)" --argjson tests_running false --arg pending "" \
+  --argjson verify false --arg verdict FAIL --argjson stopped null -f "$scripts/build/next.jq" 2>&1 | tr -d '\r')
+says "wrong behavior that a review found goes back to test, with its finding" '.said | .do == "start" and .nodes[0].node == "test" and .nodes[0].findings == [3]' "$said"
 
 # Verification has a copy only for it.
 begin 1 verify 1; bash "$scripts/build/prompt.sh" 7 1 verify >/dev/null
