@@ -25,8 +25,7 @@ if [[ $node == build ]] && changed=$(bash "$here/check-lock.sh" "$issue" "$task"
   worktree=$(jq -r --arg task "$task" '.work[$task].worktree // empty' <<<"$record" | tr -d '\r')
   while IFS=$'\t' read -r path commit hash; do
     if [[ $hash == deleted ]]; then git -C "$worktree" rm -q -f --ignore-unmatch -- "$path"; else git -C "$worktree" checkout -q "$commit" -- "$path"; fi
-  done < <(jq -r --arg task "$task" '[.locks[] | select($task == "all" or (.task | tostring) == $task) | .commit as $commit | .files[] + {commit: $commit}]
-    | reduce .[] as $file ({}; .[$file.path] = $file) | .[] | [.path, .commit, .hash // "deleted"] | @tsv' <<<"$record" | tr -d '\r')
+  done < <(jq -r --arg task "$task" -f "$here/restore.jq" <<<"$record" | tr -d '\r')
   git -C "$worktree" diff --cached --quiet || git -C "$worktree" commit -q -m "test: restore the locked tests"
   echo "The build changed what is locked, and it was undone:"$'\n'"$changed" >&2
   bash "$here/check-lock.sh" "$issue" "$task" >&2 || stop "The lock still does not match. Look at the branch of task $task."
