@@ -39,7 +39,7 @@ Write the content in English, as [language.md](language.md) requires. Keep the h
 
 Describe the approach in words, naming the files, modules, or contracts it touches. Do not write the code.
 
-**Commands** always has its three lines. **Tests** and **Architecture** are each one command that runs as it is from the root of a clean copy of the repository, so it also installs what the tests need, as in `npm ci && npm test`. It fails when a test fails, since a script runs it. Write `none` when the repository has no such tests. A pull request has 10 minutes, with all its agents, so the suite must run in a few of them; when it takes longer, say so in the design and recommend a follow-up that moves slow tests down the test pyramid.
+**Commands** always has its three lines. **Tests** and **Architecture** are each one command that runs as it is from the root of a clean copy of the repository, so it also installs what the tests need, as in `npm ci && npm test`. It fails when a test fails, since a script runs it. Write `none` when the repository has no such tests. A pull request has 10 minutes, with all its agents, so the suite must run in a few of them; when it takes longer, say so in the design and recommend a follow-up that moves slow tests down the test pyramid, or runs test files that share nothing at the same time.
 
 Write one **Rejected** line per alternative that was seriously possible, and none when there was no real alternative.
 
