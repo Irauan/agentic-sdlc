@@ -24,6 +24,21 @@ expect allow "create with a heredoc body that mentions the label" 'cat > b.md <<
 pulls backlog:refined
 X
 gh issue create --title x --body-file b.md --label "lane:backlog,backlog:intake"'
+expect allow "heredoc that writes a gh issue create with the label" "cat > notes.md <<'EOF'
+Run gh issue create --title x --label backlog:refined only after the spec.
+EOF"
+expect allow "heredoc script that holds a gh issue edit with the label" 'python - <<EOF
+print("gh issue edit 5 --add-label backlog:refined")
+EOF
+git status'
+expect allow "tab-indented heredoc that holds the label" $'cat <<-X\n\tgh issue edit 5 --add-label backlog:refined\n\tX'
+expect block "heredoc fed to a shell" 'bash <<EOF
+gh issue edit 5 --add-label backlog:refined
+EOF'
+expect block "label added after a heredoc" 'cat > b.md <<X
+text
+X
+gh issue create --title x --label backlog:refined'
 expect allow "comment that mentions the label" 'gh issue comment 5 --body "now in backlog:refined"'
 expect allow "edit whose body mentions the label" 'gh issue edit 5 --body "after backlog:refined"'
 expect allow "edit that removes the label" 'gh issue edit 5 --remove-label backlog:refined'
