@@ -70,6 +70,7 @@ END {
   for (i = 1; i <= n; i++) if (!(req[i] in seen)) fail("Missing section \"" req[i] "\".")
   if ("Story" in seen && !story) fail("Story needs one line with **As a** <role>, **I want** <behavior>, **so that** <benefit>.")
   if (content["Requirements"] && !requirements && !old) fail("Requirements has no \"1. **Name.** Text\" item.")
+  if (requirements > 10) fail("The spec has " requirements " requirements; a story has at most 10. Split it into smaller stories.")
   if (content["Acceptance scenarios"] && !scenarios && !old) fail("Acceptance scenarios has no \"- **Name (1)**\" item.")
   if (!old) for (i = 1; i <= scenarios; i++) if (i in cited && (cited[i] < 1 || cited[i] > requirements)) fail("Scenario \"" name[i] "\" cites requirement " cited[i] ", which is not in the list.")
   if (playbook == "bug") {

@@ -94,6 +94,13 @@ expect fail feature "decisions section" "$full
 
 - Keep it short."
 [[ $out == '- Section "Decisions" is no longer used; move its content into the requirements, Scope, Out of scope, or Context.' ]] || { echo "FAIL decisions section should give one problem that says where to move its content"; echo "$out"; fails=$((fails+1)); }
+ten="$feature"; for i in 3 4 5 6 7 8 9 10; do ten="$ten
+$i. **Step $i.** The skill does step $i."; done
+expect pass feature "ten requirements" "$ten"
+[[ -z $out ]] || { echo "FAIL ten requirements should print nothing"; echo "$out"; fails=$((fails+1)); }
+expect fail feature "eleven requirements" "$ten
+11. **Step 11.** The skill does step 11."
+[[ $out == '- The spec has 11 requirements; a story has at most 10. Split it into smaller stories.' ]] || { echo "FAIL eleven requirements should give one problem with the count that says to split the story"; echo "$out"; fails=$((fails+1)); }
 expect fail feature "open marker" "${feature/Why./Why. TBD}"
 expect fail feature "missing scope" "${feature/\#\# Scope/\#\# Dependencies}"
 expect fail other "unknown playbook" "$feature"
