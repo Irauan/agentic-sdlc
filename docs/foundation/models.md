@@ -22,9 +22,9 @@ The choice is a pair, decided by measuring. A first grid to run:
 | test agent | Opus `medium`, Sonnet `high` |
 | verify | Sonnet `medium`, Haiku |
 
-Measure success rate, cost per completed task and time for each cell. A subagent sets its model with `model` in its frontmatter.
+Measure success rate, cost per completed task and time for each cell, as [Evals](evals.md#model-and-effort) describes.
 
-**To confirm**: whether a subagent can set a fixed effort in its own file.
+Once chosen, the pair is fixed in the frontmatter of the stage's subagent or skill, with `model` and `effort`. The `effort` field overrides the session's level, but the `CLAUDE_CODE_EFFORT_LEVEL` environment variable overrides it.
 
 ## The orchestrator instead of the advisor
 

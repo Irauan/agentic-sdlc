@@ -10,4 +10,4 @@ These documents record what the Agentic SDLC is for and how it is built, decided
 - [Onboarding](onboarding.md): the conversation that produced these documents, generalized into a future skill.
 - [Roadmap](roadmap.md): what gets built first.
 
-Items marked **Proposed** or **To confirm** are not decided yet.
+Everything here is decided unless it is marked otherwise.

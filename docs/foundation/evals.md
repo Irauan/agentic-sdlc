@@ -29,7 +29,11 @@ Every skill is built and changed through evals. They live in this repository and
 
 There is no budget in money: the fixed number of runs bounds the cost, and cost becomes a measured result. Measure cost per completed task, not per request.
 
-**Proposed**: a new version that costs more than 1.5 times the previous one per completed task goes in only if its quality gain justifies it, and the reason is recorded. The 1.5 is a first guess, to adjust with use.
+A new version that costs more than 1.5 times the previous one per completed task goes in only if its quality gain justifies it, and the reason is recorded. The limit can be adjusted with use.
+
+## Model and effort
+
+Each stage's model and effort are found by evals too: the same cases run 5 times for each model and effort pair, and the pair with the best cost per completed task becomes that stage's baseline. The candidate grid is in [Models](models.md#choosing-model-and-effort). A grid multiplies the cost of an eval, so it runs when a stage is created and periodically, not on every change.
 
 ## When evals run
 
@@ -41,4 +45,4 @@ When a skill changes, not on every commit.
 - **Locked tests**: there is no direct check that a file was not modified. The closest is asserting that no `Edit` or `Write` call touched the test paths.
 - **Variance**: the report gives each run's score but not the spread; compute it from the JSON output when needed.
 - **No code graders**: for end-to-end checks, the agent writes the command's outcome to a file, which a pattern then checks.
-- **Effort per case**: probably through `CLAUDE_CODE_EFFORT_LEVEL` in each case's `env`.
+- **Effort per case**: eval cases have no effort field, there is no `--effort` flag, and case `env` keys must start with `EVAL_`. Pin the model with `--model` and vary effort through the `effort` field of the skill or subagent under test, one variant per level.
