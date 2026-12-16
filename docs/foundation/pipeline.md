@@ -25,7 +25,7 @@ One plan per task, as concrete steps. It also says how each criterion is verifie
 
 ## Build loop
 
-Three separate agents, each with its own context: the one that tests does not know how the code will be written, and the one that verifies did not build it.
+Three separate agents, each with its own context: the one that tests does not know how the code will be written, and the one that verifies did not build it. The session that starts the loop orchestrates them, as [Orchestration](orchestration.md) describes.
 
 - **Locked tests.** A hook keeps the build agent from editing test files, and a check compares the tests with the version the test agent delivered.
 - **A wrong test.** The build agent cannot change it. It returns the task to the test agent with its reason. If the impasse persists, the loop is stuck.

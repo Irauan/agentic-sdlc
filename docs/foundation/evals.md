@@ -37,7 +37,18 @@ Each stage's model and effort pair is found by evals too, with the same cases an
 
 **Target**: a stage passes when its pair succeeds in at least **90%** of its trials. With 50 trials, a measured 90% means the true rate is very likely between about 79% and 96%, so even the worst plausible case succeeds about 4 times in 5. More cases narrow that band. A stage can lower its target when its eval shows 90% is unrealistic, and the reason is recorded.
 
-**Search**: instead of a blind grid, start from Anthropic's recommendation and move along a ladder, as [Models](models.md#choosing-model-and-effort) describes. Below the target, climb; at or above it, step down while the cheaper pair holds.
+**Search**: instead of a blind grid, start from the stage's [starting point](models.md#starting-points), which follows Anthropic's recommendation, and move along a ladder.
+
+**The ladder**, from the cheapest to the strongest:
+
+Haiku `low`, `medium`, `high`, then Sonnet `low`, `medium`, `high`, then Opus `low`, `medium`, `high`, then Fable `high`.
+
+1. **Start** at the stage's starting point.
+2. **Below the target**: never go down. Go one effort level up on the same model. If that gains 5 points or less, or still misses, move to the next model at its recommended start: Opus `medium`, then Fable `high`.
+3. **At or above the target**: step one rung down. Keep the cheaper pair while it stays at or above the target and within 5 points of the previous one. Stop at the first step that fails either test, and keep the pair before it.
+4. **If Fable `high` also misses**, the model is not the problem: the skill or the task needs work.
+
+For example, Sonnet `medium` at 70% skips Sonnet `low` and tries Sonnet `high`. With little gain, it moves to Opus `medium`, which passes. Opus `low` then drops, so Opus `medium` stays.
 
 **Comparing two pairs**: differences up to **5 points** count as noise, and the cheaper pair per completed task wins. Cost per completed task is the total cost divided by the tasks that succeeded. For example, a pair at 90% for half the cost of one at 93% wins. A difference above 5 points that the trials cannot confirm, since they detect only about 20, is inconclusive: rerun that comparison with more cases until the difference is confirmed or disappears, before paying for a stronger model or effort. The tolerance can be adjusted with use, and lowered for stages where a failure interrupts the engineer.
 

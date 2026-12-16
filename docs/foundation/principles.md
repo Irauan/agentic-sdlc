@@ -47,7 +47,7 @@ Each stage runs the model and effort pair with the best cost per completed task 
 
 In the build loop, the session that starts it is the orchestrator. It reads only the spec and the plan, starts the workers, answers their questions, and decides when to call the engineer. Workers return short reports and receive only what their role needs.
 
-To call the engineer, the orchestrator researches through a subagent and delivers a decision brief: what to decide, why it stopped, what is affected, and one well-founded recommendation, with the cost of reverting it. It gives one recommendation, not a list of options. See [Models](models.md).
+To call the engineer, the orchestrator researches through a subagent and delivers a decision brief: what to decide, why it stopped, what is affected, and one well-founded recommendation, with the cost of reverting it. It gives one recommendation, not a list of options. See [Models](models.md) and [Orchestration](orchestration.md).
 
 ## 7. Skills as nodes
 
