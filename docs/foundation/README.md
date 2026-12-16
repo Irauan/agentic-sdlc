@@ -7,7 +7,7 @@ These documents record what the Agentic SDLC is for and how it is built, decided
 - [Pipeline](pipeline.md): the stages from a request to production.
 - [Evals](evals.md): how every skill is built and changed.
 - [Models](models.md): which model and effort run each stage, and how the build loop is orchestrated.
-- [Onboarding](onboarding.md): the conversation that produced these documents, generalized into a future skill.
+- [Onboarding](onboarding.md): the conversation that produced these documents, generalized into a future skill, with its [raw record](onboarding-session.md).
 - [Roadmap](roadmap.md): what gets built first.
 
 Everything here is decided unless it is marked otherwise.
