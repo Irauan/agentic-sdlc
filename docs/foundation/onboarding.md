@@ -12,6 +12,7 @@ The conversation that produced these documents is the model for a future `onboar
 6. **Quality.** How each result is verified, and how instructions are evaluated.
 7. **Roadmap.** What comes first, and why.
 8. **Record.** Write the decisions in the repository, linked from `AGENTS.md`.
+9. **Conventions.** Copy the plugin's templates, such as `templates/git.md` and `templates/versioning.md`, into the project, adjust them to what the engineer decides, and link them from `AGENTS.md`.
 
 ## How the agent behaves
 

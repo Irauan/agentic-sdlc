@@ -1,16 +1,10 @@
 # Plugin versioning
 
-The plugin version lives only in `.claude-plugin/plugin.json` and follows [Semantic Versioning](https://semver.org/). Claude Code uses it to detect updates: a change merged without a new version does not reach installed copies.
+The plugin follows the general rule in the [versioning template](../templates/versioning.md), which onboarding copies into every project. This page adds what is specific to the plugin.
 
-## When to bump
+The version lives only in `.claude-plugin/plugin.json`. Claude Code uses it to detect updates: a change merged without a new version does not reach installed copies.
 
-Bump the version in the same branch as any change to what the plugin delivers: the skills, the docs they read, or the manifests. Pick the bump from the change's effect, in line with its [commit type](git.md):
-
-- **Major**: a breaking change (`!` or `BREAKING CHANGE:`), such as renaming a skill, a label, or a state that existing issues use.
-- **Minor**: a new capability (`feat`), such as a new skill or playbook.
-- **Patch**: a fix or adjustment that keeps behavior compatible (`fix`, `perf`, or `docs` that change what a skill does).
-
-Changes that do not reach the plugin's behavior (README, CI, repository-only docs) keep the version. If a branch has several changes, use the largest bump.
+What the plugin delivers is its skills, the docs and templates they read, and the manifests. For example, renaming a skill, a label, or a state that existing issues use is a major change, and a new skill or playbook is a minor one.
 
 ## Release
 

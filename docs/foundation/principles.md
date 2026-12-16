@@ -62,3 +62,4 @@ Every decision of the engineer, every error and every fix is recorded. After shi
 - The unit is the skill. Commands only where the engineer wants to trigger something by hand.
 - Skills and every document are written in English.
 - Size follows principle 2, not a line count.
+- Skills follow the project's conventions instead of carrying their own. Conventions, such as git and versioning, live in the project: `AGENTS.md` and the docs it links. The plugin ships them as templates in `templates/`, which onboarding copies into each project, where the project can change them.
