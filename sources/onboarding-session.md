@@ -1,6 +1,6 @@
 # Onboarding session
 
-The raw record of the conversation that produced the [foundation documents](README.md), kept as the use case for the future `onboard` skill ([Onboarding](onboarding.md)). It is material to analyze and generalize, not a script to replay: the skill will change parts of this process, and its evals will use smaller scenarios.
+The raw record of the conversation that produced the [foundation documents](../docs/foundation/README.md), kept as the use case for the future `onboard` skill ([Onboarding](../docs/foundation/onboarding.md)). It is material to analyze and generalize, not a script to replay: the skill will change parts of this process, and its evals will use smaller scenarios.
 
 It stays in Portuguese, the language it happened in, as an exception to the language rule, because translating it would lose the source. Only the messages are kept; tool calls are left out. The start of the conversation was compacted, so it appears only as the summary that opens the record.
 
