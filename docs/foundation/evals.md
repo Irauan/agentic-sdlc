@@ -41,14 +41,12 @@ A stage passes when its pair succeeds in at least **90%** of its trials. With 50
 
 ### The search
 
-The search never starts at the bottom. It starts at the stage's [starting point](models.md#starting-points), the pair Anthropic recommends for that kind of work, and moves one step at a time. Steps follow this order, from the cheapest to the strongest pair:
-
-Haiku `low`, `medium`, `high`, then Sonnet `low`, `medium`, `high`, then Opus `low`, `medium`, `high`, then Fable `high`.
+The search never starts at the bottom. It starts at the stage's [starting point](models.md#starting-points), the pair Anthropic recommends for that kind of work, and moves one step at a time:
 
 1. **Start** at the stage's starting point.
-2. **Below the target**: never go down. Go one effort level up on the same model. If that gains 5 points or less, or still misses, move to the next model at its recommended start: Opus `medium`, then Fable `high`.
-3. **At or above the target**: step down to the next cheaper pair. Keep it while it stays at or above the target and within 5 points of the previous one. Stop at the first step that fails either test, and keep the pair before it.
-4. **If Fable `high` also misses**, the model is not the problem: the skill or the task needs work.
+2. **Below the target**: never go down. Go one effort level up on the same model. If that gains 5 points or less, or still misses, move to the next stronger model at its recommended start: Sonnet `medium`, Opus `medium`, then Fable `high`.
+3. **At or above the target**: step down one effort level, or, below `low`, to the next cheaper model at `high`. Keep the cheaper pair while it stays at or above the target and within 5 points of the previous one. Stop at the first step that fails either test, and keep the pair before it. This holds for Fable too: if Fable `medium` or `low` reaches the target, it costs less than `high`.
+4. **If no Fable level reaches the target**, the model is not the problem: the skill or the task needs work.
 
 For example, the build starts at Sonnet `medium`. At 70%, it skips Sonnet `low` and tries Sonnet `high`. With little gain, it moves to Opus `medium`, which passes. Opus `low` then drops, so Opus `medium` stays.
 
