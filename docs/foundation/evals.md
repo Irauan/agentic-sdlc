@@ -33,14 +33,15 @@ A new version that costs more than 1.5 times the previous one per completed task
 
 ## Model and effort
 
-Each stage's model and effort are found by evals too: the same cases run 5 times for each model and effort pair, and the best pair becomes that stage's baseline. Choose in two steps:
+Each stage's model and effort pair is found by evals too, with the same cases and 5 runs per case for each pair tried.
 
-1. **Quality first**: keep only the pairs whose success rate is within **5 points** of the best one. Differences up to 5 points count as noise.
-2. **Then the cheapest**: among those, take the pair with the lowest cost per completed task, which is the total cost divided by the tasks that succeeded.
+**Target**: a stage passes when its pair succeeds in at least **90%** of its trials. With 50 trials, a measured 90% means the true rate is very likely between about 79% and 96%, so even the worst plausible case succeeds about 4 times in 5. More cases narrow that band. A stage can lower its target when its eval shows 90% is unrealistic, and the reason is recorded.
 
-For example, if three pairs succeed 95% of the time and one runs at `medium` effort while another runs at `high` for twice the cost, the `medium` pair wins. A pair at 90% for half the cost of one at 93% wins too.
+**Search**: instead of a blind grid, start from Anthropic's recommendation and move along a ladder, as [Models](models.md#choosing-model-and-effort) describes. Below the target, climb; at or above it, step down while the cheaper pair holds.
 
-A difference above 5 points that the trials cannot confirm, since they detect only about 20, is inconclusive: rerun that comparison with more cases until the difference is confirmed or disappears, before paying for a stronger model or effort. The 5-point tolerance can be adjusted with use, and lowered for stages where a failure interrupts the engineer. The candidate grid is in [Models](models.md#choosing-model-and-effort). A grid multiplies the cost of an eval, so it runs when a stage is created and periodically, not on every change.
+**Comparing two pairs**: differences up to **5 points** count as noise, and the cheaper pair per completed task wins. Cost per completed task is the total cost divided by the tasks that succeeded. For example, a pair at 90% for half the cost of one at 93% wins. A difference above 5 points that the trials cannot confirm, since they detect only about 20, is inconclusive: rerun that comparison with more cases until the difference is confirmed or disappears, before paying for a stronger model or effort. The tolerance can be adjusted with use, and lowered for stages where a failure interrupts the engineer.
+
+The search runs when a stage is created and periodically, not on every change, since every pair tried multiplies the cost of an eval. `claude plugin eval` has no effort setting, so running it is something to build: a thin runner that creates one variant of the skill or subagent per effort level, pins the model with `--model`, and walks the ladder.
 
 ## When evals run
 

@@ -3,7 +3,7 @@
 Everything the repository has today is rewritten, each piece through evals; the current skills serve only as reference.
 
 0. **Foundation documents**: these.
-1. **Set up evals**: run `claude plugin eval` and test the [known gaps](evals.md#known-gaps-to-confirm-in-practice) with a simple case.
+1. **Set up evals**: run `claude plugin eval` and test the [known gaps](evals.md#known-gaps-to-confirm-in-practice) with a simple case, and build the runner that walks the [model and effort ladder](models.md#the-search).
 2. **Spec**, with the breakdown.
 3. **Plan**.
 4. **Build loop**: the orchestrator, the test, build and verify workers, and test locking.

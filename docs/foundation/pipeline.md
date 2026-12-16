@@ -21,7 +21,7 @@ The spec states what must be true, as acceptance criteria that can be checked: "
 
 ## Plan
 
-One plan per task, as concrete steps. It also says how each criterion is verified: an automated test, a command, or a described manual step. The plan is the contract: the build follows it and does not plan again. If the plan is wrong, the build stops and the plan is corrected instead of departed from. Whether the build loads and follows the plan is measured in evals.
+One plan per task, as concrete steps. It also says how each criterion is verified: an automated test, a command, or a described manual step. The plan is the contract: the build follows it and does not plan again. If the plan is wrong, the build stops and the plan is corrected instead of departed from. Whether the build loads and follows the plan is measured in evals. Since the test agent only implements tests, every acceptance criterion needs a concrete test case in the plan, and the plan's eval checks that it has one.
 
 ## Build loop
 
