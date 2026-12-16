@@ -33,26 +33,24 @@ A new version that costs more than 1.5 times the previous one per completed task
 
 ## Model and effort
 
-Each stage's model and effort pair is found by evals too, with the same cases and 5 runs per case for each pair tried. Instead of a blind grid, the search starts from the stage's [starting point](models.md#starting-points), which follows Anthropic's recommendation, and moves along a ladder.
+Each stage's model and effort pair is found by evals too, with the same cases and 5 runs per case for each pair tried. Instead of a blind grid, a search starts from Anthropic's recommendation for each stage and moves only as far as the results require.
 
 ### The target
 
 A stage passes when its pair succeeds in at least **90%** of its trials. With 50 trials, a measured 90% means the true rate is very likely between about 79% and 96%, so even the worst plausible case succeeds about 4 times in 5. More cases narrow that band. A stage can lower its target when its eval shows 90% is unrealistic, and the reason is recorded.
 
-### The ladder
+### The search
 
-From the cheapest to the strongest:
+The search never starts at the bottom. It starts at the stage's [starting point](models.md#starting-points), the pair Anthropic recommends for that kind of work, and moves one step at a time. Steps follow this order, from the cheapest to the strongest pair:
 
 Haiku `low`, `medium`, `high`, then Sonnet `low`, `medium`, `high`, then Opus `low`, `medium`, `high`, then Fable `high`.
 
-### The search
-
 1. **Start** at the stage's starting point.
 2. **Below the target**: never go down. Go one effort level up on the same model. If that gains 5 points or less, or still misses, move to the next model at its recommended start: Opus `medium`, then Fable `high`.
-3. **At or above the target**: step one rung down. Keep the cheaper pair while it stays at or above the target and within 5 points of the previous one. Stop at the first step that fails either test, and keep the pair before it.
+3. **At or above the target**: step down to the next cheaper pair. Keep it while it stays at or above the target and within 5 points of the previous one. Stop at the first step that fails either test, and keep the pair before it.
 4. **If Fable `high` also misses**, the model is not the problem: the skill or the task needs work.
 
-For example, Sonnet `medium` at 70% skips Sonnet `low` and tries Sonnet `high`. With little gain, it moves to Opus `medium`, which passes. Opus `low` then drops, so Opus `medium` stays.
+For example, the build starts at Sonnet `medium`. At 70%, it skips Sonnet `low` and tries Sonnet `high`. With little gain, it moves to Opus `medium`, which passes. Opus `low` then drops, so Opus `medium` stays.
 
 ### Comparing two pairs
 
