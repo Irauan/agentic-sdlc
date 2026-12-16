@@ -33,7 +33,12 @@ A new version that costs more than 1.5 times the previous one per completed task
 
 ## Model and effort
 
-Each stage's model and effort are found by evals too: the same cases run 5 times for each model and effort pair, and the pair with the best cost per completed task becomes that stage's baseline. The candidate grid is in [Models](models.md#choosing-model-and-effort). A grid multiplies the cost of an eval, so it runs when a stage is created and periodically, not on every change.
+Each stage's model and effort are found by evals too: the same cases run 5 times for each model and effort pair, and the best pair becomes that stage's baseline. Choose in two steps:
+
+1. **Quality first**: keep only the pairs whose success rate is not clearly below the best one, that is, within the difference of about 20 points that the trials can detect.
+2. **Then the cheapest**: among those, take the pair with the lowest cost per completed task, which is the total cost divided by the tasks that succeeded.
+
+For example, if three pairs succeed 95% of the time and one runs at `medium` effort while another runs at `high` for twice the cost, the `medium` pair wins. The candidate grid is in [Models](models.md#choosing-model-and-effort). A grid multiplies the cost of an eval, so it runs when a stage is created and periodically, not on every change.
 
 ## When evals run
 
