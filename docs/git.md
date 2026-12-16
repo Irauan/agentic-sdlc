@@ -25,4 +25,4 @@ Merge by squashing, so each branch lands as one commit that can be reverted on i
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `<type>(<optional scope>): <description>`, such as `feat(auth): validate email on sign-up`. Use `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `ci`, `style`, or `chore`. Mark a breaking change with `!` after the type or scope, or with a `BREAKING CHANGE:` footer.
 
-A squash commit, which is what remains in the history and feeds the changelog, also has a short body: what changed and why, in a few lines, then the `Issues:` line. Intermediate commits on a branch may have only the header, since the squash replaces them.
+The header is what changelog tools read, so it must describe the change on its own. A body is optional. The pull request, not the commit, links the issues.
