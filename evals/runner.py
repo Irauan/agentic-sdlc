@@ -248,6 +248,46 @@ def _split_extra(argv):
     return argv, []
 
 
+def total_cost(result):
+    """Cost of every pair measured, counting a pair reused by the search once."""
+    return sum({s.measurement.pair: s.measurement.cost for s in result.steps}.values())
+
+
+def report(result):
+    """The table of pairs tried, in search order, and the outcome."""
+    rows = [("pair", "success", "passed", "cost", "per task", "verdict", "reason")]
+    shown = set()
+    for s in result.steps:
+        m = s.measurement
+        reason = s.reason + (" (measured earlier, not rerun)" if m.pair in shown else "")
+        shown.add(m.pair)
+        per_task = "-" if m.passed == 0 else f"${m.cost_per_task:.2f}"
+        rows.append((str(m.pair), f"{m.rate:.0%}", f"{m.passed}/{m.trials}", f"${m.cost:.2f}",
+                     per_task, s.verdict, reason.strip()))
+    widths = [max(len(r[i]) for r in rows) for i in range(len(rows[0]))]
+    lines = ["  ".join(c.ljust(w) for c, w in zip(r, widths)).rstrip() for r in rows]
+    lines.append("")
+    lines.append(f"Total cost: ${total_cost(result):.2f}")
+    lines.append(f"Recommended pair: {result.chosen}" if result.chosen else f"Stopped: {result.message}")
+    return "\n".join(lines)
+
+
+def to_dict(result):
+    return {
+        "chosen": str(result.chosen) if result.chosen else None,
+        "stop": result.stop,
+        "message": result.message,
+        "target": TARGET, "tolerance": TOLERANCE, "runs": RUNS,
+        "totalCostUsd": total_cost(result),
+        "steps": [{"pair": str(s.measurement.pair), "passed": s.measurement.passed,
+                   "trials": s.measurement.trials, "successRate": s.measurement.rate,
+                   "costUsd": s.measurement.cost,
+                   "costPerCompletedTask": None if s.measurement.passed == 0 else s.measurement.cost_per_task,
+                   "verdict": s.verdict, "reason": s.reason, "evalResult": s.measurement.raw}
+                  for s in result.steps],
+    }
+
+
 def main(argv=None):
     import time
 
@@ -255,7 +295,10 @@ def main(argv=None):
     out_dir = os.path.join(args.plugin, "evals", "results", "runner-" + time.strftime("%Y%m%dT%H%M%S"))
     os.makedirs(out_dir, exist_ok=True)
     result = search(args.start, eval_measure(args.plugin, args.selector, out_dir, args.extra))
-    print(result.chosen or result.message)
+    with open(os.path.join(out_dir, "search.json"), "w") as f:
+        json.dump(to_dict(result), f, indent=2)
+    print(report(result))
+    print(f"Results: {out_dir}")
     return 0 if result.chosen else 3
 
 

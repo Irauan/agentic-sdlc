@@ -155,6 +155,36 @@ sys.exit(0 if passed == 10 else 1)
 """
 
 
+class OutputTest(unittest.TestCase):
+    def search(self, rates, start):
+        return runner.search(Pair.parse(start), fake(rates))
+
+    def test_report_lists_every_pair_and_the_recommendation(self):
+        result = self.search({"sonnet:medium": .88, "sonnet:high": .92, "opus:medium": .96,
+                              "opus:low": .94}, "sonnet:medium")
+        text = runner.report(result)
+        for pair in ("sonnet:medium", "sonnet:high", "opus:medium", "opus:low"):
+            self.assertIn(pair, text)
+        self.assertIn("Recommended pair: sonnet:high", text)
+        # Sonnet high appears twice in the table but is paid once.
+        self.assertIn("Total cost: $68.00", text)
+
+    def test_report_shows_the_stop(self):
+        result = self.search({"opus:medium": .5, "opus:high": .5, "fable:high": .5, "fable:xhigh": .5},
+                             "opus:medium")
+        self.assertIn("Stopped: no Fable level reaches the target", runner.report(result))
+        data = runner.to_dict(result)
+        self.assertIsNone(data["chosen"])
+        self.assertEqual(data["stop"], "fable")
+        self.assertIsNone(data["steps"][0]["costPerCompletedTask"] if data["steps"][0]["passed"] == 0 else None)
+
+    def test_to_dict_is_json(self):
+        result = self.search({"haiku:medium": .96, "haiku:low": .94}, "haiku:medium")
+        data = json.loads(json.dumps(runner.to_dict(result)))
+        self.assertEqual(data["chosen"], "haiku:low")
+        self.assertEqual([s["pair"] for s in data["steps"]], ["haiku:medium", "haiku:low"])
+
+
 class CommandLineTest(unittest.TestCase):
     def test_parse_args(self):
         args = runner.parse_args(["--start", "opus:medium", "--tag", "spec", "--", "--allow-tools", "Write"])
@@ -183,7 +213,10 @@ class CommandLineTest(unittest.TestCase):
             code = runner.main(["--start", "opus:medium", "--tag", "spec", "--plugin", tmp,
                                 "--", "--allow-tools", "Write"])
         self.assertEqual(code, 0)
-        self.assertIn("opus:medium", out.getvalue())
+        self.assertIn("Recommended pair: opus:medium", out.getvalue())
+        results = os.path.join(tmp, "evals", "results")
+        run_dir = os.path.join(results, os.listdir(results)[0])
+        self.assertEqual(sorted(os.listdir(run_dir)), ["opus-low.json", "opus-medium.json", "search.json"])
         calls = open(log).read().splitlines()
         self.assertEqual(len(calls), 2)
         self.assertTrue(all("--tag spec" in c and c.endswith("--allow-tools Write") for c in calls))
