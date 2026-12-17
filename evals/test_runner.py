@@ -1,3 +1,6 @@
+import contextlib
+import io
+import unittest.mock
 import json
 import os
 import tempfile
@@ -136,6 +139,54 @@ class EvalTest(unittest.TestCase):
         path = self.write({"partial": True, "partialReason": "auth_failed", "cases": []})
         with self.assertRaises(RuntimeError):
             runner.read_eval(Pair("opus", "low"), path)
+
+
+FAKE_CLAUDE = """#!/usr/bin/env python3
+import json, os, sys
+args = sys.argv[1:]
+rates = json.loads(os.environ["EVAL_FAKE_RATES"])
+pair = args[args.index("--model") + 1] + ":" + os.environ["CLAUDE_CODE_EFFORT_LEVEL"]
+with open(os.environ["EVAL_FAKE_LOG"], "a") as log:
+    log.write(" ".join(args) + "\\n")
+passed = round(rates[pair] * 10)
+runs = [{"passed": i < passed} for i in range(10)]
+json.dump({"costUsd": 2.0, "cases": [{"arms": {"with": runs}}]}, open(args[args.index("--json") + 1], "w"))
+sys.exit(0 if passed == 10 else 1)
+"""
+
+
+class CommandLineTest(unittest.TestCase):
+    def test_parse_args(self):
+        args = runner.parse_args(["--start", "opus:medium", "--tag", "spec", "--", "--allow-tools", "Write"])
+        self.assertEqual(args.start, Pair("opus", "medium"))
+        self.assertEqual(args.selector, ["--tag", "spec"])
+        self.assertEqual(args.extra, ["--allow-tools", "Write"])
+
+    def test_tag_and_case_are_exclusive_and_one_is_required(self):
+        for argv in (["--start", "opus:medium"], ["--start", "opus:medium", "--tag", "a", "--case", "b"]):
+            with self.assertRaises(SystemExit), open(os.devnull, "w") as null:
+                with contextlib.redirect_stderr(null):
+                    runner.parse_args(argv)
+
+    def test_main_runs_the_search_through_claude_plugin_eval(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, tmp)
+        fake_claude = os.path.join(tmp, "claude")
+        with open(fake_claude, "w") as f:
+            f.write(FAKE_CLAUDE)
+        os.chmod(fake_claude, 0o755)
+        log = os.path.join(tmp, "log")
+        env = {"PATH": tmp + os.pathsep + os.environ["PATH"], "EVAL_FAKE_LOG": log,
+               "EVAL_FAKE_RATES": json.dumps({"opus:medium": 1.0, "opus:low": 0.5})}
+        with unittest.mock.patch.dict(os.environ, env), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            code = runner.main(["--start", "opus:medium", "--tag", "spec", "--plugin", tmp,
+                                "--", "--allow-tools", "Write"])
+        self.assertEqual(code, 0)
+        self.assertIn("opus:medium", out.getvalue())
+        calls = open(log).read().splitlines()
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(all("--tag spec" in c and c.endswith("--allow-tools Write") for c in calls))
 
 
 if __name__ == "__main__":

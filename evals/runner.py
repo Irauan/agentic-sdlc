@@ -217,3 +217,47 @@ def eval_measure(plugin, selector, out_dir, extra=()):
         return read_eval(pair, json_path)
 
     return measure
+
+
+def parse_args(argv=None):
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Find the model and effort pair for one stage from its eval cases.",
+        epilog="Arguments after -- go to `claude plugin eval` as they are, such as --allow-tools.")
+    parser.add_argument("--start", required=True, type=Pair.parse,
+                        help="starting pair from docs/foundation/models.md, such as opus:medium")
+    cases = parser.add_mutually_exclusive_group(required=True)
+    cases.add_argument("--tag", help="run the cases with this tag: the stage's name")
+    cases.add_argument("--case", help="run the cases whose name matches this glob")
+    parser.add_argument("--plugin", default=".", help="plugin under test (default: .)")
+    argv, extra = _split_extra(argv)
+    args = parser.parse_args(argv)
+    args.selector = ["--tag", args.tag] if args.tag else ["--case", args.case]
+    args.extra = extra
+    return args
+
+
+def _split_extra(argv):
+    import sys
+
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--" in argv:
+        i = argv.index("--")
+        return argv[:i], argv[i + 1:]
+    return argv, []
+
+
+def main(argv=None):
+    import time
+
+    args = parse_args(argv)
+    out_dir = os.path.join(args.plugin, "evals", "results", "runner-" + time.strftime("%Y%m%dT%H%M%S"))
+    os.makedirs(out_dir, exist_ok=True)
+    result = search(args.start, eval_measure(args.plugin, args.selector, out_dir, args.extra))
+    print(result.chosen or result.message)
+    return 0 if result.chosen else 3
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
