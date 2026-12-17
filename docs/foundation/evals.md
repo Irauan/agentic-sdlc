@@ -4,7 +4,22 @@ Every skill is built and changed through evals. They live in this repository and
 
 ## Tool
 
-[`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals.md), following [principle 3](principles.md#3-opinionated-grounded-in-the-market). Each case is a folder under `evals/` with a `prompt.md` (the input) and `graders/` (the expected result and how it is judged). Every run starts in an empty workspace that loads only the plugin under test.
+[`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals.md), following [principle 3](principles.md#3-opinionated-grounded-in-the-market). Cases live in `evals/` at the repository root, the tool's default, with one folder per skill or subagent and one folder per case inside it:
+
+```
+evals/
+├── <skill-or-subagent>/
+│   └── <case>/
+│       ├── prompt.md           the input, with run settings in frontmatter
+│       ├── case.yaml           optional: transcript to replay, fixtures
+│       ├── graders/<name>.md   one grader per file: the expected result and how it is judged
+│       └── <fixtures>          files the case needs
+└── results/                    written by each run, not committed
+```
+
+For example, `evals/spec/password-reset/prompt.md`. Every case is tagged with the name of its skill or subagent, so a stage's cases are selected with `--tag`. Every run starts in an empty workspace that loads only the plugin under test.
+
+Granting `Bash` to a case needs the OS sandbox: on Linux, `bubblewrap` and `socat`. Without them the run is refused. A `Bash(echo *)` grant does not cover commands that expand variables, so grant the exact command, such as `Bash(printenv *)`.
 
 ## Writing a case
 
