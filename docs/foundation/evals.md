@@ -8,8 +8,10 @@ Every skill is built and changed through evals. They live in this repository and
 
 ## Writing a case
 
+- **Eval first**: a case is written before its skill exists. Its first run, without the skill, is the baseline: the failing test of a TDD cycle. Once the skill exists, the same case runs again, and the comparison shows whether the skill helps.
 - **Deterministic checks first**: text patterns in the answer, the transcript or a file; whether a tool was used or not; tool order; whether a file exists.
 - **A judge with a rubric** only for what is qualitative, such as "the spec is clear".
+- **Conversations**: a case for a conversational skill copies a real session transcript, as Claude Code records it under `~/.claude/projects/`, into the case folder and points `context.history_file` at it. The case prompt becomes the next user turn. The transcript stops before the skill is called, so the baseline is not contaminated, and both arms use the same transcript.
 - Real decisions, errors and fixes from projects become cases ([principle 8](principles.md#8-the-harness-learns-from-its-user)).
 
 ## What is compared
@@ -19,6 +21,8 @@ Every skill is built and changed through evals. They live in this repository and
 | A new skill | without the skill × with it | does the skill help? |
 | A change to a skill | previous version × new version | did the change help, and at what cost? |
 | Periodically | without the skill × with it | is the skill still needed, for example after a new model? |
+
+With `--ablation with-without`, a case with `context.history_file` runs both arms, each resuming the same conversation, so the comparisons without and with the skill hold for conversations too.
 
 ## How much
 
@@ -66,7 +70,6 @@ When a skill changes, not on every commit.
 
 ## Known gaps, to confirm in practice
 
-- **Conversations**: each case is a single prompt. Conversational skills, such as onboard and spec, replay a recorded transcript.
 - **Locked tests**: there is no direct check that a file was not modified. The closest is asserting that no `Edit` or `Write` call touched the test paths.
 - **Variance**: the report gives each run's score but not the spread; compute it from the JSON output when needed.
 - **No code graders**: for end-to-end checks, the agent writes the command's outcome to a file, which a pattern then checks.
