@@ -77,7 +77,7 @@ A difference above 5 points that the trials cannot confirm, since they detect on
 
 ### Running it
 
-The search runs when a stage is created and periodically, not on every change, since every pair tried multiplies the cost of an eval. `claude plugin eval` has no effort setting, so running it is something to build: a thin runner that creates one variant of the skill or subagent per effort level, pins the model with `--model`, and walks the ladder.
+The search runs when a stage is created and periodically, not on every change, since every pair tried multiplies the cost of an eval. [`evals/runner.py`](../../evals/runner.py) runs it as a thin layer over `claude plugin eval`: it pins the model with `--model` and the effort with the `CLAUDE_CODE_EFFORT_LEVEL` environment variable, which overrides the effort of the session and of every subagent. A subagent's `model` field cannot be overridden that way, so skills and subagents declare neither. A difference counts as confirmed when a two-sided Fisher exact test on the two success counts gives p < 0.05.
 
 ## When evals run
 
@@ -88,4 +88,3 @@ When a skill changes, not on every commit.
 - **Locked tests**: there is no direct check that a file was not modified. The closest is asserting that no `Edit` or `Write` call touched the test paths.
 - **Variance**: the report gives each run's score but not the spread; compute it from the JSON output when needed.
 - **No code graders**: for end-to-end checks, the agent writes the command's outcome to a file, which a pattern then checks.
-- **Effort per case**: eval cases have no effort field, there is no `--effort` flag, and case `env` keys must start with `EVAL_`. Pin the model with `--model` and vary effort through the `effort` field of the skill or subagent under test, one variant per level.

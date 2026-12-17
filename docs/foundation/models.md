@@ -25,4 +25,4 @@ Anthropic recommends Opus as the starting point for complex, multi-step work, So
 | code review | Opus `medium` | judgment on quality |
 | research and explore subagents | Haiku `medium` | read and summarize, without judging |
 
-Once chosen, the pair is fixed in the frontmatter of the stage's subagent or skill, with `model` and `effort`. The `effort` field overrides the session's level, but the `CLAUDE_CODE_EFFORT_LEVEL` environment variable overrides it.
+Skills and subagents do not declare a model or effort. A skill runs at the session's model and effort, the way an engineer runs it, so a stage's pair says which model and effort to open the session with. A subagent inherits them.
