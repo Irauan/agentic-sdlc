@@ -55,7 +55,7 @@ Every skill has explicit inputs and outputs, such as spec, then task list, then 
 
 ## 8. The harness learns from its user
 
-Every decision of the engineer, every error and every fix is recorded. After shipping, a retrospective separates what belongs to the project (a decision record in its repository) from what is the engineer's pattern (a proposed change to the plugin). A proposal becomes an instruction only after it passes the eval, and real cases feed the evals.
+Every decision of the engineer, every error and every fix is recorded, in the project's [memory](../../templates/memory.md). After shipping, a retrospective separates what belongs to the project (a decision record in its repository) from what is the engineer's pattern (a proposed change to the plugin). A proposal becomes an instruction only after it passes the eval, and real cases feed the evals.
 
 ## Instruction standard
 
