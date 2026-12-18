@@ -25,4 +25,4 @@ Anthropic recommends Opus as the starting point for complex, multi-step work, So
 | code review | Opus `medium` | judgment on quality |
 | research and explore subagents | Haiku `medium` | read and summarize, without judging |
 
-Skills and subagents do not declare a model or effort. A skill runs at the session's model and effort, the way an engineer runs it, so a stage's pair says which model and effort to open the session with. A subagent inherits them.
+Skills and subagents do not declare a model or effort. A skill runs at the session's model and effort, the way an engineer runs it, so a stage's pair says which model and effort to open the session with. A worker the build loop starts runs at its own stage's pair, which the orchestrator passes when it starts it ([Orchestration](orchestration.md)); any other subagent inherits the session's.

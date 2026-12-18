@@ -11,7 +11,7 @@ The raw record of every session, as each agent writes it, split by agent: `worki
 - `<session-id>.jsonl`: the session's transcript, one JSON record per line.
 - `<session-id>/subagents/`: the transcripts of the subagents it started.
 
-A `Stop` hook copies them at the end of every turn, into the main worktree even when the session runs in another worktree. Compaction only appends to a transcript, so the copy keeps everything said before it. The folder ignores itself with its own `.gitignore`, since transcripts are large and can hold secrets.
+A `Stop` hook copies them at the end of every turn, only in a project that has `.ai/memory/`, into the main worktree even when the session runs in another worktree. Compaction only appends to a transcript, so the copy keeps everything said before it. The folder ignores itself with its own `.gitignore`, since transcripts are large and can hold secrets.
 
 ## Episodic: `episodic/`
 

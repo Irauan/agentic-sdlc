@@ -9,6 +9,7 @@ Claude Code's advisor lets a model consult a stronger one at decision points, bu
 - The session that starts the build loop reads only the spec and the plan, breaks the work down, and starts the test, build and verify workers.
 - A subagent cannot stop midway to ask. It ends with its question in its report; the orchestrator answers and resumes the same subagent, which keeps its context.
 - Workers return short reports (status, problems, questions) and keep details in files. The orchestrator never reads code.
+- The orchestrator starts each worker at its stage's pair from [Models](models.md), through the `model` and `effort` parameters of the tool that starts subagents.
 - Each worker receives only what its role needs: the test agent gets the plan, verify gets the spec, and neither gets the build's code.
 
 The native advisor stays optional, to try if an eval shows that it helps.

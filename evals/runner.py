@@ -135,15 +135,13 @@ def search(start, measure):
         if up is not None:
             record(current, "below", "below the target: one effort level up")
             higher = run(up)
-            gain = higher.rate - current.rate
-            if higher.rate >= TARGET and gain > TOLERANCE:
-                if not confirmed(current, higher):
-                    record(higher, "inconclusive", f"gains {gain:.0%} but the trials cannot confirm it")
-                    return stop("inconclusive", f"{current.pair} vs {higher.pair}: rerun with more cases")
+            # The target is the proof: a pair that reaches it is kept, with no stronger model tried.
+            if higher.rate >= TARGET:
                 current = higher
                 break
+            gain = higher.rate - current.rate
             reason = "gains 5 points or less" if gain <= TOLERANCE else "still below the target"
-            record(higher, "below" if higher.rate < TARGET else "dropped", f"{reason}: next stronger model")
+            record(higher, "below", f"{reason}: next stronger model")
             nxt = stronger(current.pair)
         else:
             record(current, "below", "below the target at the top effort: next stronger model")
@@ -200,8 +198,9 @@ def read_eval(pair, json_path):
     runs = [r for case in data["cases"] for r in case["arms"]["with"]]
     if not runs:
         raise RuntimeError(f"{pair}: no runs in {json_path}")
-    passed = sum(1 for r in runs if r.get("passed"))
-    return Measurement(pair, passed, len(runs), data.get("costUsd", 0.0), json_path)
+    # Missing fields fail loudly: read as 0, they would send the search to Fable or make every pair free.
+    passed = sum(1 for r in runs if r["passed"])
+    return Measurement(pair, passed, len(runs), data["costUsd"], json_path)
 
 
 def eval_measure(plugin, selector, out_dir, extra=()):

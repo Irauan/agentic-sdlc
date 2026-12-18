@@ -16,7 +16,7 @@ git -C "$repo" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
 store="$tmp/store"; mkdir -p "$store/s1/subagents"
 printf '{"n":1}\n' > "$store/s1.jsonl"
 printf '{"a":1}\n' > "$store/s1/subagents/agent-x.jsonl"
-work="$repo/.ai/memory/working"
+mkdir -p "$repo/.ai/memory"; work="$repo/.ai/memory/working"
 
 run "$repo" "$store/s1.jsonl"; code=$?
 check "exits 0" test $code -eq 0
@@ -34,6 +34,10 @@ printf '{"w":1}\n' > "$store/s2.jsonl"
 run "$repo/.worktrees/wt" "$store/s2.jsonl" s2
 check "a worktree saves into the main worktree" test -f "$work/claude-code/s2.jsonl"
 check "nothing is saved inside the worktree" test ! -e "$repo/.worktrees/wt/.ai"
+
+bare="$tmp/bare"; git init -q "$bare"
+run "$bare" "$store/s1.jsonl"; code=$?
+check "a repository without .ai/memory/ exits 0 and writes nothing" test $code -eq 0 -a ! -e "$bare/.ai"
 
 mkdir "$tmp/plain"
 run "$tmp/plain" "$store/s1.jsonl"; code=$?

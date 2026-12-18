@@ -43,7 +43,7 @@ The plugin teaches how to discover and decide, not a fixed structure. In an exis
 
 ## 6. The right model and effort per stage, measured
 
-Each stage runs the model and effort pair with the best cost per completed task in its eval, compared with the simplest alternative: a strong model at lower effort. The starting point is Opus at medium effort.
+Each stage runs the model and effort pair with the best cost per completed task in its eval, compared with the simplest alternative: a strong model at lower effort. Each stage's starting point is in [Models](models.md#starting-points).
 
 In the build loop, the session that starts it is the orchestrator. It reads only the spec and the plan, starts the workers, answers their questions, and decides when to call the engineer. Workers return short reports and receive only what their role needs.
 
