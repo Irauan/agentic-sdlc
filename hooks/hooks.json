@@ -45,6 +45,11 @@
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/build-gate.sh\"",
             "timeout": 300
+          },
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/memory-save.sh\"",
+            "timeout": 30
           }
         ]
       }

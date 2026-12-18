@@ -44,9 +44,13 @@ Code review comes after the pull request opens, outside the loop. Verify checks 
 
 Release, GitHub Actions or whatever the project adopts. Automatic by default, under the exception in [principle 4](principles.md#4-autonomy-by-default).
 
+## Memory
+
+Every stage writes to and reads from the project's memory in `.ai/memory/`, whose contract is the [memory template](../../templates/memory.md). A hook keeps the raw transcript of every session at the end of each turn. After the spec, a subagent reads that transcript and records each decision in `semantic/decisions/`, so the plan and later stages consult what was agreed without the spec growing; the engineer confirms a single summary instead of each decision. Recording decisions is model behavior, so it comes with the spec, under eval.
+
 ## Retrospective
 
-Reads the record of decisions, errors and fixes, and applies [principle 8](principles.md#8-the-harness-learns-from-its-user).
+Reads the record of decisions, errors and fixes from the memory, and applies [principle 8](principles.md#8-the-harness-learns-from-its-user). It also writes the session notes of the memory's episodic level.
 
 ## Monitoring
 
