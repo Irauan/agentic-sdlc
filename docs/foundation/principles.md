@@ -41,9 +41,9 @@ When the engineer lets a stopped loop go on, every count starts again.
 
 The plugin teaches how to discover and decide, not a fixed structure. In an existing project it asks whether to start from the current code or from a blank sheet. From a blank sheet, the main agent does not read the code, to avoid inheriting its bias: it learns the project by talking with the engineer and, at most, uses a subagent that reports only what the project does, with no implementation detail. Technical debt is identified later, in a stage of its own, by comparing the code with the standard just defined.
 
-## 6. The right model and effort per stage, measured
+## 6. The right model and effort for the work, measured
 
-Each stage runs the model and effort pair with the best cost per completed task in its eval, compared with the simplest alternative: a strong model at lower effort. Each stage's starting point is in [Models](models.md#starting-points).
+Every piece of work runs the model and effort pair with the best cost per completed task in its eval, compared with the simplest alternative: a strong model at lower effort. It starts from the pair Anthropic recommends for its situation, in [Models](models.md#starting-points), not from a fixed pair per stage.
 
 In the build loop, the session that starts it is the orchestrator. It reads only the spec and the plan, starts the workers, answers their questions, and decides when to call the engineer. Workers return short reports and receive only what their role needs.
 

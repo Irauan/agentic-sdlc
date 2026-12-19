@@ -17,7 +17,7 @@ evals/
 └── results/                    written by each run, not committed
 ```
 
-For example, `evals/spec/password-reset/prompt.md`. Every case is tagged with the name of its skill or subagent, so a stage's cases are selected with `--tag`. Every run starts in an empty workspace that loads only the plugin under test.
+For example, `evals/spec/password-reset/prompt.md`. Every case is tagged with the name of its skill or subagent, so a skill's or subagent's cases are selected with `--tag`. Every run starts in an empty workspace that loads only the plugin under test.
 
 Granting `Bash` to a case needs the OS sandbox: on Linux, `bubblewrap` and `socat`. Without them the run is refused. A `Bash(echo *)` grant does not cover commands that expand variables, so grant the exact command, such as `Bash(printenv *)`.
 
@@ -52,17 +52,17 @@ A new version that costs more than 1.5 times the previous one per completed task
 
 ## Model and effort
 
-Each stage's model and effort pair is found by evals too, with the same cases and 5 runs per case for each pair tried. Instead of a blind grid, a search starts from Anthropic's recommendation for each stage and moves only as far as the results require.
+The model and effort pair of each skill or subagent is found by evals too, with the same cases and 5 runs per case for each pair tried. Instead of a blind grid, a search starts from Anthropic's recommendation for the situation of the work and moves only as far as the results require.
 
 ### The target
 
-A stage passes when its pair succeeds in at least **90%** of its trials. With 50 trials, a measured 90% means the true rate is very likely between about 79% and 96%, so even the worst plausible case succeeds about 4 times in 5. More cases narrow that band. A stage can lower its target when its eval shows 90% is unrealistic, and the reason is recorded.
+A skill or subagent passes when its pair succeeds in at least **90%** of its trials. With 50 trials, a measured 90% means the true rate is very likely between about 79% and 96%, so even the worst plausible case succeeds about 4 times in 5. More cases narrow that band. It can lower its target when its eval shows 90% is unrealistic, and the reason is recorded.
 
 ### The search
 
-The search never starts at the bottom. It starts at the stage's [starting point](models.md#starting-points), the pair Anthropic recommends for that kind of work, and moves one step at a time:
+The search never starts at the bottom. It starts at the [starting point](models.md#starting-points) of the work's situation, the pair Anthropic recommends for it, and moves one step at a time:
 
-1. **Start** at the stage's starting point.
+1. **Start** at that starting point.
 2. **Below the target**: never go down. Go one effort level up on the same model. If that reaches the target, keep it and go to step 3: no stronger model is tried. If it still misses, move to the next stronger model at its recommended start: Sonnet `medium`, Opus `medium`, then Fable `high`.
 3. **At or above the target**: step down one effort level, or, below `low`, to the next cheaper model at `high`. Keep the cheaper pair while it stays at or above the target and within 5 points of the previous one. Stop at the first step that fails either test, and keep the pair before it. This holds for Fable too: if Fable `medium` or `low` reaches the target, it costs less than `high`.
 4. **If no Fable level reaches the target**, the model is not the problem: the skill or the task needs work.
