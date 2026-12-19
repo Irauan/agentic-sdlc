@@ -3,9 +3,10 @@
 Everything the repository has today is rewritten, each piece through evals; the current skills serve only as reference.
 
 0. **Foundation documents**: these.
-1. **Set up evals**: run `claude plugin eval` and test the [known gaps](evals.md#known-gaps-to-confirm-in-practice) with a simple case, and build the runner that walks the [model and effort ladder](evals.md#the-search).
+1. **Set up evals**: run `claude plugin eval` and test the [known gaps](evals.md#known-gaps-to-confirm-in-practice) with a simple case. Delivered: the [runner](../../evals/runner.py) for the [model and effort search](evals.md#the-search).
    Once evals run, test an index in `AGENTS.md` that says when to read each document, like a skill's description says when to load it. It goes in only with an eval that shows it helps.
-2. **Memory**: the folder and format of the harness's [memory](../../templates/memory.md), and a hook that keeps every session's raw transcript, so later stages derive from it. Recording decisions comes with the spec, under eval, and session notes with the retrospective.
+   Before onboard copies them into projects, evaluate the convention templates, [`git.md`](../../templates/git.md) and [`versioning.md`](../../templates/versioning.md), since `AGENTS.md` turns them into instructions. Most checks are deterministic: the commit header and the branch name against their patterns, and the version bumped when what is delivered changes. The baseline runs without the template; if the model already follows a convention, that part of the template shrinks or goes ([principle 2](principles.md#2-the-least-instruction-that-works)).
+2. **Memory**, delivered: the folder and format of the harness's [memory](../../templates/memory.md), and a hook that keeps every session's raw transcript, so later stages derive from it. Recording decisions comes with the spec, under eval, and session notes with the retrospective.
 3. **Spec**, with the breakdown.
 4. **Plan**.
 5. **Build loop**: the orchestrator, the test, build and verify workers, and test locking.

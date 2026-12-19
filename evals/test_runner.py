@@ -43,13 +43,11 @@ class SearchTest(unittest.TestCase):
         self.assertEqual(str(result.chosen), "sonnet:high")
         self.assertNotIn("opus:medium", m.calls)
 
-    def test_gain_of_5_points_or_less_moves_to_next_model_even_at_target(self):
-        m = fake({"sonnet:medium": .88, "sonnet:high": .92, "opus:medium": .96, "opus:low": .94})
+    def test_effort_up_that_reaches_the_target_tries_no_stronger_model(self):
+        m = fake({"sonnet:medium": .88, "sonnet:high": .92})
         result = runner.search(Pair.parse("sonnet:medium"), m)
-        # Stepping down from Opus low reaches Sonnet high again, already measured:
-        # it holds and is cheaper, so it wins without a second run.
         self.assertEqual(str(result.chosen), "sonnet:high")
-        self.assertEqual(m.calls, ["sonnet:medium", "sonnet:high", "opus:medium", "opus:low"])
+        self.assertEqual(m.calls, ["sonnet:medium", "sonnet:high"])
 
     def test_at_target_steps_down_to_cheaper_model_at_high(self):
         m = fake({"opus:medium": .96, "opus:low": .94, "sonnet:high": .92, "sonnet:medium": .80})
@@ -93,11 +91,11 @@ class SearchTest(unittest.TestCase):
         self.assertIsNone(result.chosen)
         self.assertEqual(m.calls, ["opus:medium", "opus:high", "fable:high", "fable:xhigh"])
 
-    def test_unconfirmed_gain_to_target_is_inconclusive(self):
-        # 42/50 vs 46/50: 8 points, above the tolerance, but not confirmed.
+    def test_effort_up_to_the_target_needs_no_confirmation(self):
+        # 42/50 vs 46/50 is not confirmed, but the lower pair misses the target, so there is nothing to compare.
         m = fake({"sonnet:medium": .84, "sonnet:high": .92})
         result = runner.search(Pair.parse("sonnet:medium"), m)
-        self.assertEqual(result.stop, "inconclusive")
+        self.assertEqual(str(result.chosen), "sonnet:high")
 
 
 class FisherTest(unittest.TestCase):
@@ -135,24 +133,29 @@ class EvalTest(unittest.TestCase):
         m = runner.read_eval(Pair("opus", "low"), path)
         self.assertEqual((m.passed, m.trials, m.cost), (2, 3, 1.5))
 
+    def test_read_eval_fails_on_missing_fields(self):
+        for data in ({"costUsd": 1.0, "cases": [{"arms": {"with": [{"score": 1}]}}]},
+                     {"cases": [{"arms": {"with": [{"passed": True}]}}]}):
+            with self.assertRaises(KeyError):
+                runner.read_eval(Pair("opus", "low"), self.write(data))
+
     def test_read_eval_rejects_partial(self):
         path = self.write({"partial": True, "partialReason": "auth_failed", "cases": []})
         with self.assertRaises(RuntimeError):
             runner.read_eval(Pair("opus", "low"), path)
 
 
-FAKE_CLAUDE = """#!/usr/bin/env python3
-import json, os, sys
-args = sys.argv[1:]
-rates = json.loads(os.environ["EVAL_FAKE_RATES"])
-pair = args[args.index("--model") + 1] + ":" + os.environ["CLAUDE_CODE_EFFORT_LEVEL"]
-with open(os.environ["EVAL_FAKE_LOG"], "a") as log:
-    log.write(" ".join(args) + "\\n")
-passed = round(rates[pair] * 10)
-runs = [{"passed": i < passed} for i in range(10)]
-json.dump({"costUsd": 2.0, "cases": [{"arms": {"with": runs}}]}, open(args[args.index("--json") + 1], "w"))
-sys.exit(0 if passed == 10 else 1)
-"""
+def fake_run(rates, calls):
+    """Stands in for subprocess.run of `claude plugin eval`, so the real claude never starts."""
+
+    def run(cmd, env):
+        calls.append(cmd)
+        passed = round(rates[cmd[cmd.index("--model") + 1] + ":" + env["CLAUDE_CODE_EFFORT_LEVEL"]] * 10)
+        with open(cmd[cmd.index("--json") + 1], "w") as f:
+            json.dump({"costUsd": 2.0, "cases": [{"arms": {"with": [{"passed": i < passed} for i in range(10)]}}]}, f)
+        return unittest.mock.Mock(returncode=0 if passed == 10 else 1)
+
+    return run
 
 
 class OutputTest(unittest.TestCase):
@@ -160,14 +163,14 @@ class OutputTest(unittest.TestCase):
         return runner.search(Pair.parse(start), fake(rates))
 
     def test_report_lists_every_pair_and_the_recommendation(self):
-        result = self.search({"sonnet:medium": .88, "sonnet:high": .92, "opus:medium": .96,
-                              "opus:low": .94}, "sonnet:medium")
+        result = self.search({"sonnet:medium": .88, "sonnet:high": .92}, "sonnet:medium")
         text = runner.report(result)
-        for pair in ("sonnet:medium", "sonnet:high", "opus:medium", "opus:low"):
+        for pair in ("sonnet:medium", "sonnet:high"):
             self.assertIn(pair, text)
         self.assertIn("Recommended pair: sonnet:high", text)
-        # Sonnet high appears twice in the table but is paid once.
-        self.assertIn("Total cost: $68.00", text)
+        # Sonnet medium appears twice in the table but is paid once.
+        self.assertIn("measured earlier, not rerun", text)
+        self.assertIn("Total cost: $25.00", text)
 
     def test_report_shows_the_stop(self):
         result = self.search({"opus:medium": .5, "opus:high": .5, "fable:high": .5, "fable:xhigh": .5},
@@ -201,14 +204,9 @@ class CommandLineTest(unittest.TestCase):
     def test_main_runs_the_search_through_claude_plugin_eval(self):
         tmp = tempfile.mkdtemp()
         self.addCleanup(__import__("shutil").rmtree, tmp)
-        fake_claude = os.path.join(tmp, "claude")
-        with open(fake_claude, "w") as f:
-            f.write(FAKE_CLAUDE)
-        os.chmod(fake_claude, 0o755)
-        log = os.path.join(tmp, "log")
-        env = {"PATH": tmp + os.pathsep + os.environ["PATH"], "EVAL_FAKE_LOG": log,
-               "EVAL_FAKE_RATES": json.dumps({"opus:medium": 1.0, "opus:low": 0.5})}
-        with unittest.mock.patch.dict(os.environ, env), \
+        calls = []
+        rates = {"opus:medium": 1.0, "opus:low": 0.5}
+        with unittest.mock.patch("runner.subprocess.run", fake_run(rates, calls)), \
                 contextlib.redirect_stdout(io.StringIO()) as out:
             code = runner.main(["--start", "opus:medium", "--tag", "spec", "--plugin", tmp,
                                 "--", "--allow-tools", "Write"])
@@ -217,9 +215,8 @@ class CommandLineTest(unittest.TestCase):
         results = os.path.join(tmp, "evals", "results")
         run_dir = os.path.join(results, os.listdir(results)[0])
         self.assertEqual(sorted(os.listdir(run_dir)), ["opus-low.json", "opus-medium.json", "search.json"])
-        calls = open(log).read().splitlines()
         self.assertEqual(len(calls), 2)
-        self.assertTrue(all("--tag spec" in c and c.endswith("--allow-tools Write") for c in calls))
+        self.assertTrue(all(c[-4:] == ["--tag", "spec", "--allow-tools", "Write"] for c in calls))
 
 
 if __name__ == "__main__":
