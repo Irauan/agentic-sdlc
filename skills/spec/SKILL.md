@@ -5,21 +5,7 @@ description: Write the specification of a software request, a feature, bug or ch
 
 # Spec
 
-The spec fences what will be built: what must be true when the request is done, not how to build it. Work as the engineer's partner. Every decision about what is in and what is out is theirs: you never decide one alone and move on.
-
-## Read the request
-
-Read the request and the conversation before it. What was already discussed counts as part of the request.
-
-## Before writing
-
-Find what the request leaves open: a goal that is not clear, a solution it does not choose, two parts that contradict each other, a part that looks wrong or risky, or a blind spot, such as what should happen when the requested behavior fails, that changes what gets built. An answer any expert would give without asking, such as an expired link not working, is not open: it goes in the spec as a criterion.
-
-- **Too big:** if the request does not fit one reviewable pull request that can be verified on its own, do not write a spec. Propose the order to build it in, as parts that each deliver and verify on their own, say which comes first and why, and ask the engineer to confirm. Then specify that part.
-- **Open points:** if anything is open, do not write a spec yet. In a short message of prose, say what you understood, what is open, and what you would do and why, and ask the engineer to confirm or correct it. Start with the point that changes what gets built the most; leave how to build it to the plan. Never list lettered options or tag one as recommended.
-- **Nothing open:** write the spec now.
-
-Ideas the request did not ask for, even good practice such as rate limits or notifications, never go into the criteria on your own. Raise one as an open point if it would change what gets built, otherwise mention it after the spec.
+The spec fences what will be built: what must be true when the request is done, not how to build it.
 
 ## The file
 
@@ -41,9 +27,10 @@ At most two sentences: what changes and for whom.
 Only when it prevents a likely misreading.
 ```
 
-- Each criterion says what, not how: no files, classes, columns, libraries or code, unless the request itself requires them.
-- Prefer depth to length: cover how the requested behavior fails, such as an error, an edge or a misuse, instead of an obvious case.
+- Criteria say what, not how: no storage, files, endpoints, libraries or code.
+- Criteria cover only the behavior the request asks for, including how each step of it fails and what a failure must not reveal or change. Anything that happens in addition is an idea, even when it is common practice for this kind of feature, such as a cap on repeated use, a notification, logging, or an effect on other parts of the product: never put it in the criteria; mention it after the spec.
+- Settle the values, formats and failure behavior of the requested behavior as the market usually does, and do not ask about them.
 
 ## After writing
 
-Show the spec in your reply and ask the engineer to confirm or correct it. Planning starts only after they confirm.
+Show the spec in your reply. After it, list in your reply, not in the file, under "Assumptions" every choice you made that the request did not give. An assumption only fixes a value, format or failure behavior of what was asked; it never adds a step or decides how the system is built. Ask the engineer to confirm or correct the spec and its assumptions. Planning starts only after they confirm.
