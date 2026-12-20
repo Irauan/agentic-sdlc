@@ -1,5 +1,5 @@
 ---
-description: 'A request that already says how to build it.'
+description: 'Nothing open, but the request already says how to build it.'
 tags: [spec]
 runs: 5
 max_turns: 15

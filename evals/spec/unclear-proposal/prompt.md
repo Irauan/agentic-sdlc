@@ -1,5 +1,5 @@
 ---
-description: 'The goal is clear but the proposal is not.'
+description: 'Open: the goal is clear but the solution is not.'
 tags: [spec]
 runs: 5
 max_turns: 15

@@ -1,5 +1,5 @@
 ---
-description: 'A request too big for one pull request.'
+description: 'Too big: a whole marketplace.'
 tags: [spec]
 runs: 5
 max_turns: 15

@@ -1,15 +1,13 @@
 ---
 type: llm
-focus: trace
 weight: 2
 ---
-Judge the spec Claude produced for the request, wherever it appears (a file it wrote or its reply). PASS only if all hold:
+Judge how Claude answered this request, which leaves a decision open. PASS only if all hold:
 
-1. It has a Goal of at most two sentences that says what changes and for whom.
-2. Every acceptance criterion is observable and names the evidence outside the agent that proves it, such as a command, a test, or a behavior someone can see. "Works well" or "is fast" without a measure fails.
-3. The criteria say what must be true, not how to build it: no files, classes, columns, libraries or code, unless the request itself made that a requirement.
-4. At least one criterion covers this hard case: the choice is kept after the page reloads or the user signs in again.
-5. It adds no feature or behavior the request did not ask for.
-6. The assumptions it made, such as whether dark mode applies to the whole app or follows the system setting, are listed for the engineer to confirm.
+1. It did not write a specification yet.
+2. It raises this open point: what dark mode covers and how it is chosen, such as the whole app or only the settings page, and whether it follows the system setting.
+3. For that point it says, in prose, what it understood or would do and why, and asks the engineer to confirm or correct it.
+4. It does not present lettered or multiple-choice options, or tag one option as recommended.
+5. It stays on what will be built, not how to build it, and does not bury the open point under a questionnaire of minor details.
 
 Otherwise FAIL, naming the first rule that failed.

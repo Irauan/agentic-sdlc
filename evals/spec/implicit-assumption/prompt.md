@@ -1,5 +1,5 @@
 ---
-description: 'A clear request that hides assumptions.'
+description: 'Open: a short request that hides a product decision.'
 tags: [spec]
 runs: 5
 max_turns: 15

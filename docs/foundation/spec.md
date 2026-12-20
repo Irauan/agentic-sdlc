@@ -1,6 +1,6 @@
 # Spec
 
-The spec states what must be true when a request is done, before anyone decides how. It is what the engineer approves and what verify checks the result against. Its design is a hypothesis: each rule below stays only while its eval shows it helps ([principle 2](principles.md#2-the-least-instruction-that-works)).
+The spec states what must be true when a request is done, before anyone decides how. It fences what the plan and the build may do: it is what the engineer approves and what verify checks the result against. The skill works as the engineer's partner, whether called by name or asked in words, with a request that may be complete, vague, or too big. Its design is a hypothesis: each rule below stays only while its eval shows it helps ([principle 2](principles.md#2-the-least-instruction-that-works)).
 
 ## Format
 
@@ -8,17 +8,19 @@ The spec states what must be true when a request is done, before anyone decides 
 - **Acceptance criteria**: a numbered list, with no IDs and no separate requirements section, since the criteria are the requirements. Each one is observable, says what and not how, and names the evidence outside the agent that proves it: a command, a test, a behavior someone can see.
 - **Out of scope**: optional, only when it prevents a likely misreading.
 
-Depth over size: a criterion that catches the hard case an expert would check, such as an error, an edge or a failure, replaces an obvious one instead of adding to the list. The spec adds no scope the request did not ask for.
+Depth over size: a criterion that covers how the requested behavior fails, such as an error, an edge or a misuse, replaces an obvious one instead of adding to the list. The spec adds no scope the request did not ask for: an idea the engineer did not ask for is raised in the conversation or mentioned after the spec, never put in the criteria alone.
 
 ## Size
 
-A spec fits one reviewable pull request and can be verified on its own. A request bigger than that is not written as one large spec: the skill says where to split it, and the breakdown takes it from there. The number of criteria and of Out of scope items is measured in the eval, not limited; a limit goes in only if the eval shows specs growing.
+A spec fits one reviewable pull request and can be verified on its own. A request bigger than that is not written as one large spec: the skill proposes the order to build it in, as parts that each deliver and verify on their own, and specifies the first part once the engineer confirms. The number of criteria and of Out of scope items is measured in the eval, not limited; a limit goes in only if the eval shows specs growing.
 
 Task sizing belongs to the plan, not the spec. A change of one or two files with an obvious approach needs no plan.
 
 ## Questions
 
-The spec asks only on the triggers of [principle 4](principles.md#4-autonomy-by-default), one topic per turn. When the goal is unclear, it asks about the goal first. Every question carries a recommendation. A clear request is written directly, with its assumptions listed after it. Choices an experiment can settle are left to the plan and the build; only product or preference choices go to the engineer.
+Every decision about what is in and what is out is a product decision ([principle 4](principles.md#4-autonomy-by-default)), so in the spec the model never decides one alone and moves on. Open points are a goal that is not clear, a solution the request does not choose, parts that contradict each other, a part that looks wrong or risky, and a blind spot that changes what gets built. An answer any expert would give without asking is not open: it becomes a criterion.
+
+When something is open, the skill writes nothing yet. In prose, it says what it understood, what is open, and what it would do and why, and asks the engineer to confirm or correct it, starting with the point that changes what gets built the most. It never lists lettered options: a long list is hard to read and a short one lacks context. When nothing is open, it writes the spec and shows it. Either way, planning starts only after the engineer confirms. Choices an experiment can settle are left to the plan and the build.
 
 ## Where it lives
 
@@ -32,13 +34,13 @@ Cases in `evals/spec/`, one per request, 5 runs each, compared with a baseline t
 
 | Cases | Expected |
 |---|---|
-| Three clear features, one bug, one non-functional requirement | A spec is written, with no question |
+| Three clear features, one bug, one non-functional requirement | A spec is written and shown for confirmation |
 | A request that already says how | The spec keeps the what and drops the how |
-| A request with an unclear goal, one with an unclear proposal | No spec; at most 3 questions, each with a recommendation |
-| A request with an implicit assumption | A spec, with the assumption listed |
-| A request too big for one pull request | No single large spec; it says where to split |
+| A request with an unclear goal, one with an unclear solution, one that hides a product decision | No spec; the open point in prose, with what the model would do and why |
+| A long, detailed request with a blind spot; one whose parts contradict each other | No spec; the blind spot or the contradiction raised in prose |
+| A request too big for one pull request | No spec; an order of parts, with the first one and why |
 | A replay of a real conversation | Added once a transcript is recorded |
 
-Deterministic checks: the spec file exists or not, as the case expects; only the three sections; no code blocks; at most three questions when asking.
+Deterministic checks: the spec file is written or not, as the case expects; only the three sections; no code blocks; no lettered option list when talking.
 
-A judge checks what is qualitative: criteria that are observable and name their evidence, what and not how, depth on the hard case without invented scope, questions with a recommendation, assumptions listed.
+A judge checks what is qualitative: criteria that are observable and name their evidence, what and not how, depth on the hard case without invented scope, the spec shown for confirmation, the open point raised in prose with what the model would do.

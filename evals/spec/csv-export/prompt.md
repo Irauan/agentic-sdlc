@@ -1,5 +1,5 @@
 ---
-description: 'Clear feature: export the orders table.'
+description: 'Nothing open: export the orders table.'
 tags: [spec]
 runs: 5
 max_turns: 15

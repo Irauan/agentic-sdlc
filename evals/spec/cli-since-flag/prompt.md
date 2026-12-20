@@ -1,5 +1,5 @@
 ---
-description: 'Clear feature: a CLI option.'
+description: 'Nothing open: a CLI option.'
 tags: [spec]
 runs: 5
 max_turns: 15

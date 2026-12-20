@@ -1,5 +1,5 @@
 ---
-description: 'Non-functional requirement with a number.'
+description: 'Nothing open: a non-functional requirement with a number.'
 tags: [spec]
 runs: 5
 max_turns: 15

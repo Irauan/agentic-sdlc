@@ -1,5 +1,5 @@
 ---
-description: 'The goal is unclear.'
+description: 'Open: the goal is unclear.'
 tags: [spec]
 runs: 5
 max_turns: 15

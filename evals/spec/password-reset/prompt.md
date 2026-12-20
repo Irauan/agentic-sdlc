@@ -1,5 +1,5 @@
 ---
-description: 'Clear feature: self-service password reset.'
+description: 'Nothing open: self-service password reset.'
 tags: [spec]
 runs: 5
 max_turns: 15
