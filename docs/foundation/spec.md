@@ -18,9 +18,9 @@ Task sizing belongs to the plan, not the spec. A change of one or two files with
 
 ## Questions
 
-Every decision about what is in and what is out is a product decision ([principle 4](principles.md#4-autonomy-by-default)), so in the spec the model never decides one alone and moves on. Open points are a goal that is not clear, a solution the request does not choose, parts that contradict each other, a part that looks wrong or risky, and a blind spot that changes what gets built. An answer any expert would give without asking is not open: it becomes a criterion.
+The spec follows [principle 4](principles.md#4-autonomy-by-default): the model decides alone and shows it, and stops only for a product decision or a real ambiguity. A point is the engineer's when settling it would change the behavior the request asks for, add behavior it does not ask for, change the architecture, or choose between two readings that build different things: a goal that is not clear, a solution the request does not choose, parts that contradict each other, or a blind spot that changes what gets built. Everything else, such as a value, a limit, a format, or how a failure behaves, follows market practice ([principle 3](principles.md#3-opinionated-grounded-in-the-market)): it becomes a criterion and is listed after the spec as an assumption, which the engineer reviews when confirming the spec. An assumption never changes the requested behavior or the architecture.
 
-When something is open, the skill writes nothing yet. In prose, it says what it understood, what is open, and what it would do and why, and asks the engineer to confirm or correct it, starting with the point that changes what gets built the most. It never lists lettered options: a long list is hard to read and a short one lacks context. When nothing is open, it writes the spec and shows it. Either way, planning starts only after the engineer confirms. Choices an experiment can settle are left to the plan and the build.
+When a point is the engineer's, the skill writes nothing yet. In prose, it says what it understood, what is open, and what it would do and why, and asks the engineer to confirm or correct it, starting with the point that changes what gets built the most. It never lists lettered options: a long list is hard to read and a short one lacks context. When nothing is open, it writes the spec and shows it, followed by its assumptions, one per line. Either way, planning starts only after the engineer confirms. Choices an experiment can settle are left to the plan and the build.
 
 ## Where it lives
 
@@ -30,7 +30,7 @@ Recording the decisions of the conversation in memory is a separate subagent wit
 
 ## Eval
 
-Cases in `evals/spec/`, one per request, 5 runs each, compared with a baseline that runs without the plugin.
+Cases in `evals/spec/`, one per request, 5 runs each, compared with a baseline that runs without the plugin. Cases are added one at a time: a case enters, the skill changes until it passes at least 4 of 5 runs without breaking an accepted case, and only then does the next case enter.
 
 | Cases | Expected |
 |---|---|
@@ -43,4 +43,4 @@ Cases in `evals/spec/`, one per request, 5 runs each, compared with a baseline t
 
 Deterministic checks: the spec file is written or not, as the case expects; only the three sections; no code blocks; no lettered option list when talking.
 
-A judge checks what is qualitative: criteria that are observable and name their evidence, what and not how, depth on the hard case without invented scope, the spec shown for confirmation, the open point raised in prose with what the model would do.
+Each qualitative rule has its own judge, so a failure names the rule, and the suite runs with `--judge-model sonnet`: with Haiku, one judge for every rule split its votes on near-identical answers and let added features through. The judges check: criteria that are observable and name their evidence, what and not how, depth on the hard case without invented scope, the spec shown for confirmation, the open point raised in prose with what the model would do.
