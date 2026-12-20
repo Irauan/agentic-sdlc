@@ -30,7 +30,7 @@ Recording the decisions of the conversation in memory is a separate subagent wit
 
 ## Eval
 
-Cases in `evals/spec/`, one per request, 5 runs each, compared with a baseline that runs without the plugin. Cases are added one at a time: a case enters, the skill changes until it passes at least 4 of 5 runs without breaking an accepted case, and only then does the next case enter.
+Cases in `evals/spec/`, one per request, 5 runs each, compared with a baseline that runs without the plugin. Cases are added one at a time: a case enters, the skill changes until a run of every case together passes at least 80% of its runs with no case below 3 of 5, and only then does the next case enter. Requiring 4 of 5 from every case at once fails a good skill more often as cases are added: at 80% per run, three cases all reach it only about 40% of the time.
 
 | Cases | Expected |
 |---|---|
