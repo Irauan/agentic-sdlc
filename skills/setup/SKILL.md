@@ -1,6 +1,7 @@
 ---
 name: setup
 description: Set up the current GitHub repository for the Agentic SDLC plugin, such as checking the GitHub CLI version and the issue types, creating the labels the skills use, and migrating `playbook:` labels from earlier versions to issue types. Use when adopting the plugin in a repository, or to check that a repository is still set up after a plugin update.
+disable-model-invocation: true
 ---
 
 # Setup

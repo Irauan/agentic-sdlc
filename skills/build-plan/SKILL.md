@@ -1,6 +1,7 @@
 ---
 name: build-plan
 description: Plan one refined GitHub issue in backlog:refined, named by the user or chosen from a list, by recommending a technical approach and breaking the story into ordered, verifiable tasks, attached to the issue as plan.md, and move it to lane:build with build:planned, or return it to refinement when its specification is wrong. It is the first part of the build loop, which runs it for a refined issue, and it writes the plan without asking for approval.
+disable-model-invocation: true
 ---
 
 # Build plan

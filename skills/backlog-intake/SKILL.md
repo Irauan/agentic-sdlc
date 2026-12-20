@@ -1,6 +1,7 @@
 ---
 name: backlog-intake
 description: Turn raw software development ideas, including dictated notes and mixed topics, into GitHub backlog issues split by subject, each with a playbook and areas, after checking for duplicates. The ideas come from the chat or from an existing raw issue in backlog:draft. Captures ideas without approval: it states its understanding of each item in one line and writes it, in backlog:intake with what is missing for Ready, asking nothing about those gaps. An idea that meets Ready gets its spec and leaves intake refined, in backlog:refined, after the user approves its requirements and scenarios.
+disable-model-invocation: true
 ---
 
 # Backlog intake
