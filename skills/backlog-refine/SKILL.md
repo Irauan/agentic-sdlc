@@ -1,6 +1,7 @@
 ---
 name: backlog-refine
 description: Refine one GitHub backlog issue in backlog:intake, named by the user or chosen from a list, into a functional specification with scope, requirements, and acceptance scenarios, attached to the issue as spec.md, recommending what is missing and splitting it when it holds more than one story. Show one preview and wait for approval before writing.
+disable-model-invocation: true
 ---
 
 # Backlog refine

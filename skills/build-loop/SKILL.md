@@ -1,6 +1,7 @@
 ---
 name: build-loop
 description: Build one GitHub issue in build:planned, or in backlog:refined after planning it with build-plan, named by the user or chosen from a list, until it meets the definition of done, and open its pull request. New agents write the tests, build, verify, and review each task in rounds, and the user is asked only for decisions that are theirs. It also continues an issue in lane:build. Show one preview and wait for approval before starting.
+disable-model-invocation: true
 ---
 
 # Build loop

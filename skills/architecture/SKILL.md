@@ -1,6 +1,7 @@
 ---
 name: architecture
 description: Define or revise a repository's architecture with the user, starting from what the product is for and who uses it, deciding the stack, structure, and other items the project needs in rounds of best-practice proposals, and recording them as ARCHITECTURE.md, detail files, and ADRs in a pull request. Show the files and wait for approval before writing.
+disable-model-invocation: true
 ---
 
 # Architecture

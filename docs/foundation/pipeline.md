@@ -2,8 +2,8 @@
 
 ```
 onboard          once per project: understand it, set up what it needs
-  -> spec        verifiable acceptance criteria, then breakdown into small tasks
-  -> plan        per task, including how each criterion is verified
+  -> spec        verifiable acceptance criteria, or where to split a request too big
+  -> plan        only when the change needs one, including how each criterion is verified
   -> build loop  at most ten rounds, orchestrated by the session that starts it
        1. test agent     writes tests from the plan only; tests are then locked
        2. build agent    implements until the tests pass, running them itself
@@ -17,11 +17,11 @@ onboard          once per project: understand it, set up what it needs
 
 ## Spec and breakdown
 
-The spec states what must be true, as acceptance criteria that can be checked: "returns 404 for an unknown id", not "works well". The breakdown starts inside the spec skill and turns a product-level story into tasks small enough to plan. A task is small enough when it fits one reviewable pull request, can be verified on its own, and has few acceptance criteria.
+The spec states what must be true, as acceptance criteria that can be checked: "returns 404 for an unknown id", not "works well". A request that does not fit one reviewable pull request is split by the breakdown, which starts inside the spec skill. Its format, size test and eval are in [Spec](spec.md).
 
 ## Plan
 
-One plan per task, as concrete steps. It also says how each criterion is verified: an automated test, a command, or a described manual step. The plan is the contract: the build follows it and does not plan again. If the plan is wrong, the build stops and the plan is corrected instead of departed from. Whether the build loads and follows the plan is measured in evals. Since the test agent only implements tests, every acceptance criterion needs a concrete test case in the plan, and the plan's eval checks that it has one.
+A change of one or two files with an obvious approach goes to the build without a plan. Otherwise one plan per spec, as small tasks in concrete steps. It also says how each criterion is verified: an automated test, a command, or a described manual step. The plan is the contract: the build follows it and does not plan again. If the plan is wrong, the build stops and the plan is corrected instead of departed from. Whether the build loads and follows the plan is measured in evals. Since the test agent only implements tests, every acceptance criterion needs a concrete test case in the plan, and the plan's eval checks that it has one.
 
 ## Build loop
 
